@@ -1,0 +1,44 @@
+# 의존성
+node_modules/
+.pnpm-store/
+
+# 빌드 결과
+dist/
+build/
+storybook-static/
+coverage/
+*.tsbuildinfo
+.turbo/
+
+# 테스트 결과
+test-results/
+playwright-report/
+.lighthouseci/
+blob-report/
+
+# 로컬 데이터(PGlite·업로드)
+.data/
+
+# 환경 변수(예시 파일만 커밋)
+.env
+.env.*
+!.env.example
+
+# Flutter·Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+apps/mobile/build/
+apps/mobile/ios/Pods/
+apps/mobile/android/.gradle/
+apps/mobile/android/local.properties
+# Firebase 설정 파일은 커밋하지 않음(없으면 푸시가 꺼짐)
+google-services.json
+GoogleService-Info.plist
+firebase_options.dart
+
+# 기타
+.DS_Store
+.vercel
+.idea/
+*.log
