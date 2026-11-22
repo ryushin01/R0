@@ -16,7 +16,7 @@ const _kdcHue = {
   '900': 15,
 };
 
-/// 표지: 표지 주소가 있으면 그림(출처 표기), 없으면 R0가 그리는 글자 표지(분류별 색)
+/// 표지: 표지 주소가 있으면 그림(출처 표기), 없으면 R0가 그리는 기본 썸네일(분류별 색)
 class BookCover extends StatelessWidget {
   const BookCover({super.key, required this.book, this.width = 72, this.decorative = true});
 
@@ -64,6 +64,15 @@ class BookCover extends StatelessWidget {
             'KDC ${book.kdc}',
             style: TextStyle(fontSize: width * 0.09, letterSpacing: 1.5, color: R0Colors.text),
           ),
+          // 기본 썸네일 아이콘: 도서는 펼친 책, 음반은 디스크
+          Align(
+            alignment: Alignment.center,
+            child: Icon(
+              book.isMusic ? Icons.album_outlined : Icons.menu_book_outlined,
+              size: width * 0.28,
+              color: R0Colors.textBright.withValues(alpha: 0.55),
+            ),
+          ),
           Text(
             book.title,
             maxLines: 4,
@@ -88,7 +97,7 @@ class BookCover extends StatelessWidget {
         ? ExcludeSemantics(child: cover)
         : Semantics(
             image: true,
-            label: '「${book.title}」 글자 표지',
+            label: '「${book.title}」 기본 표지',
             child: ExcludeSemantics(child: cover),
           );
   }

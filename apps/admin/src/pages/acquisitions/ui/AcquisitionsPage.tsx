@@ -1,7 +1,19 @@
 import type { Candidate } from "@r0/domain";
-import { KDC_CLASSES } from "@r0/domain";
+import { KDC_CLASSES, type Kind, kindLabels } from "@r0/domain";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Alert, App, Button, Form, Input, InputNumber, Modal, Select, Table, Tag } from "antd";
+import {
+  Alert,
+  App,
+  Button,
+  Form,
+  Input,
+  InputNumber,
+  Modal,
+  Segmented,
+  Select,
+  Table,
+  Tag,
+} from "antd";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 
@@ -28,16 +40,25 @@ export function AcquisitionsPage() {
   const navigate = useNavigate();
   const { message } = App.useApp();
   const [q, setQ] = useState("");
+  const [kind, setKind] = useState<Kind>("book");
+  const labels = kindLabels(kind);
   const [picked, setPicked] = useState<Candidate | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [form] = Form.useForm<AddForm>();
-  const catalog = useQuery({ queryKey: keys.catalog(q), queryFn: () => api.catalog(q) });
+  const catalog = useQuery({
+    queryKey: keys.catalog(q, kind),
+    queryFn: () => api.catalog(q, kind),
+  });
 
   const add = useMutation({
     mutationFn: (values: AddForm) =>
       api.addBook({
         ...values,
+        kind: picked?.kind ?? kind,
         pages: picked?.pages ?? null,
+        // 출처에서 받은 책소개·목차는 함께 저장한다(작가 소개는 서버가 한 번 더 받아 붙인다).
+        description: picked?.description ?? null,
+        toc: picked?.toc ?? null,
         coverUrl: picked?.coverUrl ?? null,
         coverCredit: picked?.coverCredit ?? null,
         source: picked?.source ?? "manual",
@@ -77,8 +98,8 @@ export function AcquisitionsPage() {
     <>
       <PageHeader
         label="Intake · Acquisitions"
-        title="도서 들이기"
-        description="책을 찾아 서지 정보를 확인하고 복본 수를 정해 등록합니다. 등록번호와 청구기호는 자동으로 붙습니다."
+        title="도서·음반 들이기"
+        description="책이나 음반을 찾아 서지 정보를 확인하고 복본 수를 정해 등록합니다. 등록번호와 청구기호는 자동으로 붙습니다."
       />
       {catalog.data ? (
         <Alert
@@ -94,9 +115,19 @@ export function AcquisitionsPage() {
           }
         />
       ) : null}
+      <Segmented<Kind>
+        aria-label="자료 유형"
+        value={kind}
+        onChange={(v) => setKind(v)}
+        options={[
+          { value: "book", label: "도서" },
+          { value: "music", label: "음반" },
+        ]}
+        style={{ marginBottom: 12 }}
+      />
       <Input.Search
-        aria-label="들일 책 찾기"
-        placeholder="제목·저자·ISBN"
+        aria-label={kind === "music" ? "들일 음반 찾기" : "들일 책 찾기"}
+        placeholder={`제목·${labels.creator}·${labels.code}`}
         allowClear
         enterButton="찾기"
         onSearch={(v) => setQ(v.trim())}
@@ -110,9 +141,9 @@ export function AcquisitionsPage() {
         scroll={{ x: 860 }}
         columns={[
           { title: "제목", dataIndex: "title" },
-          { title: "저자", dataIndex: "author", width: 160 },
-          { title: "출판", render: (_, c) => `${c.publisher} · ${c.pubYear}`, width: 200 },
-          { title: "ISBN", dataIndex: "isbn13", width: 150 },
+          { title: labels.creator, dataIndex: "author", width: 160 },
+          { title: "발행", render: (_, c) => `${c.publisher} · ${c.pubYear}`, width: 200 },
+          { title: labels.code, dataIndex: "isbn13", width: 150 },
           {
             title: "",
             width: 140,
@@ -145,7 +176,7 @@ export function AcquisitionsPage() {
         destroyOnHidden
       >
         <Form form={form} layout="vertical" requiredMark={false} onFinish={(v) => add.mutate(v)}>
-          <Form.Item label="ISBN" name="isbn13" {...err("isbn13")}>
+          <Form.Item label={labels.code} name="isbn13" {...err("isbn13")}>
             <Input readOnly />
           </Form.Item>
           <Form.Item
@@ -157,23 +188,23 @@ export function AcquisitionsPage() {
             <Input />
           </Form.Item>
           <Form.Item
-            label="저자"
+            label={labels.creator}
             name="author"
-            rules={[{ required: true, message: "저자를 입력하세요." }]}
+            rules={[{ required: true, message: `${labels.creator}를 입력하세요.` }]}
             {...err("author")}
           >
             <Input />
           </Form.Item>
           <Form.Item
-            label="출판사"
+            label={labels.maker}
             name="publisher"
-            rules={[{ required: true, message: "출판사를 입력하세요." }]}
+            rules={[{ required: true, message: `${labels.maker}를 입력하세요.` }]}
             {...err("publisher")}
           >
             <Input />
           </Form.Item>
           <Form.Item
-            label="출판 연도"
+            label={labels.year}
             name="pubYear"
             rules={[{ required: true, message: "연도를 입력하세요." }]}
             {...err("pubYear")}

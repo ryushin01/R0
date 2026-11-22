@@ -18,7 +18,7 @@ test("이용자 앱: 데모 안내 → 이용자로 둘러보기 → 피드·내
 }) => {
   const external: string[] = [];
   page.on("request", (r) => {
-    // 표지 그림(YES24 이미지)만 바깥에서 받는다. 위에서 막아도 글자 표지로 대신해 화면은 떠야 한다.
+    // 표지 그림(YES24 이미지)만 바깥에서 받는다. 위에서 막아도 기본 썸네일로 대신해 화면은 떠야 한다.
     if (/^https:\/\/image\.yes24\.com\//.test(r.url())) return;
     if (!/^(https?:\/\/(localhost|127\.0\.0\.1)|data:|blob:)/.test(r.url())) external.push(r.url());
   });

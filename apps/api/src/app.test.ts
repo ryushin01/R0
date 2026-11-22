@@ -68,6 +68,44 @@ describe("API 서버", () => {
     expect(kdcFromYes24("국내도서-알수없음")).toMatchObject({ kdc: "000" });
   });
 
+  it("YES24 음반 분류를 KDC 600(음악)과 장르로 옮긴다", () => {
+    expect(kdcFromYes24("음반-가요-발라드-발라드")).toEqual({ kdc: "600", category: "가요" });
+    expect(kdcFromYes24("음반-클래식-협주곡")).toEqual({ kdc: "600", category: "클래식" });
+  });
+
+  it("음반 검색은 MUSIC 분류로 부르고 바코드가 있는 상품만 후보로 삼는다", async () => {
+    const cd = {
+      title: "아이유 - EP",
+      author: "아이유",
+      publisher: "EDAM",
+      isbn13: "8804775455773",
+      publishDate: "20250528",
+      goodsSortNm: "음반-가요-발라드-발라드",
+      pages: 0,
+      cover: "https://image.yes24.com/goods/146827201/L",
+      link: "https://www.yes24.com/product/goods/146827201",
+    };
+    const body = {
+      success: true,
+      data: { items: [cd, { ...cd, title: "굿즈", isbn13: "" }] },
+    };
+    const fetcher = vi.fn<typeof fetch>(() => Promise.resolve(Response.json(body)));
+    const { app } = await start({ YES24_API_KEY: "yk-test" }, fetcher);
+    const token = await login(app, "librarian");
+    const res = await app.inject({
+      url: "/api/admin/catalog?q=아이유&kind=music",
+      headers: { authorization: `Bearer ${token}` },
+    });
+    expect(String(fetcher.mock.calls[0]?.[0])).toContain("category=MUSIC");
+    expect(res.json<{ items: unknown[] }>().items).toHaveLength(1);
+    expect(res.json()).toMatchObject({
+      source: "yes24",
+      items: [
+        { kind: "music", isbn13: "8804775455773", kdc: "600", category: "가요", pages: null },
+      ],
+    });
+  });
+
   it("저자 칸에서 역할 표시를 걷어 낸다", () => {
     expect(cleanAuthor("한강 저")).toBe("한강");
     expect(cleanAuthor("홍길동 저, 데보라 스미스 역, 김아무개 그림")).toBe("홍길동, 데보라 스미스");

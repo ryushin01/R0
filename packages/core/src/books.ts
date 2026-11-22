@@ -24,7 +24,7 @@ import { countRow, many, newId, one, type Queryable } from "./db.ts";
 import { DomainError } from "./errors.ts";
 import { parseInput } from "./validate.ts";
 
-export const BOOK_COLUMNS = `b.id, b.isbn13, b.title, b.author, b.publisher, b.pub_year as "pubYear",
+export const BOOK_COLUMNS = `b.id, b.kind, b.isbn13, b.title, b.author, b.publisher, b.pub_year as "pubYear",
   b.pages, b.kdc, b.category, b.cover_url as "coverUrl", b.cover_credit as "coverCredit",
   b.source, b.source_url as "sourceUrl", b.added_at as "addedAt"`;
 
@@ -67,6 +67,7 @@ function buildWhere(query: z.infer<typeof searchQuerySchema>, params: Params, om
         or b.isbn13 = ${params.add(q.replace(/-/g, ""))})`);
     }
   }
+  if (query.kind) where.push(`b.kind = ${params.add(query.kind)}`);
   if (omit !== "kdc" && query.kdc && query.kdc.length > 0) {
     where.push(`b.kdc = any(${params.add(query.kdc)}::text[])`);
   }
@@ -278,8 +279,8 @@ export function createBooks(ctx: Ctx) {
       }
       await tx.query(
         `insert into books (id, isbn13, title, author, publisher, pub_year, pages, kdc, category, initials,
-           cover_url, cover_credit, source, source_url, added_at, description, toc, author_bio)
-         values ($1, $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)`,
+           cover_url, cover_credit, source, source_url, added_at, description, toc, author_bio, kind)
+         values ($1, $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)`,
         [
           data.isbn13,
           data.title,
@@ -298,6 +299,7 @@ export function createBooks(ctx: Ctx) {
           data.description,
           data.toc,
           data.authorBio,
+          data.kind,
         ],
       );
       await insertCopies(tx, data.isbn13, data.copies, now);

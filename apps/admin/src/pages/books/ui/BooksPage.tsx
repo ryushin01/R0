@@ -111,7 +111,7 @@ export function BooksPage() {
         }}
         columns={[
           { title: "제목", render: (_, b) => <Link to={`/books/${b.id}`}>{b.title}</Link> },
-          { title: "저자", dataIndex: "author", width: 160 },
+          { title: "저자·아티스트", dataIndex: "author", width: 160 },
           { title: "출판", render: (_, b) => `${b.publisher} · ${b.pubYear}`, width: 200 },
           { title: "분류", render: (_, b) => `${b.kdc} ${kdcClass(b.kdc).name}`, width: 120 },
           {

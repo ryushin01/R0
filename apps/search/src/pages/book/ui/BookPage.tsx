@@ -1,5 +1,5 @@
 import type { CopyStatus } from "@r0/domain";
-import { kdcClass, yes24ProductUrl } from "@r0/domain";
+import { kdcClass, kindLabels, yes24ProductUrl } from "@r0/domain";
 import { BookCover, visuallyHidden } from "@r0/ui";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "react-router";
@@ -50,6 +50,7 @@ export function BookPage() {
     );
   }
   const b = book.data;
+  const labels = kindLabels(b.kind);
   const onShelf = b.copies.find((c) => c.status === "available");
   const sections = [
     { id: "intro-title", label: "책 소개", text: b.description },
@@ -75,6 +76,7 @@ export function BookPage() {
               title={b.title}
               author={b.author}
               kdc={b.kdc}
+              kind={b.kind}
               coverUrl={b.coverUrl}
               coverCredit={b.coverCredit}
               coverHref={yes24ProductUrl(b.coverUrl)}
@@ -84,16 +86,23 @@ export function BookPage() {
         <div className={s.info}>
           <h1 className={s.title}>{b.title}</h1>
           <p className={s.byline}>
-            <span>{b.author}</span>
-            <span>{b.publisher}</span>
+            <span>
+              <span className={visuallyHidden}>{labels.creator}: </span>
+              {b.author}
+            </span>
+            <span>
+              <span className={visuallyHidden}>{labels.maker}: </span>
+              {b.publisher}
+            </span>
             <span>{b.pubYear}년</span>
           </p>
           <dl className={s.dl}>
             <dt className={s.dt}>분류</dt>
             <dd className={s.dd}>
-              KDC {b.kdc} · {kdcClass(b.kdc).name} · {b.category}
+              {b.kind === "music" ? `${labels.item} · ` : ""}KDC {b.kdc} · {kdcClass(b.kdc).name} ·{" "}
+              {b.category}
             </dd>
-            <dt className={s.dt}>ISBN</dt>
+            <dt className={s.dt}>{labels.code}</dt>
             <dd className={s.dd}>{b.isbn13}</dd>
             {b.pages ? (
               <>
@@ -205,6 +214,7 @@ export function BookPage() {
                     title={r.title}
                     author={r.author}
                     kdc={r.kdc}
+                    kind={r.kind}
                     coverUrl={r.coverUrl}
                     decorative
                   />

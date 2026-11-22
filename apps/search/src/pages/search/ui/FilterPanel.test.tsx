@@ -7,6 +7,7 @@ import { FilterPanel } from "./FilterPanel.tsx";
 
 const state: SearchState = {
   q: "",
+  kind: "",
   kdc: [],
   yearFrom: "",
   yearTo: "",

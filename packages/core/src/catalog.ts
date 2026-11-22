@@ -1,12 +1,12 @@
 // 장서 들이기용 도서 정보 출처. 서버는 YES24 키가 있으면 YES24를, 없거나 닿지 않으면 스냅숏을 쓴다.
-import type { Candidate } from "@r0/domain";
+import type { Candidate, Kind } from "@r0/domain";
 import { snapshotBooks } from "@r0/domain/snapshot";
 
 export type CatalogItem = Omit<Candidate, "owned">;
 
 export interface CatalogSource {
   readonly name: "yes24" | "snapshot";
-  search(query: string): Promise<CatalogItem[]>;
+  search(query: string, kind: Kind): Promise<CatalogItem[]>;
   /** 장서로 들일 때 한 번만 더 받는 글(작가 소개 등). 받지 못하면 건너뛴다. */
   enrich?(isbn13: string): Promise<{ authorBio: string | null }>;
 }
@@ -23,15 +23,17 @@ const compact = (s: string) => s.replace(/[\s-]/g, "").toLowerCase();
 /** 저장소에 든 Open Library 스냅숏에서 찾는다(네트워크 없이 동작). */
 export const snapshotCatalog: CatalogSource = {
   name: "snapshot",
-  async search(query) {
+  async search(query, kind) {
     const q = compact(query);
+    const ofKind = snapshotBooks.filter((b) => b.kind === kind);
     const hits = q
-      ? snapshotBooks.filter(
+      ? ofKind.filter(
           (b) => compact(b.title).includes(q) || compact(b.author).includes(q) || b.isbn13 === q,
         )
       : // 검색어가 없으면 아직 들이지 않은 후보(스냅숏 끝부분)부터 보여 준다.
-        [...snapshotBooks].reverse();
+        [...ofKind].reverse();
     return hits.slice(0, 30).map((b) => ({
+      kind: b.kind,
       isbn13: b.isbn13,
       title: b.title,
       author: b.author,
@@ -45,7 +47,7 @@ export const snapshotCatalog: CatalogSource = {
       description: null,
       toc: null,
       authorBio: null,
-      source: "openlibrary",
+      source: b.source,
       sourceUrl: b.sourceUrl,
     }));
   },

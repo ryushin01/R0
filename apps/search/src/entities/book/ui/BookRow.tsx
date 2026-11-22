@@ -1,5 +1,5 @@
 import type { BookSummary } from "@r0/domain";
-import { kdcClass } from "@r0/domain";
+import { kdcClass, kindLabels } from "@r0/domain";
 import { BookCover } from "@r0/ui";
 import { Link } from "react-router";
 
@@ -14,11 +14,13 @@ export function BookRow({ book }: { book: BookSummary }) {
         title={book.title}
         author={book.author}
         kdc={book.kdc}
+        kind={book.kind}
         coverUrl={book.coverUrl}
         decorative
       />
       <div>
         <span className={s.kdcTag}>
+          {book.kind === "music" ? `${kindLabels("music").item} · ` : ""}
           {book.kdc} {kdcClass(book.kdc).name} · {book.category}
         </span>
         <h3 className={s.title}>

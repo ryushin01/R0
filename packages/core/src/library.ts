@@ -1,4 +1,5 @@
 // 업무 모듈을 한데 묶는다. 서버와 브라우저 데모가 이 함수 하나로 같은 도서관을 만든다.
+import type { Kind } from "@r0/domain";
 import * as z from "zod/mini";
 
 import { createBooks } from "./books.ts";
@@ -22,17 +23,17 @@ export function createLibrary(options: LibraryOptions) {
   const { stats } = createStats(options);
   const primary = options.catalog ?? snapshotCatalog;
 
-  async function catalogSearch(query: string): Promise<CatalogResult> {
+  async function catalogSearch(query: string, kind: Kind = "book"): Promise<CatalogResult> {
     let source: CatalogSource = primary;
     let fallback = false;
     let items;
     try {
-      items = await primary.search(query);
+      items = await primary.search(query, kind);
     } catch (error) {
       console.warn("[catalog] 도서 정보 검색 실패, 스냅숏으로 대신합니다.", error);
       source = snapshotCatalog;
       fallback = true;
-      items = await snapshotCatalog.search(query);
+      items = await snapshotCatalog.search(query, kind);
     }
     const owned = await books.ownedIsbns(items.map((i) => i.isbn13));
     return {

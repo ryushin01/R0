@@ -97,7 +97,7 @@ cd apps/mobile && flutter analyze && flutter test
 ## 서드파티 고지
 
 - **로고**: "Branding identity corporate vector logo R design" — Designed by Freepik, [Magnific(옛 Freepik) 무료 벡터](https://www.magnific.com/free-vector/branding-identity-corporate-vector-logo-r-design_23214892.htm). 무료 라이선스 조건에 따라 출처를 표기합니다(검색 웹 바닥글, 어드민 메뉴·로그인 화면, 앱 첫 화면·정보 화면). 원본 `packages/ui/brand/logo-original.jpg`
-- **서지 정보**: [Open Library](https://openlibrary.org/) 데이터(CC0). 표지·소개 글은 넣지 않았고 표지는 R0가 그린 글자 표지를 씁니다. YES24 표지는 키가 있을 때 YES24 주소를 출처 표기·상품 링크와 함께 링크합니다
+- **서지 정보**: [Open Library](https://openlibrary.org/) 데이터(CC0). 표지·소개 글은 넣지 않았고 표지는 R0가 그린 기본 썸네일를 씁니다. YES24 표지는 키가 있을 때 YES24 주소를 출처 표기·상품 링크와 함께 링크합니다
 - **글꼴**(SIL Open Font License 1.1): Exo 2(The Exo 2 Project Authors), Cabin(The Cabin Project Authors), Pretendard(길형진). 웹은 npm 패키지(@fontsource, pretendard), 앱은 `apps/mobile/assets/fonts`(라이선스 파일 포함)
 - **디자인 레퍼런스**: [stanza27.com](https://stanza27.com/)(Luca Mattiuzzo) — 사용 허락을 받아 연출을 따랐고, 사이트의 코드·이미지·글꼴 파일·문구는 쓰지 않았습니다
 - 이용자 이름·이메일·대출 기록은 모두 가상 데이터입니다

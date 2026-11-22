@@ -19,6 +19,49 @@ async function asLibrarian(router: Awaited<ReturnType<typeof createTestLibrary>>
   return `Bearer ${String(body.token)}`;
 }
 
+describe("자료 유형(음반)", () => {
+  it("음반만 걸러 찾고, 모든 KDC 주류에 자료가 있다", async () => {
+    const { lib } = await createTestLibrary();
+    const music = await lib.books.search({ kind: "music", size: 100 });
+    expect(music.total).toBeGreaterThanOrEqual(8);
+    expect(music.items.every((b) => b.kind === "music" && b.kdc === "600")).toBe(true);
+    const books = await lib.books.search({ kind: "book", size: 1 });
+    expect(books.total).toBeGreaterThan(music.total);
+    const all = await lib.books.search({ size: 1 });
+    expect(all.facets.kdc.map((k) => k.code).sort()).toEqual([
+      "000",
+      "100",
+      "200",
+      "300",
+      "400",
+      "500",
+      "600",
+      "700",
+      "800",
+      "900",
+    ]);
+  });
+
+  it("음반을 들일 때 바코드(13자리)로 등록되고 상세에 자료 유형이 보인다", async () => {
+    const { lib } = await createTestLibrary();
+    const detail = await lib.books.addBook({
+      kind: "music",
+      isbn13: "8801234567894",
+      title: "새 음반",
+      author: "아이유",
+      publisher: "EDAM",
+      pubYear: 2025,
+      kdc: "600",
+      category: "가요",
+      copies: 1,
+    });
+    expect(detail).toMatchObject({ kind: "music", isbn13: "8801234567894" });
+    expect(detail.copies[0]?.callNumber).toMatch(/^670-/);
+    const result = await lib.catalogSearch("꽃갈피", "music");
+    expect(result.items.every((i) => i.kind === "music")).toBe(true);
+  });
+});
+
 describe("검색", () => {
   it("제목·저자로 찾고 관련도가 높은 책을 먼저 보여 준다", async () => {
     const { lib } = await createTestLibrary();

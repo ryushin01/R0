@@ -1,4 +1,4 @@
-import { KDC_CLASSES, type Sort, SORTS } from "@r0/domain";
+import { KDC_CLASSES, kindLabels, KINDS, type Sort, SORTS } from "@r0/domain";
 import { CheckboxField, HudButton, SelectField } from "@r0/ui";
 import { type FormEvent, useState } from "react";
 
@@ -40,6 +40,19 @@ export function FilterPanel({ state, facets, onChange }: FilterPanelProps) {
 
   return (
     <div className={s.panel}>
+      <SelectField
+        label="자료 유형"
+        value={state.kind}
+        onChange={(e) => set({ kind: KINDS.find((k) => k === e.target.value) ?? "" })}
+      >
+        <option value="">전체(도서·음반)</option>
+        {KINDS.map((k) => (
+          <option key={k} value={k}>
+            {kindLabels(k).item}
+          </option>
+        ))}
+      </SelectField>
+
       <fieldset className={s.fieldset}>
         <legend className={s.legend}>분류(KDC)</legend>
         <div className={s.checks}>
@@ -165,6 +178,7 @@ export function FilterPanel({ state, facets, onChange }: FilterPanelProps) {
           setYearError(null);
           onChange({
             q: state.q,
+            kind: "",
             kdc: [],
             yearFrom: "",
             yearTo: "",

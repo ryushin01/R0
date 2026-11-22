@@ -8,6 +8,7 @@ import {
   candidateSchema,
   type Copy,
   feedItemSchema,
+  type Kind,
   loanSchema,
   messageSchema,
   patronSchema,
@@ -40,6 +41,7 @@ export class ApiError extends Error {
 export function searchParams(input: SearchInput): URLSearchParams {
   const params = new URLSearchParams();
   if (input.q) params.set("q", input.q);
+  if (input.kind) params.set("kind", input.kind);
   for (const k of input.kdc ?? []) params.append("kdc", k);
   if (input.yearFrom !== undefined && input.yearFrom !== "")
     params.set("yearFrom", String(input.yearFrom));
@@ -169,8 +171,10 @@ export function createApi(
       }),
     liftSuspension: (id: string) =>
       post(patronSchema, `/admin/patrons/${encodeURIComponent(id)}/lift`),
-    catalog: (q: string) =>
-      request(catalogResultSchema, "/admin/catalog", { query: new URLSearchParams({ q }) }),
+    catalog: (q: string, kind: Kind = "book") =>
+      request(catalogResultSchema, "/admin/catalog", {
+        query: new URLSearchParams({ q, kind }),
+      }),
     addBook: (body: Record<string, unknown>) => post(bookDetailSchema, "/admin/books", body),
     addCopies: (bookId: string, count: number) =>
       post(bookDetailSchema, `/admin/books/${encodeURIComponent(bookId)}/copies`, { count }),

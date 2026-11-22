@@ -1,5 +1,5 @@
 import type { Copy } from "@r0/domain";
-import { kdcClass } from "@r0/domain";
+import { kdcClass, kindLabels } from "@r0/domain";
 import { BookCover } from "@r0/ui";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -95,6 +95,7 @@ export function BookPage() {
             title={b.title}
             author={b.author}
             kdc={b.kdc}
+            kind={b.kind}
             coverUrl={b.coverUrl}
             coverCredit={b.coverCredit}
           />
@@ -122,9 +123,12 @@ export function BookPage() {
             <Descriptions
               column={{ xs: 1, md: 2 }}
               items={[
-                { key: "isbn", label: "ISBN", children: b.isbn13 },
+                { key: "isbn", label: kindLabels(b.kind).code, children: b.isbn13 },
+                { key: "kind", label: "자료 유형", children: kindLabels(b.kind).item },
                 { key: "category", label: "세부 분류", children: b.category },
-                { key: "pages", label: "쪽수", children: b.pages ? `${b.pages}쪽` : "—" },
+                ...(b.kind === "book"
+                  ? [{ key: "pages", label: "쪽수", children: b.pages ? `${b.pages}쪽` : "—" }]
+                  : []),
                 { key: "added", label: "들인 날", children: formatDate(b.addedAt) },
                 { key: "loans", label: "누적 대출", children: `${b.loanCount}회` },
                 { key: "waiting", label: "예약 대기", children: `${b.waitingReservations}명` },

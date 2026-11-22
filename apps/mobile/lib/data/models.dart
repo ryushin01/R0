@@ -71,10 +71,12 @@ class BookSummary {
     required this.loanCount,
     required this.addedAt,
     this.pages,
+    this.kind = 'book',
   });
 
   factory BookSummary.fromJson(Json j) => BookSummary(
     id: _req<String>(j, 'id'),
+    kind: j['kind'] == 'music' ? 'music' : 'book',
     isbn13: _req<String>(j, 'isbn13'),
     title: _req<String>(j, 'title'),
     author: _req<String>(j, 'author'),
@@ -93,6 +95,9 @@ class BookSummary {
   );
 
   final String id;
+
+  /// 자료 유형: 'book'(도서) 또는 'music'(음반)
+  final String kind;
   final String isbn13;
   final String title;
   final String author;
@@ -108,6 +113,8 @@ class BookSummary {
   final int waitingReservations;
   final int loanCount;
   final DateTime addedAt;
+
+  bool get isMusic => kind == 'music';
 
   String get kdcName => kdcNames[kdc] ?? '총류';
 

@@ -132,6 +132,15 @@ alter table books add column toc text;
 alter table books add column author_bio text
 `,
   },
+  {
+    id: 4,
+    name: "books_kind",
+    // 자료 유형(도서·음반). 음반의 식별번호는 ISBN이 아니라 바코드(EAN-13)이지만 같은 칸에 둔다.
+    sql: `
+alter table books add column kind text not null default 'book' check (kind in ('book', 'music'));
+create index books_kind_idx on books (kind)
+`,
+  },
 ];
 
 export async function migrate(db: Db): Promise<number[]> {
