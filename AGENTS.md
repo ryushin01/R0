@@ -16,6 +16,7 @@ R0(Read Zero)는 도서관 장서 관리 서비스입니다. 자세한 내용은
 - `apps/api`: Fastify 5(core 라우터 + 업로드 sharp·S3 호환/로컬, WebSocket `ws`, 앱 로그인 `/oauth/authorize` PKCE, nodemailer). `node src/server.ts`로 빌드 없이 실행
 - `packages/demo`: 브라우저 데모 백엔드(PGlite를 Web Worker에서, MSW가 HTTP·WebSocket을 가로챔). `packages/web-kit`: API 클라이언트·서버 확인과 데모 대체·세션·실시간·Sentry/web-vitals. `packages/ui`: vanilla-extract 토큰·공통 컴포넌트·브랜드 자산·Storybook
 - 웹 앱은 React 19 + Vite 8 + TanStack Query + React Router, FSD(`app → pages → widgets → features → entities → shared`). 한 페이지에서만 쓰는 UI는 그 페이지 슬라이스에 둡니다. 경계는 `packages/config/eslint-fsd.mjs`와 Steiger가 `pnpm lint`에서 검사
+- `apps/mobile`: Flutter 3.47(pnpm 워크스페이스 밖). GetX(상태·이동), dio·web_socket_channel(서버), 앱에 든 데모 시드(`assets/demo/seed.json`, `pnpm --filter @r0/core export:mobile-seed`로 다시 만듦)로 도는 `DemoLibraryApi`, 로그인은 flutter_web_auth_2 + PKCE(서버 `/oauth/authorize`), 토큰은 flutter_secure_storage, 푸시는 `--dart-define R0_FIREBASE_*`가 모두 있을 때만. 글꼴은 `assets/fonts`(OFL), 웹 빌드는 대체 글꼴을 바깥에서 받지 않게 `web/flutter_bootstrap.js`에서 막습니다
 - 어드민은 antd 6(다크 테마, `app/shell/theme.ts`)과 vanilla-extract를 함께 쓰고 페이지를 경로별 지연 로딩합니다. antd `List`는 지원 종료 예정이라 `shared/ui/SimpleList`를 씁니다
 - 디자인은 stanza27.com(사용 허락 받음)의 연출을 따릅니다: 별 배경·행성 지평선, 넓은 자간 대문자 제목과 CRT 번짐(SVG 필터), LOG 머리글·빗금 막대, 모서리 꺾쇠 HUD 버튼. 글꼴은 Exo 2·Cabin·Pretendard(모두 OFL, npm에서 함께 빌드). 자세히는 `docs/design.md`
 - 로고는 `packages/ui/brand/logo-original.jpg`(Magnific/Freepik 무료 벡터, 저작자 표기 필요). 파생 자산은 `pnpm brand`로 다시 만듭니다
@@ -25,20 +26,23 @@ R0(Read Zero)는 도서관 장서 관리 서비스입니다. 자세한 내용은
 - `pnpm install` → `pnpm dev`(API 4000·검색 5173·어드민 5174). `.env` 없이 데모 데이터로 뜹니다
 - 웹만 띄우면(`pnpm dev:search`) 서버가 없으므로 브라우저 안 데모 백엔드로 동작합니다. 서버와 붙이려면 웹에 `VITE_API_URL=http://127.0.0.1:4000`
 - 환경 변수 이름: `apps/api/.env.example`, `apps/search/.env.example`, `apps/admin/.env.example`
+- 앱: `cd apps/mobile && flutter pub get && flutter run -d chrome --dart-define=R0_DEMO=true`(서버와 붙이려면 `--dart-define=R0_API_URL=…`)
 - 그 밖에: `pnpm snapshot:books`(네트워크), `pnpm brand`(로고·파비콘·OG), `pnpm --filter @r0/ui storybook`
 
 ## 4. 검사·테스트 명령
 
-| 명령                              | 내용                                                                 |
-| --------------------------------- | -------------------------------------------------------------------- |
-| `pnpm lint` / `pnpm format:check` | ESLint(경고 0, jsx-a11y recommended)·Steiger / Prettier              |
-| `pnpm typecheck` / `pnpm test`    | tsc / Vitest(core는 PGlite로 업무 흐름, 웹은 Testing Library)        |
-| `pnpm test:stories`               | 모든 스토리를 Chromium에서 그리고 axe 검사                           |
-| `pnpm build` / `pnpm size`        | 빌드(검색 웹은 Storybook을 `dist/storybook`에) / 번들 크기 예산      |
-| `pnpm lhci`                       | Lighthouse(먼저 `VITE_DEMO_MODE=1 pnpm build`)                       |
-| `pnpm e2e`                        | Playwright(axe·키보드·좁은 화면·CSP·오프라인, 데모·대체 빌드를 띄움) |
+| 명령                               | 내용                                                                    |
+| ---------------------------------- | ----------------------------------------------------------------------- |
+| `pnpm lint` / `pnpm format:check`  | ESLint(경고 0, jsx-a11y recommended)·Steiger / Prettier                 |
+| `pnpm typecheck` / `pnpm test`     | tsc / Vitest(core는 PGlite로 업무 흐름, 웹은 Testing Library)           |
+| `pnpm test:stories`                | 모든 스토리를 Chromium에서 그리고 axe 검사                              |
+| `pnpm build` / `pnpm size`         | 빌드(검색 웹은 Storybook을 `dist/storybook`에) / 번들 크기 예산         |
+| `pnpm lhci`                        | Lighthouse(먼저 `VITE_DEMO_MODE=1 pnpm build`)                          |
+| `pnpm e2e`                         | Playwright(axe·키보드·좁은 화면·CSP·오프라인, 데모·대체 빌드를 띄움)    |
+| `flutter analyze` / `flutter test` | 앱(`apps/mobile`): 엄격 분석, 데모 API·위젯·접근성 기준(조작 크기·대비) |
 
-- CI(`.github/workflows/ci.yml`): check / build(스토리·빌드·크기) / e2e / lighthouse로 나눠 돌고, Markdown만 바뀌면 e2e·lighthouse를 건너뜁니다
+- 앱 E2E(`mobile` 프로젝트)는 `apps/mobile/build/web`이 있으면 바깥 네트워크를 막고 휴대폰 크기로 검사합니다(`flutter build web --base-href /R0/ --dart-define=R0_DEMO=true --no-web-resources-cdn`)
+- CI(`.github/workflows/ci.yml`): check / build(스토리·빌드·크기) / flutter / e2e / lighthouse로 나눠 돌고, Markdown만 바뀌면 e2e·lighthouse를 건너뜁니다
 - 오프라인: `offline` 프로젝트가 localhost 밖 요청을 모두 막고 화면이 뜨는지, 서버 주소가 닿지 않는 빌드(4183)가 대체 안내(`role="status"`)와 함께 동작하는지 봅니다. 외부 의존을 늘리면 대체 방식도 함께 둡니다(`docs/offline.md`)
 - 예산: 검색 웹 첫 JS 160 kB·CSS 30 kB, 어드민 첫 JS 70 kB(brotli). Lighthouse 성능 0.9·접근성 1·권장 0.9·SEO 0.9(어드민 SEO 제외)
 - 테스트 원칙(Testing Library): 사용자가 보는 동작을 역할·이름(`getByRole`)으로 검사. 버그를 고치면 먼저 실패하는 테스트를 넣습니다
@@ -59,6 +63,7 @@ R0(Read Zero)는 도서관 장서 관리 서비스입니다. 자세한 내용은
 ## 7. 배포·릴리스
 
 - Vercel 프로젝트 `r0-search`(`apps/search`)·`r0-admin`(`apps/admin`), GitHub 연결, `vercel.json`으로 main만 배포·보안 헤더(CSP)·SPA 경로. 데모 배포에는 `VITE_DEMO_MODE=1`만 둡니다
+- 앱 웹 빌드는 `.github/workflows/pages.yml`이 main에서 `apps/mobile`이 바뀌면 GitHub Pages(https://ryushin01.github.io/R0/)로 올립니다(데모 모드, CanvasKit 포함)
 - 릴리스: 병합 뒤 태그·GitHub 릴리스 `vX.Y.Z`(대상은 병합 커밋 전체 SHA, 본문은 CHANGELOG 해당 절) → `bash ~/Documents/Archive/Backup/backup.sh` → 보관함 `R0 v1.0.0 고도화 계획.md`에 기록
 
 ## 8. 보안·주의사항

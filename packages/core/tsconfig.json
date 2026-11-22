@@ -1,5 +1,5 @@
 {
   "extends": "@r0/config/tsconfig.base.json",
   "compilerOptions": { "types": ["node"] },
-  "include": ["src", "*.config.*"]
+  "include": ["src", "scripts", "*.config.*"]
 }

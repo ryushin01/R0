@@ -11,8 +11,9 @@
 - `packages/core`: PostgreSQL·PGlite 공통 SQL 업무 로직(검색·초성 검색·필터·대출·반납·연장·예약·보관 만료·연체 정지·대화·통계·로그인·PKCE)과 경로 표
 - `apps/search`: 도서관 내부 검색 웹(React 19·Vite 8·vanilla-extract·TanStack Query·React Router). stanza27 연출의 오프닝과 분류별 서가 장면, 검색(초성·띄어쓰기 무시)·분류·연도·연대·대출 가능·정렬 필터와 쪽 이동(조건은 주소에 남음), 책 상세(복본·청구기호·위치·반납 예정), 예약, 내 서재(연장·예약 취소·지난 대출), '이용자로 둘러보기'
 - `apps/admin`: 도서관 어드민 웹(antd 6 다크 테마). 대시보드(합계·14일 대출·분류별 대출·연체·인기), 대출·반납 데스크(예약 보관 안내·연체 정지), 대출 현황·예약·장서·책 관리(복본 추가·상태·표지 올리기)·도서 들이기(알라딘/스냅숏)·이용자(정지 해제)·실시간 대화(WebSocket, 사진)·소식, '사서로 둘러보기'
+- `apps/mobile`: 이용자 앱(Flutter). 하단 메뉴(피드·검색·내 서재·대화·정보), 검색(초성·분류·연도·대출 가능·정렬), 책 상세·예약·검색 웹 웹뷰, 내 서재(연장·예약 취소), 사서와의 대화(사진·실시간), 도서관 계정 로그인(flutter_web_auth_2 + PKCE, flutter_secure_storage), 푸시(Firebase 설정이 있을 때만). 서버가 없거나 닿지 않으면 앱에 든 시드로 동작하고 안내 띠를 보임. 글꼴·로고·앱 아이콘·스플래시를 앱에 넣고, 웹 빌드는 바깥 요청 없이 뜸. GitHub Pages 배포 워크플로
 - `packages/demo`·`packages/web-kit`: 서버가 없거나 닿지 않으면 브라우저 안 PGlite(Web Worker)+MSW 데모 백엔드로 대신하고 안내 띠와 데이터 초기화를 보임, 응답 검증 API 클라이언트, 실시간 재연결, Sentry(DSN이 있을 때만)·web-vitals
 - `packages/ui`: 색·글꼴 토큰, CRT 번짐 필터, HUD 버튼, 로그 패널, 별 배경, 글자 표지, 입력칸, Storybook 10(axe)
 - 로고·파비콘·OG: 흰 리본 R 로고(Magnific/Freepik 무료 벡터, 저작자 표기)로 파비콘(ICO·PNG)·앱 아이콘·OG 이미지(1200×630)와 og/twitter 메타
-- 검사: Vitest·Testing Library, 스토리 axe, Playwright E2E(axe·키보드·좁은 화면·CSP 헤더·네트워크 차단 오프라인), size-limit, Lighthouse CI, CI 작업 분리
+- 검사: Vitest·Testing Library, 스토리 axe, Playwright E2E(axe·키보드·좁은 화면·CSP 헤더·네트워크 차단 오프라인, 앱 웹 빌드), flutter test(데모 규칙·위젯·접근성 기준), size-limit, Lighthouse CI, CI 작업 분리
 - `apps/api`: Fastify 5 서버. PostgreSQL에 3초 안에 닿지 않으면 PGlite로 대신함, 알라딘 TTBKey가 있을 때만 알라딘 검색(실패하면 스냅숏), 표지·사진 업로드(sharp WebP, S3 호환 저장소나 로컬), WebSocket 대화, 앱 로그인 화면, 예약 도착 메일

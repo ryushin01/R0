@@ -1,0 +1,406 @@
+// API 응답 모델. 서버·데모 응답은 외부 입력이므로 칸마다 형식을 확인하고, 틀리면 FormatException을 던진다.
+
+typedef Json = Map<String, dynamic>;
+
+T _req<T>(Json json, String key) {
+  final value = json[key];
+  if (value is T) return value;
+  throw FormatException('응답 형식이 맞지 않습니다: $key');
+}
+
+T? _opt<T>(Json json, String key) {
+  final value = json[key];
+  if (value == null) return null;
+  if (value is T) return value;
+  throw FormatException('응답 형식이 맞지 않습니다: $key');
+}
+
+int _int(Json json, String key) {
+  final value = json[key];
+  if (value is int) return value;
+  if (value is num) return value.toInt();
+  if (value is String && int.tryParse(value) != null) return int.parse(value);
+  throw FormatException('응답 형식이 맞지 않습니다: $key');
+}
+
+DateTime _date(Json json, String key) => DateTime.parse(_req<String>(json, key));
+DateTime? _optDate(Json json, String key) {
+  final v = _opt<String>(json, key);
+  return v == null ? null : DateTime.parse(v);
+}
+
+List<Json> jsonList(Object? value) {
+  if (value is! List) throw const FormatException('목록 형식이 아닙니다.');
+  return value.map((e) => e is Json ? e : throw const FormatException('목록 항목 형식이 아닙니다.')).toList();
+}
+
+Json jsonObject(Object? value) {
+  if (value is Json) return value;
+  throw const FormatException('객체 형식이 아닙니다.');
+}
+
+/// KDC 주류 이름
+const kdcNames = {
+  '000': '총류',
+  '100': '철학',
+  '200': '종교',
+  '300': '사회과학',
+  '400': '자연과학',
+  '500': '기술과학',
+  '600': '예술',
+  '700': '언어',
+  '800': '문학',
+  '900': '역사',
+};
+
+class BookSummary {
+  BookSummary({
+    required this.id,
+    required this.isbn13,
+    required this.title,
+    required this.author,
+    required this.publisher,
+    required this.pubYear,
+    required this.kdc,
+    required this.category,
+    required this.coverUrl,
+    required this.coverCredit,
+    required this.totalCopies,
+    required this.availableCopies,
+    required this.waitingReservations,
+    required this.loanCount,
+    required this.addedAt,
+    this.pages,
+  });
+
+  factory BookSummary.fromJson(Json j) => BookSummary(
+    id: _req<String>(j, 'id'),
+    isbn13: _req<String>(j, 'isbn13'),
+    title: _req<String>(j, 'title'),
+    author: _req<String>(j, 'author'),
+    publisher: _req<String>(j, 'publisher'),
+    pubYear: _int(j, 'pubYear'),
+    pages: j['pages'] == null ? null : _int(j, 'pages'),
+    kdc: _req<String>(j, 'kdc'),
+    category: _req<String>(j, 'category'),
+    coverUrl: _opt<String>(j, 'coverUrl'),
+    coverCredit: _opt<String>(j, 'coverCredit'),
+    totalCopies: _int(j, 'totalCopies'),
+    availableCopies: _int(j, 'availableCopies'),
+    waitingReservations: _int(j, 'waitingReservations'),
+    loanCount: _int(j, 'loanCount'),
+    addedAt: _date(j, 'addedAt'),
+  );
+
+  final String id;
+  final String isbn13;
+  final String title;
+  final String author;
+  final String publisher;
+  final int pubYear;
+  final int? pages;
+  final String kdc;
+  final String category;
+  final String? coverUrl;
+  final String? coverCredit;
+  final int totalCopies;
+  final int availableCopies;
+  final int waitingReservations;
+  final int loanCount;
+  final DateTime addedAt;
+
+  String get kdcName => kdcNames[kdc] ?? '총류';
+
+  String get availabilityLabel {
+    if (totalCopies == 0) return '소장 복본 없음';
+    if (availableCopies > 0) return '대출 가능 $availableCopies/$totalCopies';
+    return '모두 대출 중${waitingReservations > 0 ? ' · 예약 $waitingReservations명' : ''}';
+  }
+}
+
+class Copy {
+  Copy({required this.id, required this.callNumber, required this.location, required this.status, this.dueAt});
+
+  factory Copy.fromJson(Json j) => Copy(
+    id: _req<String>(j, 'id'),
+    callNumber: _req<String>(j, 'callNumber'),
+    location: _req<String>(j, 'location'),
+    status: _req<String>(j, 'status'),
+    dueAt: _optDate(j, 'dueAt'),
+  );
+
+  final String id;
+  final String callNumber;
+  final String location;
+  final String status;
+  final DateTime? dueAt;
+
+  String get statusLabel => switch (status) {
+    'available' => '서가에 있음',
+    'on_loan' => '대출 중',
+    'held' => '예약자에게 보관 중',
+    'repair' => '수리 중',
+    'lost' => '분실',
+    _ => status,
+  };
+}
+
+class BookDetail {
+  BookDetail({required this.summary, required this.copies});
+
+  factory BookDetail.fromJson(Json j) =>
+      BookDetail(summary: BookSummary.fromJson(j), copies: jsonList(j['copies']).map(Copy.fromJson).toList());
+
+  final BookSummary summary;
+  final List<Copy> copies;
+}
+
+class SearchPage {
+  SearchPage({required this.items, required this.total, required this.page});
+
+  factory SearchPage.fromJson(Json j) => SearchPage(
+    items: jsonList(j['items']).map(BookSummary.fromJson).toList(),
+    total: _int(j, 'total'),
+    page: _int(j, 'page'),
+  );
+
+  final List<BookSummary> items;
+  final int total;
+  final int page;
+}
+
+class Loan {
+  Loan({
+    required this.id,
+    required this.copyId,
+    required this.bookId,
+    required this.title,
+    required this.author,
+    required this.loanedAt,
+    required this.dueAt,
+    required this.returnedAt,
+    required this.renewCount,
+    required this.overdueDays,
+    required this.reserved,
+  });
+
+  factory Loan.fromJson(Json j) => Loan(
+    id: _req<String>(j, 'id'),
+    copyId: _req<String>(j, 'copyId'),
+    bookId: _req<String>(j, 'bookId'),
+    title: _req<String>(j, 'title'),
+    author: _req<String>(j, 'author'),
+    loanedAt: _date(j, 'loanedAt'),
+    dueAt: _date(j, 'dueAt'),
+    returnedAt: _optDate(j, 'returnedAt'),
+    renewCount: _int(j, 'renewCount'),
+    overdueDays: _int(j, 'overdueDays'),
+    reserved: _req<bool>(j, 'reserved'),
+  );
+
+  final String id;
+  final String copyId;
+  final String bookId;
+  final String title;
+  final String author;
+  final DateTime loanedAt;
+  final DateTime dueAt;
+  final DateTime? returnedAt;
+  final int renewCount;
+  final int overdueDays;
+  final bool reserved;
+
+  bool get active => returnedAt == null;
+
+  /// 연장할 수 없는 까닭(없으면 null)
+  String? get renewBlockReason {
+    if (overdueDays > 0) return '연체 중이라 연장할 수 없습니다.';
+    if (renewCount >= 1) return '이미 연장했습니다.';
+    if (reserved) return '예약한 사람이 있어 연장할 수 없습니다.';
+    return null;
+  }
+}
+
+class Reservation {
+  Reservation({
+    required this.id,
+    required this.bookId,
+    required this.title,
+    required this.status,
+    required this.position,
+    required this.createdAt,
+    required this.readyUntil,
+  });
+
+  factory Reservation.fromJson(Json j) => Reservation(
+    id: _req<String>(j, 'id'),
+    bookId: _req<String>(j, 'bookId'),
+    title: _req<String>(j, 'title'),
+    status: _req<String>(j, 'status'),
+    position: j['position'] == null ? null : _int(j, 'position'),
+    createdAt: _date(j, 'createdAt'),
+    readyUntil: _optDate(j, 'readyUntil'),
+  );
+
+  final String id;
+  final String bookId;
+  final String title;
+  final String status;
+  final int? position;
+  final DateTime createdAt;
+  final DateTime? readyUntil;
+}
+
+class FeedItem {
+  FeedItem({
+    required this.id,
+    required this.kind,
+    required this.title,
+    required this.body,
+    required this.bookId,
+    required this.publishedAt,
+  });
+
+  factory FeedItem.fromJson(Json j) => FeedItem(
+    id: _req<String>(j, 'id'),
+    kind: _req<String>(j, 'kind'),
+    title: _req<String>(j, 'title'),
+    body: _req<String>(j, 'body'),
+    bookId: _opt<String>(j, 'bookId'),
+    publishedAt: _date(j, 'publishedAt'),
+  );
+
+  final String id;
+  final String kind;
+  final String title;
+  final String body;
+  final String? bookId;
+  final DateTime publishedAt;
+
+  String get kindLabel => switch (kind) {
+    'notice' => '공지',
+    'event' => '행사',
+    'new_arrival' => '신착',
+    _ => '소식',
+  };
+}
+
+class ChatMessage {
+  ChatMessage({
+    required this.id,
+    required this.sender,
+    required this.senderName,
+    required this.body,
+    required this.imageUrl,
+    required this.createdAt,
+    required this.readAt,
+  });
+
+  factory ChatMessage.fromJson(Json j) => ChatMessage(
+    id: _req<String>(j, 'id'),
+    sender: _req<String>(j, 'sender'),
+    senderName: _req<String>(j, 'senderName'),
+    body: _req<String>(j, 'body'),
+    imageUrl: _opt<String>(j, 'imageUrl'),
+    createdAt: _date(j, 'createdAt'),
+    readAt: _optDate(j, 'readAt'),
+  );
+
+  final String id;
+  final String sender;
+  final String senderName;
+  final String body;
+  final String? imageUrl;
+  final DateTime createdAt;
+  final DateTime? readAt;
+
+  bool get mine => sender == 'patron';
+}
+
+class Patron {
+  Patron({
+    required this.id,
+    required this.name,
+    required this.cardNo,
+    required this.status,
+    required this.suspendedUntil,
+  });
+
+  factory Patron.fromJson(Json j) => Patron(
+    id: _req<String>(j, 'id'),
+    name: _req<String>(j, 'name'),
+    cardNo: _req<String>(j, 'cardNo'),
+    status: _req<String>(j, 'status'),
+    suspendedUntil: _optDate(j, 'suspendedUntil'),
+  );
+
+  final String id;
+  final String name;
+  final String cardNo;
+  final String status;
+  final DateTime? suspendedUntil;
+}
+
+class Session {
+  Session({required this.token, required this.name, required this.cardNo, required this.expiresAt});
+
+  factory Session.fromJson(Json j) {
+    final user = jsonObject(j['user']);
+    return Session(
+      token: _req<String>(j, 'token'),
+      name: _req<String>(user, 'name'),
+      cardNo: _req<String>(user, 'cardNo'),
+      expiresAt: _date(j, 'expiresAt'),
+    );
+  }
+
+  final String token;
+  final String name;
+  final String cardNo;
+  final DateTime expiresAt;
+
+  Json toJson() => {
+    'token': token,
+    'expiresAt': expiresAt.toIso8601String(),
+    'user': {'name': name, 'cardNo': cardNo},
+  };
+}
+
+/// 검색 조건
+class SearchQuery {
+  const SearchQuery({
+    this.q = '',
+    this.kdc = const {},
+    this.yearFrom,
+    this.yearTo,
+    this.available = false,
+    this.sort = 'relevance',
+    this.page = 1,
+  });
+
+  final String q;
+  final Set<String> kdc;
+  final int? yearFrom;
+  final int? yearTo;
+  final bool available;
+  final String sort;
+  final int page;
+
+  SearchQuery copyWith({
+    String? q,
+    Set<String>? kdc,
+    int? Function()? yearFrom,
+    int? Function()? yearTo,
+    bool? available,
+    String? sort,
+    int? page,
+  }) => SearchQuery(
+    q: q ?? this.q,
+    kdc: kdc ?? this.kdc,
+    yearFrom: yearFrom == null ? this.yearFrom : yearFrom(),
+    yearTo: yearTo == null ? this.yearTo : yearTo(),
+    available: available ?? this.available,
+    sort: sort ?? this.sort,
+    page: page ?? this.page,
+  );
+}

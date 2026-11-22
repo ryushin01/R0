@@ -115,4 +115,54 @@ await (
   .png()
   .toFile(path.join(mobile, "assets/brand/logo-mark.png"));
 await (await darkSquare(0.12, 1024)).png().toFile(path.join(mobile, "assets/brand/app-icon.png"));
+// 안드로이드 런처 아이콘·스플래시
+const res = path.join(mobile, "android/app/src/main/res");
+const densities = { mdpi: 48, hdpi: 72, xhdpi: 96, xxhdpi: 144, xxxhdpi: 192 };
+for (const [d, s] of Object.entries(densities)) {
+  await (await darkSquare(0.1, s)).png().toFile(path.join(res, `mipmap-${d}/ic_launcher.png`));
+  await (
+    await transparentMark(0.06, s * 2)
+  )
+    .png()
+    .toFile(path.join(res, `mipmap-${d}/launch_image.png`));
+}
+// iOS 앱 아이콘(알파 없는 정사각형)과 스플래시 그림
+const iconset = path.join(mobile, "ios/Runner/Assets.xcassets/AppIcon.appiconset");
+const iosIcons = {
+  "20x20@1x": 20,
+  "20x20@2x": 40,
+  "20x20@3x": 60,
+  "29x29@1x": 29,
+  "29x29@2x": 58,
+  "29x29@3x": 87,
+  "40x40@1x": 40,
+  "40x40@2x": 80,
+  "40x40@3x": 120,
+  "60x60@2x": 120,
+  "60x60@3x": 180,
+  "76x76@1x": 76,
+  "76x76@2x": 152,
+  "83.5x83.5@2x": 167,
+  "1024x1024@1x": 1024,
+};
+for (const [name, s] of Object.entries(iosIcons)) {
+  await (
+    await darkSquare(0.1, s)
+  )
+    .removeAlpha()
+    .png()
+    .toFile(path.join(iconset, `Icon-App-${name}.png`));
+}
+const launch = path.join(mobile, "ios/Runner/Assets.xcassets/LaunchImage.imageset");
+for (const [suffix, s] of [
+  ["", 168],
+  ["@2x", 336],
+  ["@3x", 504],
+]) {
+  await (
+    await transparentMark(0.06, s)
+  )
+    .png()
+    .toFile(path.join(launch, `LaunchImage${suffix}.png`));
+}
 console.info("브랜드 자산을 만들었습니다.");
