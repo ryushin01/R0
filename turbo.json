@@ -1,0 +1,26 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "ui": "stream",
+  "globalEnv": [
+    "VITE_DEMO_MODE",
+    "VITE_API_URL",
+    "VITE_SENTRY_DSN",
+    "VITE_SEARCH_URL",
+    "VITE_ADMIN_URL"
+  ],
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", "!**/*.test.ts", "!**/*.test.tsx", "!e2e/**"],
+      "outputs": ["dist/**"]
+    },
+    "typecheck": {},
+    "lint": {},
+    "test": {},
+    "test:stories": { "cache": false },
+    "size": { "dependsOn": ["build"] },
+    "lhci": { "dependsOn": ["build"], "cache": false },
+    "e2e": { "cache": false, "passThroughEnv": ["CI"] },
+    "dev": { "cache": false, "persistent": true }
+  }
+}

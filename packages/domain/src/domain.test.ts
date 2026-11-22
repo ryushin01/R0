@@ -1,0 +1,49 @@
+import { describe, expect, it } from "vitest";
+
+import { callNumber, initialConsonant, kdcClass } from "./kdc.ts";
+import { daysLeft, dueDate, overdueDays } from "./rules.ts";
+import { clientEventSchema, parseJson, serverEventSchema } from "./schemas.ts";
+import { snapshotBooks } from "./snapshot/index.ts";
+
+describe("분류·청구기호", () => {
+  it("한글 첫소리를 뽑고 청구기호를 만든다", () => {
+    expect(initialConsonant("채")).toBe("ㅊ");
+    expect(initialConsonant("A")).toBe("A");
+    expect(callNumber("800", "한국소설", "한강", "채식주의자")).toBe("813.7-한강ㅊ");
+    expect(kdcClass("400").name).toBe("자연과학");
+  });
+});
+
+describe("이용 규칙", () => {
+  it("반납 예정일은 14일 뒤 한국 시각 자정 직전이다", () => {
+    const due = dueDate(new Date("2026-11-20T03:00:00Z"));
+    expect(due.toISOString()).toBe("2026-12-04T14:59:59.000Z");
+  });
+
+  it("연체 일수와 남은 날을 센다", () => {
+    const due = new Date("2026-12-04T14:59:59Z");
+    expect(overdueDays(due, new Date("2026-12-04T10:00:00Z"))).toBe(0);
+    expect(overdueDays(due, new Date("2026-12-06T10:00:00Z"))).toBe(2);
+    expect(daysLeft(due, new Date("2026-12-01T15:00:00Z"))).toBe(2);
+  });
+});
+
+describe("실시간 메시지 검증(zod/mini)", () => {
+  it("형식이 맞는 이벤트만 받는다", () => {
+    expect(
+      parseJson(clientEventSchema, '{"type":"message.send","body":"안녕하세요"}'),
+    ).toMatchObject({ type: "message.send", imageUrl: null });
+    expect(parseJson(clientEventSchema, '{"type":"message.send"}')).toBeNull();
+    expect(parseJson(clientEventSchema, "not json")).toBeNull();
+    expect(parseJson(serverEventSchema, '{"type":"pong"}')).toEqual({ type: "pong" });
+  });
+});
+
+describe("스냅숏", () => {
+  it("서지 정보만 담고 ISBN이 겹치지 않는다", () => {
+    const isbns = snapshotBooks.map((b) => b.isbn13);
+    expect(new Set(isbns).size).toBe(isbns.length);
+    expect(snapshotBooks.length).toBeGreaterThan(80);
+    for (const b of snapshotBooks) expect(Object.keys(b)).not.toContain("description");
+  });
+});

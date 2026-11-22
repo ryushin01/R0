@@ -1,0 +1,47 @@
+// 장서 들이기용 도서 정보 출처. 서버는 TTBKey가 있으면 알라딘을, 없거나 닿지 않으면 스냅숏을 쓴다.
+import type { Candidate } from "@r0/domain";
+import { snapshotBooks } from "@r0/domain/snapshot";
+
+export type CatalogItem = Omit<Candidate, "owned">;
+
+export interface CatalogSource {
+  readonly name: "aladin" | "snapshot";
+  search(query: string): Promise<CatalogItem[]>;
+}
+
+export interface CatalogResult {
+  source: CatalogSource["name"];
+  /** 알라딘에 닿지 못해 스냅숏으로 대신했는지 */
+  fallback: boolean;
+  items: Candidate[];
+}
+
+const compact = (s: string) => s.replace(/[\s-]/g, "").toLowerCase();
+
+/** 저장소에 든 Open Library 스냅숏에서 찾는다(네트워크 없이 동작). */
+export const snapshotCatalog: CatalogSource = {
+  name: "snapshot",
+  async search(query) {
+    const q = compact(query);
+    const hits = q
+      ? snapshotBooks.filter(
+          (b) => compact(b.title).includes(q) || compact(b.author).includes(q) || b.isbn13 === q,
+        )
+      : // 검색어가 없으면 아직 들이지 않은 후보(스냅숏 끝부분)부터 보여 준다.
+        [...snapshotBooks].reverse();
+    return hits.slice(0, 30).map((b) => ({
+      isbn13: b.isbn13,
+      title: b.title,
+      author: b.author,
+      publisher: b.publisher,
+      pubYear: b.pubYear,
+      pages: b.pages,
+      kdc: b.kdc,
+      category: b.category,
+      coverUrl: null,
+      coverCredit: null,
+      source: "openlibrary",
+      sourceUrl: b.sourceUrl,
+    }));
+  },
+};
