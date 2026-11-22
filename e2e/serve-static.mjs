@@ -3,7 +3,8 @@ import { createReadStream, existsSync, readFileSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import path from "node:path";
 
-const [, , dir = ".", port = "4175", vercelJson] = process.argv;
+const [, , rawDir = ".", port = "4175", vercelJson] = process.argv;
+const dir = path.resolve(rawDir);
 // vercel.json의 headers를 그대로 붙여 보안 헤더(CSP 등)를 운영과 같게 검사한다.
 const extraHeaders = vercelJson
   ? Object.fromEntries(

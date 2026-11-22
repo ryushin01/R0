@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <title>R0 로그인 완료</title>
+  </head>
+  <body style="background: #05080b; color: #c6f5ff; font-family: system-ui, sans-serif">
+    <p>로그인을 마쳤습니다. 창이 저절로 닫히지 않으면 닫아 주세요.</p>
+    <script>
+      // flutter_web_auth_2: 돌아온 주소(코드)를 앱 창으로 넘긴다.
+      const message = { "flutter-web-auth-2": window.location.href };
+      if (window.opener) {
+        window.opener.postMessage(message, window.location.origin);
+        window.close();
+      } else if (window.parent && window.parent !== window) {
+        window.parent.postMessage(message, window.location.origin);
+      } else {
+        localStorage.setItem("flutter-web-auth-2", window.location.href);
+        window.close();
+      }
+    </script>
+  </body>
+</html>

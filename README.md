@@ -1,10 +1,108 @@
 # R0 (Read Zero)
 
-도서관 장서 관리 서비스입니다. 유저 앱(Flutter), 도서관 내부 검색 웹, 도서관 어드민 웹으로 이루어집니다(개발 중).
+![version](https://img.shields.io/badge/version-1.0.0-c6f5ff?labelColor=05080b)
+
+도서관 장서 관리 서비스입니다. 이용자는 **앱**으로 소식을 보고 책을 찾고 빌린 책·예약을 챙기며 사서에게 묻고, 도서관 안에서는 **검색 웹**으로 장서를 찾고, 사서는 **어드민 웹**에서 대출·반납·예약·장서·이용자·대화를 관리합니다. 실제 도서 서지 정보(Open Library, CC0)를 쓰고, 알라딘 Open API 키가 있으면 장서 들이기에서 알라딘을 검색합니다. 이용자 정보는 모두 가상입니다.
+
+![검색 웹 첫 화면](docs/screenshots/search-home.png)
+
+## 공개 데모
+
+| 화면 축                 | 주소                                                                      | 들어가는 방법                       |
+| ----------------------- | ------------------------------------------------------------------------- | ----------------------------------- |
+| 도서관 내부 검색 웹     | https://r0-search-ryushin01.vercel.app/ (배포 대기, 2026-11-23)           | 로그인 화면의 **이용자로 둘러보기** |
+| 도서관 어드민 웹        | https://r0-admin-ryushin01.vercel.app/ (배포 대기, 2026-11-23)            | 로그인 화면의 **사서로 둘러보기**   |
+| 이용자 앱(Flutter 웹)   | https://ryushin01.github.io/R0/                                           | 첫 화면의 **이용자로 둘러보기**     |
+| Storybook(공통 UI, axe) | https://r0-search-ryushin01.vercel.app/storybook/ (배포 대기, 2026-11-23) | —                                   |
+
+- Vercel 계정의 하루 배포 한도가 차서 두 웹은 2026-11-23에 배포됩니다. 그 전에는 아래 "실행"으로 로컬에서 같은 데모를 볼 수 있습니다.
+- 데모 계정: 이용자 `이하늘`(이용증 `20260001`, 비밀번호 `1234`), 사서 `librarian@r0.example`(비밀번호 `read-zero-demo`). 공개 데모 전용 가상 계정입니다.
+- 데모 데이터는 브라우저 안(PGlite, IndexedDB)이나 앱 안에만 있어 서로 섞이지 않고, 화면 위 **데이터 초기화**(웹)나 앱 다시 열기로 처음 상태가 됩니다. 검색 웹과 어드민 웹은 주소가 달라 데이터도 따로입니다.
+
+### 되는 것
+
+- 검색 웹: 검색(제목·저자·출판사·ISBN, 초성 `ㅊㅅㅈㅇㅈ`, 띄어쓰기 무시), 분류(KDC)·출판 연도·연대·대출 가능·정렬 필터, 책 상세(복본 등록번호·청구기호·위치·반납 예정), 예약, 내 서재(연장·예약 취소·지난 대출)
+- 어드민 웹: 대시보드(합계·14일 대출·분류별 대출·연체·인기), 대출·반납 데스크(연체 정지, 예약자 보관 안내), 대출 현황·예약·장서(복본 추가·상태·표지 올리기)·도서 들이기·이용자(정지 해제)·실시간 대화(사진, 데모는 이용자가 자동으로 답함)·소식(앱 피드로)
+- 앱: 피드·검색·내 서재·대화(사진)·정보(하단 메뉴), 검색 웹을 앱 안 웹뷰로 열기(모바일)
+- 네트워크가 끊겨도: 세 화면 축 모두 바깥 요청 없이 뜨고, 서버에 닿지 않으면 브라우저·앱 안 데이터로 대신하며 안내합니다(`docs/offline.md`)
+
+### 안 되는 것(데모)
+
+- 실제 메일·푸시 발송(설정이 없어 꺼져 있음), 알라딘 검색(키가 없어 스냅숏 사용), 서버 저장(데모 데이터는 이 브라우저·앱에만 남음)
+- 앱의 도서관 계정 로그인(OAuth+PKCE)은 API 서버를 띄웠을 때만 됩니다. 데모는 **이용자로 둘러보기**로 들어갑니다
+
+## 스크린샷
+
+| 검색 결과                                         | 책 상세                                      | 서가 장면                                             |
+| ------------------------------------------------- | -------------------------------------------- | ----------------------------------------------------- |
+| ![검색 결과](docs/screenshots/search-results.png) | ![책 상세](docs/screenshots/search-book.png) | ![서가 장면](docs/screenshots/search-shelf-scene.png) |
+
+| 어드민 로그인                                      | 대시보드                                          | 대출·반납 데스크                                            | 실시간 대화                                         |
+| -------------------------------------------------- | ------------------------------------------------- | ----------------------------------------------------------- | --------------------------------------------------- |
+| ![어드민 로그인](docs/screenshots/admin-login.png) | ![대시보드](docs/screenshots/admin-dashboard.png) | ![대출·반납 데스크](docs/screenshots/admin-circulation.png) | ![실시간 대화](docs/screenshots/admin-messages.png) |
+
+| 앱 첫 화면                                    | 피드                                   | 검색                                     | 내 서재                                    |
+| --------------------------------------------- | -------------------------------------- | ---------------------------------------- | ------------------------------------------ |
+| ![앱 첫 화면](docs/screenshots/app-login.png) | ![피드](docs/screenshots/app-feed.png) | ![검색](docs/screenshots/app-search.png) | ![내 서재](docs/screenshots/app-shelf.png) |
+
+## 기술 스택
+
+| 영역 | 사용                                                                                                                                                                          |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 앱   | Flutter 3.47(피드·대화·하단 메뉴), GetX, dio, web_socket_channel, flutter_secure_storage, image_picker, url_launcher, webview_flutter, flutter_web_auth_2, firebase_messaging |
+| 웹   | React 19, Vite 8, antd 6(어드민), vanilla-extract, TanStack Query, React Router, zod/mini, Sentry(DSN이 있을 때만), web-vitals                                                |
+| 서버 | Node.js 24, Fastify 5, ws, PostgreSQL(`pg`), PGlite(로컬·테스트·대체), jose, sharp, nodemailer, S3 호환 저장소(@aws-sdk/client-s3)                                            |
+| 데모 | MSW(HTTP·WebSocket) + PGlite(Web Worker, IndexedDB) — 서버와 같은 업무 코드(`packages/core`)를 브라우저에서 돌림                                                              |
+| 품질 | TypeScript strict, ESLint(FSD 계층 규칙)·Steiger, Prettier, Vitest·Testing Library, Storybook 10(axe), Playwright(E2E·axe), size-limit, Lighthouse CI, flutter test           |
+
+구조: `apps/api`(Fastify) · `apps/search`(검색 웹) · `apps/admin`(어드민 웹) · `apps/mobile`(Flutter) · `packages/domain`(계약·규칙·스냅숏) · `packages/core`(SQL 업무 로직) · `packages/demo`(브라우저 데모 백엔드) · `packages/web-kit`(웹 공통) · `packages/ui`(디자인 토큰·컴포넌트·브랜드) · `e2e`(Playwright)
+
+디자인은 [stanza27.com](https://stanza27.com/)의 구도·연출·색감·타이포를 사용 허락을 받아 따랐습니다(`docs/design.md`).
 
 ## 실행
 
+Node.js 24 이상과 pnpm(`corepack enable pnpm`)이 필요합니다. `.env` 없이 데모 데이터로 동작합니다.
+
 ```bash
 pnpm install
-pnpm dev:api   # http://127.0.0.1:4000 — .env 없이 PGlite와 시드 데이터로 동작
+pnpm dev            # API http://127.0.0.1:4000 · 검색 http://localhost:5173 · 어드민 http://localhost:5174
+pnpm dev:search     # 검색 웹만(서버 없이 브라우저 안 데모 백엔드)
 ```
+
+- 웹을 API 서버와 붙이려면 `apps/search/.env.local`·`apps/admin/.env.local`에 `VITE_API_URL=http://127.0.0.1:4000`. 서버 환경 변수는 `apps/api/.env.example`(PostgreSQL·알라딘 TTBKey·S3·SMTP·JWT 비밀값 — 모두 선택)
+- 앱(Flutter 3.47):
+
+```bash
+cd apps/mobile
+flutter pub get
+flutter run -d chrome --dart-define=R0_DEMO=true                       # 앱 안 데모 데이터
+flutter run --dart-define=R0_API_URL=http://10.0.2.2:4000              # 안드로이드 에뮬레이터 + 로컬 API
+```
+
+- 푸시는 `--dart-define=R0_FIREBASE_API_KEY=… R0_FIREBASE_APP_ID=… R0_FIREBASE_SENDER_ID=… R0_FIREBASE_PROJECT_ID=…`(웹은 `R0_FIREBASE_VAPID_KEY`)를 모두 줄 때만 켜집니다.
+
+### 검사
+
+```bash
+pnpm lint && pnpm format:check && pnpm typecheck && pnpm test
+pnpm test:stories            # 스토리 axe
+VITE_DEMO_MODE=1 pnpm build && pnpm size && pnpm lhci
+pnpm e2e                     # Playwright(먼저 pnpm --filter @r0/e2e exec playwright install chromium)
+cd apps/mobile && flutter analyze && flutter test
+```
+
+## 오프라인 동작
+
+외부 API·서버·DB가 끊겨도 화면이 비지 않습니다. API 서버는 2.5초, PostgreSQL은 3초, 알라딘은 4초 안에 답하지 않으면 각각 브라우저·앱 안 데이터, PGlite, 저장해 둔 스냅숏으로 대신하고 `role="status"` 안내(앱은 같은 뜻의 안내 띠)를 띄웁니다. 글꼴·로고·데이터는 모두 저장소에 들어 있습니다. 자세한 표는 `docs/offline.md`.
+
+## 서드파티 고지
+
+- **로고**: "Branding identity corporate vector logo R design" — Designed by Freepik, [Magnific(옛 Freepik) 무료 벡터](https://www.magnific.com/free-vector/branding-identity-corporate-vector-logo-r-design_23214892.htm). 무료 라이선스 조건에 따라 출처를 표기합니다(검색 웹 바닥글, 어드민 메뉴·로그인 화면, 앱 첫 화면·정보 화면). 원본 `packages/ui/brand/logo-original.jpg`
+- **서지 정보**: [Open Library](https://openlibrary.org/) 데이터(CC0). 표지·소개 글은 넣지 않았고 표지는 R0가 그린 글자 표지를 씁니다. 알라딘 표지는 키가 있을 때 알라딘 주소를 출처와 함께 링크합니다
+- **글꼴**(SIL Open Font License 1.1): Exo 2(The Exo 2 Project Authors), Cabin(The Cabin Project Authors), Pretendard(길형진). 웹은 npm 패키지(@fontsource, pretendard), 앱은 `apps/mobile/assets/fonts`(라이선스 파일 포함)
+- **디자인 레퍼런스**: [stanza27.com](https://stanza27.com/)(Luca Mattiuzzo) — 사용 허락을 받아 연출을 따랐고, 사이트의 코드·이미지·글꼴 파일·문구는 쓰지 않았습니다
+- 이용자 이름·이메일·대출 기록은 모두 가상 데이터입니다
+
+## 문서
+
+`AGENTS.md`(작업 규칙) · `CHANGELOG.md` · `docs/design.md` · `docs/offline.md`

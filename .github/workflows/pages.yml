@@ -1,0 +1,51 @@
+# 이용자 앱(Flutter) 웹 빌드를 데모 모드로 GitHub Pages(https://ryushin01.github.io/R0/)에 올린다.
+name: Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/mobile/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.47.9"
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter test
+      # CanvasKit을 함께 넣어(--no-web-resources-cdn) 바깥 CDN 없이도 뜨게 한다.
+      - run: flutter build web --release --base-href /R0/ --dart-define=R0_DEMO=true --no-web-resources-cdn
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: apps/mobile/build/web
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
