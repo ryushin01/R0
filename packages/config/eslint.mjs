@@ -9,7 +9,16 @@ import tseslint from "typescript-eslint";
 /** @param {{ react?: boolean, node?: boolean }} options */
 export function baseConfig({ react = false, node = false } = {}) {
   return tseslint.config(
-    { ignores: ["dist/**", "storybook-static/**", "coverage/**", "public/mockServiceWorker.js"] },
+    {
+      ignores: [
+        "dist/**",
+        "dist-*/**",
+        "storybook-static/**",
+        "coverage/**",
+        ".lighthouseci/**",
+        "public/mockServiceWorker.js",
+      ],
+    },
     js.configs.recommended,
     ...tseslint.configs.strict,
     {

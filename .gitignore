@@ -4,6 +4,7 @@ node_modules/
 
 # 빌드 결과
 dist/
+dist-*/
 build/
 storybook-static/
 coverage/

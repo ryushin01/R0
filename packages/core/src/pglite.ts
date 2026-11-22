@@ -1,5 +1,5 @@
 // PGlite 연결. 로컬 개발·테스트(Node)와 브라우저 데모가 함께 쓴다.
-import { PGlite } from "@electric-sql/pglite";
+import { PGlite, type PGliteInterface } from "@electric-sql/pglite";
 
 import { createTokenIssuer } from "./auth.ts";
 import type { Hooks } from "./context.ts";
@@ -9,7 +9,7 @@ import { migrate } from "./migrations.ts";
 import { createRouter } from "./router.ts";
 import { seed } from "./seed.ts";
 
-export function pgliteDb(pg: PGlite): Db {
+export function pgliteDb(pg: PGliteInterface): Db {
   return {
     query: (sql, params) => pg.query(sql, params),
     exec: (sql) => pg.exec(sql),

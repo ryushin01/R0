@@ -1,0 +1,75 @@
+import { expect, test } from "@playwright/test";
+
+import { expectNoA11yViolations, freshStart, waitForBoot } from "./helpers.ts";
+
+const BASE = "http://localhost:4173";
+
+test.describe("도서관 내부 검색 웹(데모)", () => {
+  test("첫 화면: 제목·검색칸·서가 장면과 데모 안내", async ({ page }) => {
+    await freshStart(page, `${BASE}/`);
+    await expect(page.getByRole("heading", { level: 1, name: /Read Zero/i })).toBeVisible();
+    await expect(page.getByRole("status").filter({ hasText: "공개 데모" })).toBeVisible();
+    await expect(page.getByText(/장서 \d+권 · 아래로/)).toBeVisible();
+    await expect(page.getByRole("heading", { name: /800 문학/ })).toBeAttached();
+    await expect(page).toHaveTitle("R0 도서관 검색");
+    await expectNoA11yViolations(page);
+  });
+
+  test("본문 바로가기가 첫 Tab에서 보인다", async ({ page }) => {
+    await freshStart(page, `${BASE}/search`);
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("link", { name: "본문 바로가기" })).toBeFocused();
+  });
+
+  test("검색 → 분류·대출 가능 필터 → 상세", async ({ page }) => {
+    await freshStart(page, `${BASE}/`);
+    await page.getByRole("searchbox", { name: "장서 검색" }).fill("한강");
+    await page.getByRole("button", { name: "검색", exact: true }).click();
+    await expect(page).toHaveURL(/\/search\?q=/);
+    await expect(page.getByRole("heading", { name: /검색 결과 \d+권/ })).toBeVisible();
+    await page.getByRole("checkbox", { name: /800 문학/ }).click();
+    await expect(page).toHaveURL(/kdc=800/);
+    await page.getByRole("checkbox", { name: "지금 빌릴 수 있는 책만" }).click();
+    await expect(page).toHaveURL(/available=1/);
+    await expect(page.getByRole("checkbox", { name: "지금 빌릴 수 있는 책만" })).toBeChecked();
+    await page.getByRole("link", { name: "채식주의자" }).first().click();
+    await expect(page.getByRole("heading", { level: 1, name: "채식주의자" })).toBeVisible();
+    await expect(page.getByRole("table")).toContainText("813.7");
+    await expect(page).toHaveTitle("채식주의자 · R0 도서관 검색");
+    await expectNoA11yViolations(page);
+  });
+
+  test("초성으로 찾는다", async ({ page }) => {
+    await freshStart(page, `${BASE}/search?q=${encodeURIComponent("ㅊㅅㅈㅇㅈ")}`);
+    await expect(page.getByRole("link", { name: "채식주의자" })).toBeVisible();
+  });
+
+  test("이용자로 둘러보기 → 내 서재: 연장·예약 확인", async ({ page }) => {
+    await freshStart(page, `${BASE}/login`);
+    await page.getByRole("button", { name: "이용자로 둘러보기" }).click();
+    await expect(page).toHaveURL(/\/my$/);
+    await expect(page.getByRole("heading", { name: /빌린 책 3\/5/ })).toBeVisible();
+    await expect(page.getByText("도착했습니다")).toBeVisible();
+    const renewable = page
+      .getByRole("button", { name: /^연장/ })
+      .and(page.locator(":enabled"))
+      .first();
+    await renewable.click();
+    await expect(page.getByRole("status").filter({ hasText: "늘렸습니다" })).toBeVisible();
+    await expectNoA11yViolations(page);
+  });
+
+  test("모두 대출 중인 책은 로그인 후 예약할 수 있다", async ({ page }) => {
+    await freshStart(page, `${BASE}/login`);
+    await page.getByRole("button", { name: "이용자로 둘러보기" }).click();
+    await expect(page).toHaveURL(/\/my$/);
+    // 데모 이용자가 이미 대기 예약을 건 책(모두 대출 중)
+    await page.goto(`${BASE}/search?q=${encodeURIComponent("어린 왕자")}`);
+    await waitForBoot(page);
+    await page.getByRole("link", { name: "어린 왕자" }).click();
+    await page.getByRole("button", { name: "예약하기" }).click();
+    await expect(
+      page.getByRole("status").filter({ hasText: /예약했습니다|이미|빌려 간/ }),
+    ).toBeVisible();
+  });
+});

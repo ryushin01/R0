@@ -1,0 +1,4 @@
+{
+  "extends": "@r0/config/tsconfig.web.json",
+  "include": ["src", "*.config.*", ".storybook"]
+}

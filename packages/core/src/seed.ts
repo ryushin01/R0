@@ -59,6 +59,30 @@ export interface SeedOptions {
   hashIterations?: number;
 }
 
+/** SQL 문을 모았다가 한 번에 실행하는 가짜 연결. 값은 SQL 리터럴로 안전하게 바꿔 넣는다. */
+function collector() {
+  const statements: string[] = [];
+  return {
+    statements,
+    async query(sql: string, params: unknown[] = []) {
+      statements.push(sql.replace(/\$(\d+)/g, (_, n: string) => literal(params[Number(n) - 1])));
+      return { rows: [] };
+    },
+  };
+}
+
+export function literal(value: unknown): string {
+  if (value === null || value === undefined) return "null";
+  if (typeof value === "number") {
+    if (!Number.isFinite(value)) throw new RangeError("유한한 숫자만 넣을 수 있습니다.");
+    return String(value);
+  }
+  if (typeof value === "boolean") return value ? "true" : "false";
+  if (value instanceof Date) return `'${value.toISOString()}'::timestamptz`;
+  if (typeof value === "string") return `'${value.replace(/'/g, "''")}'`;
+  throw new TypeError("시드 값으로 쓸 수 없는 형식입니다.");
+}
+
 export async function isSeeded(db: Queryable): Promise<boolean> {
   const { rows } = await db.query("select exists (select 1 from books) as seeded");
   const row = rows[0];
@@ -73,7 +97,8 @@ export async function seed(db: Db, options: SeedOptions = {}): Promise<void> {
   const patronHash = await hashPassword(DEMO_ACCOUNTS.patron.pin, iterations);
   const librarianHash = await hashPassword(DEMO_ACCOUNTS.librarian.password, iterations);
 
-  await db.transaction(async (tx) => {
+  const tx = collector();
+  {
     // 이용자·사서
     const patrons = PATRON_NAMES.map((name, i) => ({
       id: `patron-${String(i + 1).padStart(2, "0")}`,
@@ -174,6 +199,7 @@ export async function seed(db: Db, options: SeedOptions = {}): Promise<void> {
 
     // 지금 빌려 간 책: 데모 이용자(이하늘)는 3권(곧 반납 1, 넉넉 1, 연장 1)
     const active = new Map<string, number>();
+    const borrower = new Map<string, Set<string>>();
     const onLoan = new Set<string>();
     async function lend(copyId: string, patronId: string, daysAgo: number, renewed = false) {
       const loanedAt = new Date(now.getTime() - daysAgo * DAY);
@@ -185,6 +211,8 @@ export async function seed(db: Db, options: SeedOptions = {}): Promise<void> {
       await tx.query("update copies set status = 'on_loan' where id = $1", [copyId]);
       onLoan.add(copyId);
       active.set(patronId, (active.get(patronId) ?? 0) + 1);
+      const bookId = copies.find((c) => c.id === copyId)?.bookId ?? "";
+      borrower.set(bookId, (borrower.get(bookId) ?? new Set<string>()).add(patronId));
     }
     const demo = at(patrons, 0);
     await lend(at(copies, 0).id, demo.id, 12);
@@ -208,17 +236,7 @@ export async function seed(db: Db, options: SeedOptions = {}): Promise<void> {
     const reservationCount = new Map<string, number>();
     let resNo = 0;
     const resId = () => `res-${String(++resNo).padStart(4, "0")}`;
-    const borrower = new Map<string, Set<string>>();
-    const { rows: openLoans } = await tx.query(
-      `select l.patron_id as "patronId", c.book_id as "bookId" from loans l join copies c on c.id = l.copy_id where l.returned_at is null`,
-    );
-    for (const row of openLoans) {
-      if (row && typeof row === "object" && "patronId" in row && "bookId" in row) {
-        const set = borrower.get(String(row.bookId)) ?? new Set<string>();
-        set.add(String(row.patronId));
-        borrower.set(String(row.bookId), set);
-      }
-    }
+    const reserved = new Set<string>();
     let waitingIndex = 0;
     for (const [bookId, list] of byBook) {
       if (!list.every((c) => onLoan.has(c.id))) continue;
@@ -230,13 +248,13 @@ export async function seed(db: Db, options: SeedOptions = {}): Promise<void> {
         if (borrower.get(bookId)?.has(patron.id)) continue;
         if ((reservationCount.get(patron.id) ?? 0) >= RULES.maxReservations - 1) continue;
         const createdAt = new Date(now.getTime() - (6 - k) * DAY - rand() * DAY);
-        const { rows } = await tx.query(
-          `insert into reservations (id, book_id, patron_id, status, created_at) values ($1, $2, $3, 'waiting', $4)
-           on conflict do nothing returning id`,
+        if (reserved.has(`${bookId}:${patron.id}`)) continue;
+        reserved.add(`${bookId}:${patron.id}`);
+        await tx.query(
+          `insert into reservations (id, book_id, patron_id, status, created_at) values ($1, $2, $3, 'waiting', $4)`,
           [resId(), bookId, patron.id, createdAt],
         );
-        if (rows.length > 0)
-          reservationCount.set(patron.id, (reservationCount.get(patron.id) ?? 0) + 1);
+        reservationCount.set(patron.id, (reservationCount.get(patron.id) ?? 0) + 1);
       }
     }
 
@@ -369,5 +387,7 @@ export async function seed(db: Db, options: SeedOptions = {}): Promise<void> {
         );
       }
     }
-  });
+  }
+  // 한 번에 실행한다(브라우저 데모의 PGlite 워커와 오가는 횟수를 줄여 첫 화면을 빨리 띄운다).
+  await db.exec(`begin;\n${tx.statements.join(";\n")};\ncommit;`);
 }

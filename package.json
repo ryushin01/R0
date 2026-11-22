@@ -17,10 +17,11 @@
     "format:check": "prettier --check .",
     "test": "turbo run test",
     "test:stories": "turbo run test:stories",
-    "e2e": "turbo run e2e --concurrency=1",
+    "e2e": "pnpm --filter @r0/e2e e2e",
     "size": "turbo run size",
     "lhci": "turbo run lhci --concurrency=1",
-    "snapshot:books": "pnpm --filter @r0/domain snapshot:books"
+    "snapshot:books": "pnpm --filter @r0/domain snapshot:books",
+    "brand": "pnpm --filter @r0/ui brand && pnpm --filter @r0/ui og"
   },
   "devDependencies": {
     "prettier": "^3",
