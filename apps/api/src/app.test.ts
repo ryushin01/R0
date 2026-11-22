@@ -9,7 +9,7 @@ import WebSocket from "ws";
 
 import { buildApp } from "./app.ts";
 import { readEnv } from "./env.ts";
-import { cleanAuthor, kdcFromYes24 } from "./yes24.ts";
+import { cleanAuthor, cleanText, kdcFromYes24 } from "./yes24.ts";
 
 const apps: { close(): Promise<unknown> }[] = [];
 afterEach(async () => {
@@ -84,6 +84,10 @@ describe("API 서버", () => {
       pages: 276,
       cover: "https://image.yes24.com/goods/108422348/L",
       link: "https://www.yes24.com/product/goods/108422348",
+      contentDetail: {
+        bookIntroduction: "부커상 수상작<br>한강의 장편\r\n\r\n\r\n\r\n끝",
+        tableOfContents: "채식주의자\r\n몽고반점",
+      },
     };
     const body = {
       success: true,
@@ -110,11 +114,60 @@ describe("API 서버", () => {
           pages: 276,
           kdc: "800",
           coverCredit: "표지: YES24",
+          description: "부커상 수상작\n한강의 장편\n\n끝",
+          toc: "채식주의자\n몽고반점",
           source: "yes24",
         },
       ],
     });
     expect(res.json<{ items: unknown[] }>().items).toHaveLength(1);
+  });
+
+  it("글에서 태그와 빈 줄을 정리하고 길이를 제한한다", () => {
+    expect(cleanText("<p>가</p>\r\n\r\n\r\n나  \n", 100)).toBe("가\n\n나");
+    expect(cleanText("가나다라", 2)).toBe("가나");
+    expect(cleanText("  ", 10)).toBeNull();
+    expect(cleanText(null, 10)).toBeNull();
+  });
+
+  it("장서를 들일 때 YES24에서 작가 소개를 받아 책 상세에 보인다", async () => {
+    const fetcher = vi.fn<typeof fetch>((input) => {
+      const url = String(input);
+      return Promise.resolve(
+        url.includes("/goods/author")
+          ? Response.json({
+              success: true,
+              data: { data: { details: "1970년 광주에서 태어났다." } },
+            })
+          : Response.json({ success: true, data: { items: [] } }),
+      );
+    });
+    const { app } = await start({ YES24_API_KEY: "yk-test" }, fetcher);
+    const token = await login(app, "librarian");
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/admin/books",
+      headers: { authorization: `Bearer ${token}` },
+      payload: {
+        isbn13: "9788936434595",
+        title: "채식주의자",
+        author: "한강",
+        publisher: "창비",
+        pubYear: 2022,
+        kdc: "800",
+        category: "소설/시/희곡",
+        source: "yes24",
+        description: "부커상 수상작",
+        copies: 1,
+      },
+    });
+    expect(res.statusCode).toBe(201);
+    expect(res.json()).toMatchObject({
+      description: "부커상 수상작",
+      authorBio: "1970년 광주에서 태어났다.",
+    });
+    const detail = await app.inject("/api/books/9788936434595");
+    expect(detail.json()).toMatchObject({ authorBio: "1970년 광주에서 태어났다." });
   });
 
   it("YES24가 결과 없음(404)으로 답하면 스냅숏으로 넘기지 않고 빈 목록을 보여 준다", async () => {

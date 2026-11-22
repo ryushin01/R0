@@ -69,6 +69,10 @@ export type Copy = z.infer<typeof copySchema>;
 
 export const bookDetailSchema = z.extend(bookSummarySchema, {
   copies: z.array(copySchema),
+  /** 책소개·목차·작가 소개(출처에서 받은 글, 없으면 null) */
+  description: z.nullable(z.string()),
+  toc: z.nullable(z.string()),
+  authorBio: z.nullable(z.string()),
 });
 export type BookDetail = z.infer<typeof bookDetailSchema>;
 
@@ -185,6 +189,9 @@ export const candidateSchema = z.object({
   coverCredit: z.nullable(z.string()),
   source: z.enum(["openlibrary", "aladin", "yes24", "manual"]),
   sourceUrl: z.nullable(z.string()),
+  description: z._default(z.nullable(z.string()), null),
+  toc: z._default(z.nullable(z.string()), null),
+  authorBio: z._default(z.nullable(z.string()), null),
   owned: z.boolean(),
 });
 export type Candidate = z.infer<typeof candidateSchema>;
@@ -254,6 +261,9 @@ export const addBookSchema = z.object({
   coverCredit: z._default(z.nullable(z.string()), null),
   source: z._default(z.enum(["openlibrary", "aladin", "yes24", "manual"]), "manual"),
   sourceUrl: z._default(z.nullable(z.string()), null),
+  description: z._default(z.nullable(z.string().check(z.maxLength(5000))), null),
+  toc: z._default(z.nullable(z.string().check(z.maxLength(5000))), null),
+  authorBio: z._default(z.nullable(z.string().check(z.maxLength(3000))), null),
   copies: z._default(z.coerce.number().check(z.int(), z.minimum(1), z.maximum(10)), 1),
 });
 export type AddBookInput = z.input<typeof addBookSchema>;

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { yes24ProductUrl } from "./cover.ts";
 import { callNumber, initialConsonant, kdcClass } from "./kdc.ts";
 import { daysLeft, dueDate, overdueDays } from "./rules.ts";
 import { clientEventSchema, parseJson, serverEventSchema } from "./schemas.ts";
@@ -11,6 +12,24 @@ describe("분류·청구기호", () => {
     expect(initialConsonant("A")).toBe("A");
     expect(callNumber("800", "한국소설", "한강", "채식주의자")).toBe("813.7-한강ㅊ");
     expect(kdcClass("400").name).toBe("자연과학");
+  });
+});
+
+describe("표지", () => {
+  it("YES24 표지 주소에서 상품 주소를 만든다", () => {
+    expect(yes24ProductUrl("https://image.yes24.com/goods/108422348/L")).toBe(
+      "https://www.yes24.com/product/goods/108422348",
+    );
+    expect(yes24ProductUrl("https://example.com/goods/1/L")).toBeNull();
+    expect(yes24ProductUrl(null)).toBeNull();
+  });
+
+  it("스냅숏 책의 대부분은 YES24 표지 주소를 가진다", () => {
+    const withCover = snapshotBooks.filter((b) =>
+      b.coverUrl?.startsWith("https://image.yes24.com/"),
+    );
+    expect(withCover.length).toBeGreaterThanOrEqual(100);
+    expect(withCover.every((b) => b.coverCredit?.startsWith("표지: YES24"))).toBe(true);
   });
 });
 

@@ -1,5 +1,5 @@
 import type { CopyStatus } from "@r0/domain";
-import { kdcClass } from "@r0/domain";
+import { kdcClass, yes24ProductUrl } from "@r0/domain";
 import { BookCover, visuallyHidden } from "@r0/ui";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "react-router";
@@ -51,6 +51,11 @@ export function BookPage() {
   }
   const b = book.data;
   const onShelf = b.copies.find((c) => c.status === "available");
+  const sections = [
+    { id: "intro-title", label: "책 소개", text: b.description },
+    { id: "toc-title", label: "목차", text: b.toc },
+    { id: "author-title", label: "작가 소개", text: b.authorBio },
+  ].filter((x): x is { id: string; label: string; text: string } => Boolean(x.text));
 
   return (
     <div className={s.page}>
@@ -72,6 +77,7 @@ export function BookPage() {
               kdc={b.kdc}
               coverUrl={b.coverUrl}
               coverCredit={b.coverCredit}
+              coverHref={yes24ProductUrl(b.coverUrl)}
             />
           </div>
         </div>
@@ -97,6 +103,11 @@ export function BookPage() {
             ) : null}
           </dl>
           <nav aria-label="이 페이지의 구역" className={s.tabs}>
+            {sections.map((x) => (
+              <a key={x.id} className={s.tab} href={`#${x.id}`}>
+                {x.label}
+              </a>
+            ))}
             <a className={s.tab} href="#copies-title">
               소장 정보
             </a>
@@ -125,6 +136,15 @@ export function BookPage() {
           <ReserveButton book={b} />
         </aside>
       </article>
+
+      {sections.map((x) => (
+        <section key={x.id} className={s.section} aria-labelledby={x.id}>
+          <h2 id={x.id} className={s.h2}>
+            {x.label}
+          </h2>
+          <p className={s.prose}>{x.text}</p>
+        </section>
+      ))}
 
       <section className={s.section} aria-labelledby="copies-title">
         <h2 id="copies-title" className={s.h2}>

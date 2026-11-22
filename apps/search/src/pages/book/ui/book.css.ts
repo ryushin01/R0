@@ -141,6 +141,15 @@ export const h2 = style({
   textTransform: "uppercase",
 });
 
+// 출처에서 받은 글의 줄바꿈을 그대로 보이고, 한 줄이 너무 길어지지 않게 한다.
+export const prose = style({
+  margin: 0,
+  maxWidth: "72ch",
+  whiteSpace: "pre-line",
+  lineHeight: 1.8,
+  fontSize: "15px",
+});
+
 export const tableWrap = style({ overflowX: "auto" });
 
 export const table = style({

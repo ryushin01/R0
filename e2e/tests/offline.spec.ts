@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 import { expectNoA11yViolations, freshStart } from "./helpers.ts";
 
-// 바깥 네트워크를 모두 막는다(localhost만 허용). 글꼴·데이터·그림이 모두 저장소 안에서 와야 한다.
+// 바깥 네트워크를 모두 막는다(localhost만 허용). 글꼴·데이터가 모두 저장소 안에서 와야 한다(표지 그림만 YES24에서 받고, 막히면 글자 표지).
 test.beforeEach(async ({ context }) => {
   await context.route(/^https?:\/\/(?!localhost|127\.0\.0\.1)/, (route) => route.abort());
 });
@@ -24,6 +24,8 @@ for (const url of [
   test(`네트워크 없이도 화면이 뜬다: ${url}`, async ({ page }) => {
     const external: string[] = [];
     page.on("request", (r) => {
+      // 표지 그림(YES24 이미지)만 바깥에서 받는다. 막히면 글자 표지로 대신한다.
+      if (/^https:\/\/image\.yes24\.com\//.test(r.url())) return;
       if (!/^(https?:\/\/(localhost|127\.0\.0\.1)|data:|blob:)/.test(r.url()))
         external.push(r.url());
     });

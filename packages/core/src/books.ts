@@ -170,6 +170,16 @@ export function createBooks(ctx: Ctx) {
       [id],
     );
     if (!book) throw new DomainError("not_found", "찾는 책이 없습니다.");
+    const intro = await one(
+      db,
+      z.object({
+        description: z.nullable(z.string()),
+        toc: z.nullable(z.string()),
+        authorBio: z.nullable(z.string()),
+      }),
+      `select description, toc, author_bio as "authorBio" from books where id = $1`,
+      [id],
+    );
     const copies = await many(
       db,
       copySchema,
@@ -179,7 +189,13 @@ export function createBooks(ctx: Ctx) {
        from copies c where c.book_id = $1 order by c.id`,
       [id],
     );
-    return bookDetailSchema.parse({ ...book, copies });
+    return bookDetailSchema.parse({
+      ...book,
+      copies,
+      description: intro?.description ?? null,
+      toc: intro?.toc ?? null,
+      authorBio: intro?.authorBio ?? null,
+    });
   }
 
   async function related(id: string, limit = 6): Promise<BookSummary[]> {
@@ -262,8 +278,8 @@ export function createBooks(ctx: Ctx) {
       }
       await tx.query(
         `insert into books (id, isbn13, title, author, publisher, pub_year, pages, kdc, category, initials,
-           cover_url, cover_credit, source, source_url, added_at)
-         values ($1, $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)`,
+           cover_url, cover_credit, source, source_url, added_at, description, toc, author_bio)
+         values ($1, $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)`,
         [
           data.isbn13,
           data.title,
@@ -279,6 +295,9 @@ export function createBooks(ctx: Ctx) {
           data.source,
           data.sourceUrl,
           now,
+          data.description,
+          data.toc,
+          data.authorBio,
         ],
       );
       await insertCopies(tx, data.isbn13, data.copies, now);

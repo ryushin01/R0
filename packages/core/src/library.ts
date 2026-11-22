@@ -1,4 +1,6 @@
 // 업무 모듈을 한데 묶는다. 서버와 브라우저 데모가 이 함수 하나로 같은 도서관을 만든다.
+import * as z from "zod/mini";
+
 import { createBooks } from "./books.ts";
 import { type CatalogResult, type CatalogSource, snapshotCatalog } from "./catalog.ts";
 import { createCirculation } from "./circulation.ts";
@@ -40,7 +42,43 @@ export function createLibrary(options: LibraryOptions) {
     };
   }
 
-  return { ctx: options, books, circulation, people, messages, stats, catalogSearch };
+  const enrichable = z.looseObject({
+    isbn13: z.string(),
+    source: z.optional(z.string()),
+    authorBio: z.optional(z.nullable(z.string())),
+  });
+
+  /** 장서로 들일 때 출처가 있으면 작가 소개를 한 번 더 받아 붙인다(실패해도 들이기는 계속). */
+  const booksWithIntro: typeof books = {
+    ...books,
+    async addBook(input) {
+      const probe = enrichable.safeParse(input);
+      if (
+        probe.success &&
+        primary.enrich &&
+        probe.data.source === primary.name &&
+        !probe.data.authorBio
+      ) {
+        try {
+          const extra = await primary.enrich(probe.data.isbn13);
+          return await books.addBook({ ...probe.data, authorBio: extra.authorBio });
+        } catch (error) {
+          console.warn("[catalog] 작가 소개를 받지 못해 건너뜁니다.", error);
+        }
+      }
+      return books.addBook(input);
+    },
+  };
+
+  return {
+    ctx: options,
+    books: booksWithIntro,
+    circulation,
+    people,
+    messages,
+    stats,
+    catalogSearch,
+  };
 }
 
 export type Library = ReturnType<typeof createLibrary>;
