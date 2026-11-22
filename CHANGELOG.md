@@ -30,4 +30,4 @@
 ### 배포
 
 - 이용자 앱(Flutter 웹): GitHub Pages https://ryushin01.github.io/R0/
-- 검색 웹·어드민 웹: Vercel `r0-search`·`r0-admin`(GitHub 연결, main만 배포). 계정의 하루 배포 한도로 2026-11-23에 배포
+- 검색 웹·어드민 웹: Vercel `r0-search`·`r0-admin`(GitHub 연결, main만 배포) https://r0-search-ryushin01.vercel.app/ · https://r0-admin-ryushin01.vercel.app/
