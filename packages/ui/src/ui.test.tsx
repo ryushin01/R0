@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { BookCover } from "./components/BookCover.tsx";
@@ -21,10 +21,41 @@ describe("공통 화면 요소", () => {
         author="한강"
         kdc="800"
         coverUrl="https://example.com/c.jpg"
-        coverCredit="표지: 알라딘"
+        coverCredit="표지: YES24"
       />,
     );
     expect(screen.getByRole("img", { name: "「흰」 표지" })).toBeInTheDocument();
-    expect(screen.getByText("표지: 알라딘")).toBeInTheDocument();
+    expect(screen.getByText("표지: YES24")).toBeInTheDocument();
+  });
+
+  it("표지 출처에 상품 주소가 있으면 새 창 링크로 건다", () => {
+    render(
+      <BookCover
+        title="흰"
+        author="한강"
+        kdc="800"
+        coverUrl="https://image.yes24.com/goods/1/L"
+        coverCredit="표지: YES24"
+        coverHref="https://www.yes24.com/product/goods/1"
+      />,
+    );
+    expect(screen.getByRole("link", { name: /표지: YES24/ })).toHaveAttribute(
+      "href",
+      "https://www.yes24.com/product/goods/1",
+    );
+  });
+
+  it("표지 그림을 받지 못하면 글자 표지로 대신한다", () => {
+    render(
+      <BookCover
+        title="흰"
+        author="한강"
+        kdc="800"
+        coverUrl="https://image.yes24.com/goods/1/L"
+        coverCredit="표지: YES24"
+      />,
+    );
+    fireEvent.error(screen.getByRole("img", { name: "「흰」 표지" }));
+    expect(screen.getByRole("img", { name: "「흰」 글자 표지" })).toBeInTheDocument();
   });
 });

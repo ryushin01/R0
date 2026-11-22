@@ -11,7 +11,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --max-warnings 0",
     "test": "vitest run",
-    "snapshot:books": "node scripts/build-snapshot.mts"
+    "snapshot:books": "node scripts/build-snapshot.mts",
+    "snapshot:covers": "node scripts/build-covers.mts"
   },
   "dependencies": {
     "zod": "^4.6.7"

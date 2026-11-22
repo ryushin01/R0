@@ -122,6 +122,16 @@ alter table books drop constraint books_source_check;
 alter table books add constraint books_source_check check (source in ('openlibrary', 'aladin', 'yes24', 'manual'))
 `,
   },
+  {
+    id: 3,
+    name: "books_intro",
+    // 책소개·목차·작가 소개. 목록에는 싣지 않고 책 상세에서만 읽는다.
+    sql: `
+alter table books add column description text;
+alter table books add column toc text;
+alter table books add column author_bio text
+`,
+  },
 ];
 
 export async function migrate(db: Db): Promise<number[]> {

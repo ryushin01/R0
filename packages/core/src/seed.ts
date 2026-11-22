@@ -140,7 +140,7 @@ export async function seed(db: Db, options: SeedOptions = {}): Promise<void> {
       await tx.query(
         `insert into books (id, isbn13, title, author, publisher, pub_year, pages, kdc, category, initials,
            cover_url, cover_credit, source, source_url, added_at)
-         values ($1, $1, $2, $3, $4, $5, $6, $7, $8, $9, null, null, 'openlibrary', $10, $11)`,
+         values ($1, $1, $2, $3, $4, $5, $6, $7, $8, $9, $12, $13, 'openlibrary', $10, $11)`,
         [
           b.isbn13,
           b.title,
@@ -153,6 +153,8 @@ export async function seed(db: Db, options: SeedOptions = {}): Promise<void> {
           titleInitials(b.title),
           b.sourceUrl,
           addedAt,
+          b.coverUrl,
+          b.coverCredit,
         ],
       );
       const count = i < 12 ? 3 : rand() < 0.35 ? 2 : 1;

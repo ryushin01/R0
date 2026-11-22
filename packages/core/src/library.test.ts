@@ -262,6 +262,64 @@ describe("대화와 장서 들이기", () => {
     await expect(lib.books.addBook({ ...candidate })).rejects.toThrow(/이미 장서/);
   });
 
+  it("장서로 들일 때 책소개·목차를 저장하고 출처에서 작가 소개를 받아 붙인다", async () => {
+    const { lib } = await createTestLibrary();
+    const { createLibrary } = await import("./library.ts");
+    const enrich = vi.fn(() => Promise.resolve({ authorBio: "1970년 광주에서 태어났다." }));
+    const withYes24 = createLibrary({
+      ...lib.ctx,
+      catalog: { name: "yes24", search: () => Promise.resolve([]), enrich },
+    });
+    const detail = await withYes24.books.addBook({
+      isbn13: "9788936434595",
+      title: "새 책",
+      author: "한강",
+      publisher: "창비",
+      pubYear: 2022,
+      kdc: "800",
+      category: "한국소설",
+      source: "yes24",
+      description: "책소개 글",
+      toc: "1장\n2장",
+      copies: 1,
+    });
+    expect(enrich).toHaveBeenCalledWith("9788936434595");
+    expect(detail).toMatchObject({
+      description: "책소개 글",
+      toc: "1장\n2장",
+      authorBio: "1970년 광주에서 태어났다.",
+    });
+    const again = await withYes24.books.getBook("9788936434595");
+    expect(again.authorBio).toBe("1970년 광주에서 태어났다.");
+  });
+
+  it("작가 소개를 받지 못해도 장서 들이기는 끝낸다", async () => {
+    const { lib } = await createTestLibrary();
+    const { createLibrary } = await import("./library.ts");
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const withYes24 = createLibrary({
+      ...lib.ctx,
+      catalog: {
+        name: "yes24",
+        search: () => Promise.resolve([]),
+        enrich: () => Promise.reject(new Error("timeout")),
+      },
+    });
+    const detail = await withYes24.books.addBook({
+      isbn13: "9788936434595",
+      title: "새 책",
+      author: "한강",
+      publisher: "창비",
+      pubYear: 2022,
+      kdc: "800",
+      category: "한국소설",
+      source: "yes24",
+      copies: 1,
+    });
+    expect(detail.authorBio).toBeNull();
+    warn.mockRestore();
+  });
+
   it("YES24가 실패하면 스냅숏으로 대신한다", async () => {
     const { lib } = await createTestLibrary();
     const { createLibrary } = await import("./library.ts");

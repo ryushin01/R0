@@ -13,7 +13,41 @@ const itemSchema = z.object({
   pages: z._default(z.nullable(z.number()), null),
   cover: z._default(z.string(), ""),
   link: z._default(z.string(), ""),
+  contentDetail: z._default(
+    z.nullable(
+      z.object({
+        bookIntroduction: z._default(z.nullable(z.string()), null),
+        tableOfContents: z._default(z.nullable(z.string()), null),
+      }),
+    ),
+    null,
+  ),
 });
+const authorSchema = z.object({
+  success: z.boolean(),
+  data: z._default(
+    z.object({
+      data: z._default(
+        z.nullable(z.object({ details: z._default(z.nullable(z.string()), null) })),
+        null,
+      ),
+    }),
+    { data: null },
+  ),
+});
+
+/** 출처의 글을 화면용으로 다듬는다: 줄바꿈 통일, 태그 제거, 앞뒤 공백·빈 줄 정리, 길이 제한. */
+export function cleanText(text: string | null | undefined, max: number): string | null {
+  if (!text) return null;
+  const out = text
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<[^>]*>/g, "")
+    .replace(/\r\n?/g, "\n")
+    .replace(/[ \t]+\n/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+  return out ? out.slice(0, max) : null;
+}
 const responseSchema = z.object({
   success: z.boolean(),
   message: z._default(z.string(), ""),
@@ -96,11 +130,27 @@ export function yes24Catalog(
           category,
           coverUrl: cover.startsWith("https://") ? cover : null,
           coverCredit: cover ? "표지: YES24" : null,
+          description: cleanText(item.contentDetail?.bookIntroduction, 5000),
+          toc: cleanText(item.contentDetail?.tableOfContents, 5000),
+          authorBio: null,
           source: "yes24",
           sourceUrl: item.link || null,
         });
       }
       return items;
+    },
+    async enrich(isbn13) {
+      const url = new URL("https://apis.yes24.com/v1/goods/author");
+      url.search = new URLSearchParams({ searchType: "ISBN13", query: isbn13 }).toString();
+      const res = await fetcher(url, {
+        headers: { "X-Api-Key": apiKey },
+        signal: AbortSignal.timeout(timeoutMs),
+      });
+      // 작가 정보가 없으면 404(AUTHOR_404)다. 장애가 아니므로 비워 둔다.
+      if (res.status === 404) return { authorBio: null };
+      if (!res.ok) throw new Error(`YES24 응답 ${res.status}`);
+      const body = authorSchema.parse(await res.json());
+      return { authorBio: body.success ? cleanText(body.data.data?.details, 3000) : null };
     },
   };
 }

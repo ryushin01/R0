@@ -1,6 +1,8 @@
 import { assignInlineVars } from "@vanilla-extract/dynamic";
+import { useState } from "react";
 
 import * as s from "./cover.css.ts";
+import { visuallyHidden } from "./crt.css.ts";
 
 export interface BookCoverProps {
   title: string;
@@ -8,6 +10,8 @@ export interface BookCoverProps {
   kdc: string;
   coverUrl?: string | null;
   coverCredit?: string | null;
+  /** 표지 출처의 상품 페이지(있으면 출처 표기를 링크로 건다) */
+  coverHref?: string | null;
   /** 목록처럼 옆에 제목이 이미 있으면 true(표지를 장식으로 숨김) */
   decorative?: boolean;
 }
@@ -35,9 +39,12 @@ export function BookCover({
   kdc,
   coverUrl,
   coverCredit,
+  coverHref,
   decorative = false,
 }: BookCoverProps) {
-  if (coverUrl) {
+  // 표지 그림을 받지 못하면(오프라인·차단·주소 만료) 글자 표지로 대신한다.
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  if (coverUrl && coverUrl !== failedUrl) {
     return (
       <figure className={s.figure}>
         <img
@@ -47,8 +54,20 @@ export function BookCover({
           loading="lazy"
           decoding="async"
           referrerPolicy="no-referrer"
+          onError={() => setFailedUrl(coverUrl)}
         />
-        {coverCredit ? <figcaption className={s.credit}>{coverCredit}</figcaption> : null}
+        {coverCredit ? (
+          <figcaption className={s.credit}>
+            {coverHref ? (
+              <a href={coverHref} target="_blank" rel="noreferrer">
+                {coverCredit}
+                <span className={visuallyHidden}> (새 창)</span>
+              </a>
+            ) : (
+              coverCredit
+            )}
+          </figcaption>
+        ) : null}
       </figure>
     );
   }

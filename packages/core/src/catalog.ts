@@ -7,6 +7,8 @@ export type CatalogItem = Omit<Candidate, "owned">;
 export interface CatalogSource {
   readonly name: "yes24" | "snapshot";
   search(query: string): Promise<CatalogItem[]>;
+  /** 장서로 들일 때 한 번만 더 받는 글(작가 소개 등). 받지 못하면 건너뛴다. */
+  enrich?(isbn13: string): Promise<{ authorBio: string | null }>;
 }
 
 export interface CatalogResult {
@@ -38,8 +40,11 @@ export const snapshotCatalog: CatalogSource = {
       pages: b.pages,
       kdc: b.kdc,
       category: b.category,
-      coverUrl: null,
-      coverCredit: null,
+      coverUrl: b.coverUrl,
+      coverCredit: b.coverCredit,
+      description: null,
+      toc: null,
+      authorBio: null,
       source: "openlibrary",
       sourceUrl: b.sourceUrl,
     }));

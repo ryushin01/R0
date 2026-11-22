@@ -21,6 +21,7 @@
     "size": "turbo run size",
     "lhci": "turbo run lhci --concurrency=1",
     "snapshot:books": "pnpm --filter @r0/domain snapshot:books",
+    "snapshot:covers": "pnpm --filter @r0/domain snapshot:covers",
     "brand": "pnpm --filter @r0/ui brand && pnpm --filter @r0/ui og"
   },
   "devDependencies": {
