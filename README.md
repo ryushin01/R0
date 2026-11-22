@@ -2,7 +2,7 @@
 
 ![version](https://img.shields.io/badge/version-1.0.0-c6f5ff?labelColor=05080b)
 
-도서관 장서 관리 서비스입니다. 이용자는 **앱**으로 소식을 보고 책을 찾고 빌린 책·예약을 챙기며 사서에게 묻고, 도서관 안에서는 **검색 웹**으로 장서를 찾고, 사서는 **어드민 웹**에서 대출·반납·예약·장서·이용자·대화를 관리합니다. 실제 도서 서지 정보(Open Library, CC0)를 쓰고, 알라딘 Open API 키가 있으면 장서 들이기에서 알라딘을 검색합니다. 이용자 정보는 모두 가상입니다.
+도서관 장서 관리 서비스입니다. 이용자는 **앱**으로 소식을 보고 책을 찾고 빌린 책·예약을 챙기며 사서에게 묻고, 도서관 안에서는 **검색 웹**으로 장서를 찾고, 사서는 **어드민 웹**에서 대출·반납·예약·장서·이용자·대화를 관리합니다. 실제 도서 서지 정보(Open Library, CC0 스냅숏)를 씁니다. 알라딘 Open API는 2026-10-30에 서비스가 종료되어 쓸 수 없습니다. 이용자 정보는 모두 가상입니다.
 
 ![검색 웹 첫 화면](docs/screenshots/search-home.png)
 
@@ -27,7 +27,7 @@
 
 ### 안 되는 것(데모)
 
-- 실제 메일·푸시 발송(설정이 없어 꺼져 있음), 알라딘 검색(키가 없어 스냅숏 사용), 서버 저장(데모 데이터는 이 브라우저·앱에만 남음)
+- 실제 메일·푸시 발송(설정이 없어 꺼져 있음), 외부 서지 검색(알라딘 Open API 종료로 스냅숏만 사용), 서버 저장(데모 데이터는 이 브라우저·앱에만 남음)
 - 앱의 도서관 계정 로그인(OAuth+PKCE)은 API 서버를 띄웠을 때만 됩니다. 데모는 **이용자로 둘러보기**로 들어갑니다
 
 ## 스크린샷
@@ -68,7 +68,7 @@ pnpm dev            # API http://127.0.0.1:4000 · 검색 http://localhost:5173 
 pnpm dev:search     # 검색 웹만(서버 없이 브라우저 안 데모 백엔드)
 ```
 
-- 웹을 API 서버와 붙이려면 `apps/search/.env.local`·`apps/admin/.env.local`에 `VITE_API_URL=http://127.0.0.1:4000`. 서버 환경 변수는 `apps/api/.env.example`(PostgreSQL·알라딘 TTBKey·S3·SMTP·JWT 비밀값 — 모두 선택)
+- 웹을 API 서버와 붙이려면 `apps/search/.env.local`·`apps/admin/.env.local`에 `VITE_API_URL=http://127.0.0.1:4000`. 서버 환경 변수는 `apps/api/.env.example`(PostgreSQL·S3·SMTP·JWT 비밀값 — 모두 선택. 알라딘 키는 서비스 종료로 쓸 수 없음)
 - 앱(Flutter 3.47):
 
 ```bash
@@ -97,7 +97,7 @@ cd apps/mobile && flutter analyze && flutter test
 ## 서드파티 고지
 
 - **로고**: "Branding identity corporate vector logo R design" — Designed by Freepik, [Magnific(옛 Freepik) 무료 벡터](https://www.magnific.com/free-vector/branding-identity-corporate-vector-logo-r-design_23214892.htm). 무료 라이선스 조건에 따라 출처를 표기합니다(검색 웹 바닥글, 어드민 메뉴·로그인 화면, 앱 첫 화면·정보 화면). 원본 `packages/ui/brand/logo-original.jpg`
-- **서지 정보**: [Open Library](https://openlibrary.org/) 데이터(CC0). 표지·소개 글은 넣지 않았고 표지는 R0가 그린 글자 표지를 씁니다. 알라딘 표지는 키가 있을 때 알라딘 주소를 출처와 함께 링크합니다
+- **서지 정보**: [Open Library](https://openlibrary.org/) 데이터(CC0). 표지·소개 글은 넣지 않았고 표지는 R0가 그린 글자 표지를 씁니다. 알라딘 Open API 종료로 외부 표지 링크는 쓰지 않습니다
 - **글꼴**(SIL Open Font License 1.1): Exo 2(The Exo 2 Project Authors), Cabin(The Cabin Project Authors), Pretendard(길형진). 웹은 npm 패키지(@fontsource, pretendard), 앱은 `apps/mobile/assets/fonts`(라이선스 파일 포함)
 - **디자인 레퍼런스**: [stanza27.com](https://stanza27.com/)(Luca Mattiuzzo) — 사용 허락을 받아 연출을 따랐고, 사이트의 코드·이미지·글꼴 파일·문구는 쓰지 않았습니다
 - 이용자 이름·이메일·대출 기록은 모두 가상 데이터입니다
