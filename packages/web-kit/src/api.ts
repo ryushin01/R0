@@ -52,7 +52,7 @@ export function searchParams(input: SearchInput): URLSearchParams {
 }
 
 const catalogResultSchema = z.object({
-  source: z.enum(["aladin", "snapshot"]),
+  source: z.enum(["yes24", "snapshot"]),
   fallback: z.boolean(),
   items: z.array(candidateSchema),
 });

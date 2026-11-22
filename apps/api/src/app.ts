@@ -19,7 +19,6 @@ import {
 } from "@r0/core";
 import Fastify from "fastify";
 
-import { aladinCatalog } from "./aladin.ts";
 import { type DbHandle, openDb } from "./db.ts";
 import type { Env } from "./env.ts";
 import { toWebp } from "./images.ts";
@@ -27,6 +26,7 @@ import { createMailer } from "./mail.ts";
 import { registerOAuth } from "./oauth.ts";
 import { createHub } from "./realtime.ts";
 import { createStorage, type Storage } from "./storage.ts";
+import { yes24Catalog } from "./yes24.ts";
 
 export interface AppOptions {
   env: Env;
@@ -61,8 +61,8 @@ export async function buildApp(options: AppOptions) {
       onThreadRead: (patronId, by) => hub.onThreadRead(patronId, by),
       onReservationReady: (n) => mailer.reservationReady(n),
     },
-    ...(env.ALADIN_TTB_KEY
-      ? { catalog: aladinCatalog(env.ALADIN_TTB_KEY, env.ALADIN_TIMEOUT_MS, options.fetcher) }
+    ...(env.YES24_API_KEY
+      ? { catalog: yes24Catalog(env.YES24_API_KEY, env.YES24_TIMEOUT_MS, options.fetcher) }
       : {}),
   });
   const router = createRouter(lib);
@@ -94,7 +94,7 @@ export async function buildApp(options: AppOptions) {
     db: handle.kind,
     dbFallback: handle.fallback,
     storage: storage.kind,
-    aladin: Boolean(env.ALADIN_TTB_KEY),
+    yes24: Boolean(env.YES24_API_KEY),
     demo: env.R0_DEMO,
   }));
 

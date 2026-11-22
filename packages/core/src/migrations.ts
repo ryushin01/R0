@@ -113,6 +113,15 @@ create table devices (
 );
 `,
   },
+  {
+    id: 2,
+    name: "books_source_yes24",
+    // 알라딘 Open API가 종료되어 서지 출처에 yes24를 더한다. 이미 들인 aladin 행은 그대로 둔다.
+    sql: `
+alter table books drop constraint books_source_check;
+alter table books add constraint books_source_check check (source in ('openlibrary', 'aladin', 'yes24', 'manual'))
+`,
+  },
 ];
 
 export async function migrate(db: Db): Promise<number[]> {

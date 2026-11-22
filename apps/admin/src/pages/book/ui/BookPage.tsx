@@ -133,11 +133,13 @@ export function BookPage() {
                   label: "서지 출처",
                   children: b.sourceUrl ? (
                     <a href={b.sourceUrl} target="_blank" rel="noreferrer">
-                      {b.source === "aladin"
-                        ? "알라딘"
-                        : b.source === "openlibrary"
-                          ? "Open Library (CC0)"
-                          : "직접 입력"}
+                      {b.source === "yes24"
+                        ? "YES24"
+                        : b.source === "aladin"
+                          ? "알라딘(종료)"
+                          : b.source === "openlibrary"
+                            ? "Open Library (CC0)"
+                            : "직접 입력"}
                     </a>
                   ) : (
                     "직접 입력"

@@ -63,10 +63,13 @@ export const image = style({
   width: "100%",
   aspectRatio: "2 / 3",
   objectFit: "cover",
-  border: `1px solid ${vars.color.line}`,
+  // 교보문고처럼 책이 떠 있는 느낌: 얇은 테두리와 아래로 번지는 그림자
+  border: "1px solid rgba(255, 255, 255, 0.14)",
+  borderRadius: "2px",
   background: vars.color.bgRaised,
+  boxShadow: "0 10px 24px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.4)",
 });
 
 export const figure = style({ margin: 0 });
 
-export const credit = style({ fontSize: "11px", color: vars.color.textDim, marginTop: "4px" });
+export const credit = style({ fontSize: "11px", color: vars.color.textDim, marginTop: "8px" });

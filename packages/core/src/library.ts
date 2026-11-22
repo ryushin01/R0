@@ -8,7 +8,7 @@ import { createPeople } from "./people.ts";
 import { createStats } from "./stats.ts";
 
 export interface LibraryOptions extends Ctx {
-  /** 먼저 쓸 도서 정보 출처(알라딘). 실패하면 스냅숏으로 대신한다. */
+  /** 먼저 쓸 도서 정보 출처(YES24). 실패하면 스냅숏으로 대신한다. */
   catalog?: CatalogSource;
 }
 
@@ -27,7 +27,7 @@ export function createLibrary(options: LibraryOptions) {
     try {
       items = await primary.search(query);
     } catch (error) {
-      console.warn("[catalog] 알라딘 검색 실패, 스냅숏으로 대신합니다.", error);
+      console.warn("[catalog] 도서 정보 검색 실패, 스냅숏으로 대신합니다.", error);
       source = snapshotCatalog;
       fallback = true;
       items = await snapshotCatalog.search(query);

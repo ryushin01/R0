@@ -27,7 +27,9 @@ export function BookRow({ book }: { book: BookSummary }) {
           </Link>
         </h3>
         <p className={s.meta}>
-          {book.author} · {book.publisher} · {book.pubYear}
+          <span className={s.metaAuthor}>{book.author}</span>
+          <span>{book.publisher}</span>
+          <span>{book.pubYear}년</span>
         </p>
       </div>
       <div className={s.side}>
