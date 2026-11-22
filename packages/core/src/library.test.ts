@@ -262,15 +262,15 @@ describe("대화와 장서 들이기", () => {
     await expect(lib.books.addBook({ ...candidate })).rejects.toThrow(/이미 장서/);
   });
 
-  it("알라딘이 실패하면 스냅숏으로 대신한다", async () => {
+  it("YES24가 실패하면 스냅숏으로 대신한다", async () => {
     const { lib } = await createTestLibrary();
     const { createLibrary } = await import("./library.ts");
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
-    const withAladin = createLibrary({
+    const withYes24 = createLibrary({
       ...lib.ctx,
-      catalog: { name: "aladin", search: () => Promise.reject(new Error("timeout")) },
+      catalog: { name: "yes24", search: () => Promise.reject(new Error("timeout")) },
     });
-    const result = await withAladin.catalogSearch("한강");
+    const result = await withYes24.catalogSearch("한강");
     expect(result).toMatchObject({ source: "snapshot", fallback: true });
     expect(result.items.length).toBeGreaterThan(0);
     warn.mockRestore();

@@ -42,7 +42,7 @@ export const bookSchema = z.object({
   category: z.string(),
   coverUrl: z.nullable(z.string()),
   coverCredit: z.nullable(z.string()),
-  source: z.enum(["openlibrary", "aladin", "manual"]),
+  source: z.enum(["openlibrary", "aladin", "yes24", "manual"]),
   sourceUrl: z.nullable(z.string()),
   addedAt: isoDateTime,
 });
@@ -171,7 +171,7 @@ export const statsSchema = z.object({
 });
 export type Stats = z.infer<typeof statsSchema>;
 
-/** 장서 들이기 후보(알라딘 검색 결과나 스냅숏) */
+/** 장서 들이기 후보(YES24 검색 결과나 스냅숏) */
 export const candidateSchema = z.object({
   isbn13: z.string().check(z.regex(/^97[89]\d{10}$/)),
   title: z.string().check(z.minLength(1)),
@@ -183,7 +183,7 @@ export const candidateSchema = z.object({
   category: z.string(),
   coverUrl: z.nullable(z.string()),
   coverCredit: z.nullable(z.string()),
-  source: z.enum(["openlibrary", "aladin", "manual"]),
+  source: z.enum(["openlibrary", "aladin", "yes24", "manual"]),
   sourceUrl: z.nullable(z.string()),
   owned: z.boolean(),
 });
@@ -252,7 +252,7 @@ export const addBookSchema = z.object({
   category: z.string().check(z.trim(), z.minLength(1, "세부 분류를 입력하세요."), z.maxLength(40)),
   coverUrl: z._default(z.nullable(z.string()), null),
   coverCredit: z._default(z.nullable(z.string()), null),
-  source: z._default(z.enum(["openlibrary", "aladin", "manual"]), "manual"),
+  source: z._default(z.enum(["openlibrary", "aladin", "yes24", "manual"]), "manual"),
   sourceUrl: z._default(z.nullable(z.string()), null),
   copies: z._default(z.coerce.number().check(z.int(), z.minimum(1), z.maximum(10)), 1),
 });

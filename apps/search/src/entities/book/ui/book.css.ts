@@ -1,13 +1,13 @@
 import { vars } from "@r0/ui/theme";
-import { style } from "@vanilla-extract/css";
+import { globalStyle, style } from "@vanilla-extract/css";
 
 export const row = style({
   display: "grid",
-  gridTemplateColumns: "72px 1fr",
+  gridTemplateColumns: "84px 1fr",
   gap: "20px",
   padding: "20px 0",
   borderBottom: `1px solid ${vars.color.line}`,
-  "@media": { "(min-width: 720px)": { gridTemplateColumns: "88px 1fr auto" } },
+  "@media": { "(min-width: 720px)": { gridTemplateColumns: "112px 1fr auto" } },
 });
 
 export const title = style({
@@ -31,7 +31,22 @@ export const titleLink = style({
 
 export const card = style({ position: "relative" });
 
-export const meta = style({ margin: "6px 0 0", color: vars.color.textDim, fontSize: "14px" });
+export const meta = style({
+  display: "flex",
+  flexWrap: "wrap",
+  gap: "4px 0",
+  margin: "8px 0 0",
+  color: vars.color.textDim,
+  fontSize: "14px",
+});
+
+globalStyle(`${meta} > span + span`, {
+  marginLeft: "10px",
+  paddingLeft: "10px",
+  borderLeft: `1px solid ${vars.color.lineStrong}`,
+});
+
+export const metaAuthor = style({ color: vars.color.text, fontWeight: 700 });
 
 export const side = style({
   gridColumn: "2",

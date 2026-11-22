@@ -54,29 +54,38 @@ export function BookPage() {
 
   return (
     <div className={s.page}>
-      <Link className={s.back} to="/search">
-        ← 검색 결과
-      </Link>
+      <nav aria-label="현재 위치" className={s.crumbs}>
+        <ol className={s.crumbList}>
+          <li>
+            <Link to="/search">장서 검색</Link>
+          </li>
+          <li>{kdcClass(b.kdc).name}</li>
+          <li aria-current="page">{b.category}</li>
+        </ol>
+      </nav>
       <article className={s.top}>
-        <div className={s.coverWrap}>
-          <BookCover
-            title={b.title}
-            author={b.author}
-            kdc={b.kdc}
-            coverUrl={b.coverUrl}
-            coverCredit={b.coverCredit}
-          />
+        <div className={s.stage}>
+          <div className={s.coverWrap}>
+            <BookCover
+              title={b.title}
+              author={b.author}
+              kdc={b.kdc}
+              coverUrl={b.coverUrl}
+              coverCredit={b.coverCredit}
+            />
+          </div>
         </div>
-        <div>
-          <p className={s.label}>
-            KDC {b.kdc} · {kdcClass(b.kdc).name} · {b.category}
-          </p>
+        <div className={s.info}>
           <h1 className={s.title}>{b.title}</h1>
-          <p className={s.author}>{b.author}</p>
+          <p className={s.byline}>
+            <span>{b.author}</span>
+            <span>{b.publisher}</span>
+            <span>{b.pubYear}년</span>
+          </p>
           <dl className={s.dl}>
-            <dt className={s.dt}>출판</dt>
+            <dt className={s.dt}>분류</dt>
             <dd className={s.dd}>
-              {b.publisher} · {b.pubYear}
+              KDC {b.kdc} · {kdcClass(b.kdc).name} · {b.category}
             </dd>
             <dt className={s.dt}>ISBN</dt>
             <dd className={s.dd}>{b.isbn13}</dd>
@@ -86,15 +95,27 @@ export function BookPage() {
                 <dd className={s.dd}>{b.pages}쪽</dd>
               </>
             ) : null}
-            <dt className={s.dt}>소장</dt>
-            <dd className={s.dd}>
-              <Availability
-                total={b.totalCopies}
-                available={b.availableCopies}
-                waiting={b.waitingReservations}
-              />
-            </dd>
           </dl>
+          <nav aria-label="이 페이지의 구역" className={s.tabs}>
+            <a className={s.tab} href="#copies-title">
+              소장 정보
+            </a>
+            {related.data && related.data.length > 0 ? (
+              <a className={s.tab} href="#related-title">
+                같은 저자·분류의 책
+              </a>
+            ) : null}
+          </nav>
+        </div>
+        <aside className={s.panel} aria-labelledby="status-title">
+          <h2 id="status-title" className={s.panelTitle}>
+            소장 현황
+          </h2>
+          <Availability
+            total={b.totalCopies}
+            available={b.availableCopies}
+            waiting={b.waitingReservations}
+          />
           {onShelf ? (
             <p className={s.shelfNote}>
               지금 서가에 있습니다. <strong>{onShelf.location}</strong>에서 청구기호{" "}
@@ -102,7 +123,7 @@ export function BookPage() {
             </p>
           ) : null}
           <ReserveButton book={b} />
-        </div>
+        </aside>
       </article>
 
       <section className={s.section} aria-labelledby="copies-title">
@@ -179,11 +200,13 @@ export function BookPage() {
         서지 정보 출처:{" "}
         {b.sourceUrl ? (
           <a href={b.sourceUrl} rel="noreferrer" target="_blank">
-            {b.source === "aladin"
-              ? "알라딘"
-              : b.source === "openlibrary"
-                ? "Open Library (CC0)"
-                : "도서관 직접 입력"}
+            {b.source === "yes24"
+              ? "YES24"
+              : b.source === "aladin"
+                ? "알라딘(서비스 종료)"
+                : b.source === "openlibrary"
+                  ? "Open Library (CC0)"
+                  : "도서관 직접 입력"}
             <span className={visuallyHidden}> (새 창)</span>
           </a>
         ) : (

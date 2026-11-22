@@ -7,9 +7,9 @@ import sharp from "sharp";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import WebSocket from "ws";
 
-import { kdcFromAladin } from "./aladin.ts";
 import { buildApp } from "./app.ts";
 import { readEnv } from "./env.ts";
+import { cleanAuthor, kdcFromYes24 } from "./yes24.ts";
 
 const apps: { close(): Promise<unknown> }[] = [];
 afterEach(async () => {
@@ -42,17 +42,17 @@ describe("API 서버", () => {
       db: "pglite",
       dbFallback: true,
       storage: "local",
-      aladin: false,
+      yes24: false,
     });
     const books = await app.inject("/api/books?q=한강");
     expect(books.statusCode).toBe(200);
     expect(books.json<{ total: number }>().total).toBeGreaterThan(0);
   });
 
-  it("알라딘이 시간 안에 답하지 않으면 스냅숏으로 장서 들이기 후보를 보여 준다", async () => {
+  it("YES24가 시간 안에 답하지 않으면 스냅숏으로 장서 들이기 후보를 보여 준다", async () => {
     const fetcher = vi.fn<typeof fetch>(() => Promise.reject(new Error("timeout")));
     vi.spyOn(console, "warn").mockImplementation(() => undefined);
-    const { app } = await start({ ALADIN_TTB_KEY: "ttb-test" }, fetcher);
+    const { app } = await start({ YES24_API_KEY: "yk-test" }, fetcher);
     const token = await login(app, "librarian");
     const res = await app.inject({
       url: "/api/admin/catalog?q=김훈",
@@ -62,13 +62,70 @@ describe("API 서버", () => {
     expect(res.json()).toMatchObject({ source: "snapshot", fallback: true });
   });
 
-  it("알라딘 분류 이름을 KDC 주류로 옮긴다", () => {
-    expect(kdcFromAladin("국내도서>소설/시/희곡>한국소설")).toEqual({
-      kdc: "800",
-      category: "한국소설",
+  it("YES24 분류 이름을 KDC 주류로 옮긴다", () => {
+    expect(kdcFromYes24("국내도서-소설/시/희곡")).toEqual({ kdc: "800", category: "소설/시/희곡" });
+    expect(kdcFromYes24("국내도서-역사")).toEqual({ kdc: "900", category: "역사" });
+    expect(kdcFromYes24("국내도서-알수없음")).toMatchObject({ kdc: "000" });
+  });
+
+  it("저자 칸에서 역할 표시를 걷어 낸다", () => {
+    expect(cleanAuthor("한강 저")).toBe("한강");
+    expect(cleanAuthor("홍길동 저, 데보라 스미스 역, 김아무개 그림")).toBe("홍길동, 데보라 스미스");
+  });
+
+  it("YES24 검색 결과를 장서 들이기 후보로 바꾸고 ISBN 없는 묶음 상품은 건너뛴다", async () => {
+    const item = {
+      title: "채식주의자",
+      author: "한강 저",
+      publisher: "창비",
+      isbn13: "9788936434595",
+      publishDate: "20220328",
+      goodsSortNm: "국내도서-소설/시/희곡",
+      pages: 276,
+      cover: "https://image.yes24.com/goods/108422348/L",
+      link: "https://www.yes24.com/product/goods/108422348",
+    };
+    const body = {
+      success: true,
+      message: "성공",
+      errorCode: null,
+      data: { items: [item, { ...item, title: "세트", isbn13: "" }] },
+    };
+    const fetcher = vi.fn<typeof fetch>(() => Promise.resolve(Response.json(body)));
+    const { app } = await start({ YES24_API_KEY: "yk-test" }, fetcher);
+    const token = await login(app, "librarian");
+    const res = await app.inject({
+      url: "/api/admin/catalog?q=채식주의자",
+      headers: { authorization: `Bearer ${token}` },
     });
-    expect(kdcFromAladin("국내도서>역사>한국사")).toEqual({ kdc: "900", category: "한국사" });
-    expect(kdcFromAladin("국내도서>알수없음")).toMatchObject({ kdc: "000" });
+    expect(fetcher.mock.calls[0]?.[1]).toMatchObject({ headers: { "X-Api-Key": "yk-test" } });
+    expect(res.json()).toMatchObject({
+      source: "yes24",
+      fallback: false,
+      items: [
+        {
+          isbn13: "9788936434595",
+          author: "한강",
+          pubYear: 2022,
+          pages: 276,
+          kdc: "800",
+          coverCredit: "표지: YES24",
+          source: "yes24",
+        },
+      ],
+    });
+    expect(res.json<{ items: unknown[] }>().items).toHaveLength(1);
+  });
+
+  it("YES24가 결과 없음(404)으로 답하면 스냅숏으로 넘기지 않고 빈 목록을 보여 준다", async () => {
+    const fetcher = vi.fn<typeof fetch>(() => Promise.resolve(new Response("{}", { status: 404 })));
+    const { app } = await start({ YES24_API_KEY: "yk-test" }, fetcher);
+    const token = await login(app, "librarian");
+    const res = await app.inject({
+      url: "/api/admin/catalog?q=zzzz없는책",
+      headers: { authorization: `Bearer ${token}` },
+    });
+    expect(res.json()).toMatchObject({ source: "yes24", fallback: false, items: [] });
   });
 
   it("사서가 표지를 올리면 sharp로 줄인 WebP를 저장한다", async () => {

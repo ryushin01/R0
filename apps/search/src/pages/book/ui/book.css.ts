@@ -1,5 +1,5 @@
 import { vars } from "@r0/ui/theme";
-import { style } from "@vanilla-extract/css";
+import { globalStyle, style } from "@vanilla-extract/css";
 
 export const page = style({
   width: `min(${vars.size.content}, 100%)`,
@@ -7,63 +7,128 @@ export const page = style({
   padding: "24px clamp(16px, 3vw, 32px) 64px",
 });
 
-export const back = style({ color: vars.color.text, fontSize: "14px", letterSpacing: "0.12em" });
+export const crumbs = style({ fontSize: "13px", color: vars.color.textDim });
 
-export const top = style({
-  display: "grid",
-  gap: "32px",
-  marginTop: "24px",
-  "@media": { "(min-width: 820px)": { gridTemplateColumns: "240px 1fr", gap: "56px" } },
+export const crumbList = style({
+  display: "flex",
+  flexWrap: "wrap",
+  gap: "0 8px",
+  margin: 0,
+  padding: 0,
+  listStyle: "none",
 });
 
-export const coverWrap = style({ maxWidth: "240px" });
+globalStyle(`${crumbList} li + li::before`, { content: '"›"', marginRight: "8px" });
 
-export const label = style({
-  margin: 0,
-  fontSize: "11px",
-  letterSpacing: "0.32em",
-  textTransform: "uppercase",
-  display: "flex",
-  alignItems: "center",
-  gap: "10px",
-  selectors: {
-    "&::before": {
-      content: '""',
-      width: "0.7em",
-      height: "0.7em",
-      background: "currentColor",
-      boxShadow: "0 0 6px currentColor",
-    },
+// 교보문고처럼 표지 · 서지 · 구매(여기서는 소장) 상자 3단. 좁은 화면에서는 한 줄씩 쌓는다.
+export const top = style({
+  display: "grid",
+  gap: "28px",
+  marginTop: "20px",
+  "@media": {
+    "(min-width: 760px)": { gridTemplateColumns: "260px 1fr", gap: "40px" },
+    "(min-width: 1080px)": { gridTemplateColumns: "300px 1fr 300px", gap: "48px" },
   },
 });
 
+export const stage = style({
+  display: "grid",
+  placeItems: "center",
+  padding: "32px 24px",
+  border: `1px solid ${vars.color.line}`,
+  background: "rgba(255, 255, 255, 0.04)",
+  alignSelf: "start",
+});
+
+export const coverWrap = style({ width: "min(200px, 100%)" });
+
+export const info = style({ minWidth: 0 });
+
 export const title = style({
-  margin: "14px 0 8px",
-  fontSize: "clamp(28px, 4vw, 46px)",
+  margin: 0,
+  fontSize: "clamp(26px, 3.6vw, 38px)",
   fontWeight: 700,
-  lineHeight: 1.2,
+  lineHeight: 1.25,
   color: vars.color.textBright,
   letterSpacing: "0.01em",
 });
 
-export const author = style({ margin: 0, fontSize: "18px", textShadow: vars.shadow.log });
+// 저자 · 출판사 · 출간 연도를 가는 세로 줄로 나눠 한 줄에 보여 준다.
+export const byline = style({
+  display: "flex",
+  flexWrap: "wrap",
+  gap: "6px 0",
+  margin: "14px 0 0",
+  fontSize: "16px",
+});
+
+globalStyle(`${byline} > span + span`, {
+  marginLeft: "12px",
+  paddingLeft: "12px",
+  borderLeft: `1px solid ${vars.color.lineStrong}`,
+});
+globalStyle(`${byline} > span:first-child`, { color: vars.color.textBright, fontWeight: 700 });
 
 export const dl = style({
   display: "grid",
   gridTemplateColumns: "max-content 1fr",
-  gap: "8px 20px",
-  margin: "28px 0",
+  gap: "10px 24px",
+  margin: "24px 0 0",
+  padding: "20px 0",
+  borderTop: `1px solid ${vars.color.line}`,
+  borderBottom: `1px solid ${vars.color.line}`,
   fontSize: "15px",
 });
 
-export const dt = style({ color: vars.color.textDim, letterSpacing: "0.08em" });
+export const dt = style({ color: vars.color.textDim });
 export const dd = style({ margin: 0 });
 
+export const tabs = style({ display: "flex", flexWrap: "wrap", gap: "8px", marginTop: "20px" });
+
+export const tab = style({
+  display: "inline-flex",
+  alignItems: "center",
+  minHeight: "44px",
+  padding: "0 16px",
+  border: `1px solid ${vars.color.lineStrong}`,
+  color: vars.color.text,
+  textDecoration: "none",
+  fontSize: "14px",
+  selectors: { "&:hover": { borderColor: vars.color.accent, color: vars.color.textBright } },
+});
+
+export const panel = style({
+  display: "grid",
+  gap: "16px",
+  alignContent: "start",
+  padding: "20px",
+  border: `1px solid ${vars.color.lineStrong}`,
+  background: "rgba(255, 255, 255, 0.03)",
+  "@media": {
+    "(min-width: 760px)": { gridColumn: "1 / -1" },
+    "(min-width: 1080px)": {
+      gridColumn: "auto",
+      position: "sticky",
+      top: "24px",
+      alignSelf: "start",
+    },
+  },
+});
+
+export const panelTitle = style({
+  margin: 0,
+  fontSize: "15px",
+  fontWeight: 700,
+  color: vars.color.textBright,
+});
+
 export const shelfNote = style({
-  margin: "0 0 20px",
-  padding: "14px 16px",
+  margin: 0,
+  padding: "12px 14px",
   borderLeft: `2px solid ${vars.color.ok}`,
   background: "rgba(159, 240, 196, 0.06)",
+  fontSize: "14px",
+  lineHeight: 1.6,
 });
 
 export const section = style({ marginTop: "56px" });

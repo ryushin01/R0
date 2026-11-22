@@ -1,17 +1,17 @@
-// 장서 들이기용 도서 정보 출처. 서버는 TTBKey가 있으면 알라딘을, 없거나 닿지 않으면 스냅숏을 쓴다.
+// 장서 들이기용 도서 정보 출처. 서버는 YES24 키가 있으면 YES24를, 없거나 닿지 않으면 스냅숏을 쓴다.
 import type { Candidate } from "@r0/domain";
 import { snapshotBooks } from "@r0/domain/snapshot";
 
 export type CatalogItem = Omit<Candidate, "owned">;
 
 export interface CatalogSource {
-  readonly name: "aladin" | "snapshot";
+  readonly name: "yes24" | "snapshot";
   search(query: string): Promise<CatalogItem[]>;
 }
 
 export interface CatalogResult {
   source: CatalogSource["name"];
-  /** 알라딘에 닿지 못해 스냅숏으로 대신했는지 */
+  /** YES24에 닿지 못해 스냅숏으로 대신했는지 */
   fallback: boolean;
   items: Candidate[];
 }
