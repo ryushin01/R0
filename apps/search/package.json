@@ -1,0 +1,49 @@
+{
+  "name": "@r0/search",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "R0 도서관 내부 검색 웹(이용자용)",
+  "scripts": {
+    "dev": "vite --port 5173",
+    "build": "vite build && pnpm --filter @r0/ui build-storybook && rm -rf dist/storybook && cp -R ../../packages/ui/storybook-static dist/storybook",
+    "preview": "vite preview --port 5173 --strictPort",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . --max-warnings 0 && steiger ./src",
+    "test": "vitest run",
+    "size": "size-limit",
+    "lhci": "lhci autorun"
+  },
+  "dependencies": {
+    "@r0/domain": "workspace:*",
+    "@r0/ui": "workspace:*",
+    "@r0/web-kit": "workspace:*",
+    "@tanstack/react-query": "^5.108.2",
+    "@vanilla-extract/css": "^1.21.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router": "^8.5.2",
+    "zod": "^4.6.7",
+    "@vanilla-extract/dynamic": "^2.1.5"
+  },
+  "devDependencies": {
+    "@feature-sliced/steiger-plugin": "^0.8.2",
+    "@lhci/cli": "^0.16.1",
+    "@r0/config": "workspace:*",
+    "@size-limit/file": "^14.3.0",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.13",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vanilla-extract/vite-plugin": "^5.2.6",
+    "@vitejs/plugin-react": "^6.3.0",
+    "eslint": "^9",
+    "jsdom": "^31.0.1",
+    "size-limit": "^14.3.0",
+    "steiger": "^0.10.0",
+    "typescript": "~6.0.3",
+    "vite": "^8.3.8",
+    "vitest": "^5.1.1"
+  }
+}

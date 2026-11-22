@@ -1,0 +1,12 @@
+[
+  {
+    "name": "첫 화면 JS(페이지·antd 지연 로딩 제외)",
+    "path": ["dist/assets/index-*.js"],
+    "limit": "70 kB"
+  },
+  {
+    "name": "CSS",
+    "path": ["dist/assets/index-*.css"],
+    "limit": "30 kB"
+  }
+]

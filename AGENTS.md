@@ -1,50 +1,80 @@
 # R0 — 에이전트 작업 안내
 
-R0(Read Zero)는 도서관 장서 관리 서비스입니다. 자세한 내용은 `README.md`, `CHANGELOG.md`, `docs/`에 있습니다.
+R0(Read Zero)는 도서관 장서 관리 서비스입니다. 자세한 내용은 `README.md`, `CHANGELOG.md`, `docs/`(설계·오프라인·디자인)에 있습니다.
 
 ## 1. 프로젝트 개요
 
-- 화면 축: 유저 앱(Flutter) · 도서관 내부 검색 웹 · 도서관 어드민 웹(앞의 두 웹과 앱은 다음 PR에서 더함)
-- 지금 있는 것: API 서버(`apps/api`), 업무 로직(`packages/core`), 계약·규칙·도서 스냅숏(`packages/domain`)
+- 화면 축: 유저 앱(Flutter, `apps/mobile`) · 도서관 내부 검색 웹(`apps/search`) · 도서관 어드민 웹(`apps/admin`)
+- 공개 데모: 검색 https://r0-search-ryushin01.vercel.app/ · 어드민 https://r0-admin-ryushin01.vercel.app/ · 앱 https://ryushin01.github.io/R0/ · Storybook `/storybook/`(검색 웹)
+- 실제 서지 정보는 Open Library(CC0) 스냅숏, 알라딘 TTBKey가 있으면 서버가 알라딘 검색을 씁니다. 이용자 데이터는 모두 가상입니다.
 
 ## 2. 기술 스택과 구조
 
-- pnpm workspaces + Turborepo, Node.js 24 이상(`.node-version`), TypeScript 6.0(strict)
-- `packages/domain`: zod/mini 스키마(API·토큰·실시간 메시지), KDC 분류·청구기호, 이용 규칙(`RULES`), Open Library(CC0) 서지 스냅숏(`src/snapshot/books.json`, `pnpm snapshot:books`로 다시 만듦)
-- `packages/core`: SQL 업무 로직(검색·대출·반납·예약·대화·통계·로그인)과 경로 표(`createRouter`). DB는 `Db` 인터페이스로 받아 PostgreSQL과 PGlite에서 똑같이 돕니다. 서버와 브라우저 데모가 함께 쓰므로 Node 전용 API를 쓰지 않습니다(Web Crypto, jose).
-- `apps/api`: Fastify 5. 경로는 core 라우터에 맡기고 업로드(sharp→WebP, S3 호환 저장소/로컬), WebSocket(`ws`, `/ws`), 앱 로그인 화면(`/oauth/authorize`, PKCE), 메일(nodemailer)만 더합니다. 빌드 없이 `node src/server.ts`(타입 제거 실행)로 돕니다.
+- pnpm workspaces + Turborepo, Node.js 24 이상(`.node-version`), TypeScript 6.0 strict(typescript-eslint 지원 범위라 7로 올리지 않음), ESLint 9
+- `packages/domain`: zod/mini 계약(API·토큰·실시간 메시지), KDC·청구기호, 이용 규칙(`RULES`), 서지 스냅숏(`pnpm snapshot:books`)
+- `packages/core`: PostgreSQL·PGlite 공통 SQL 업무 로직과 경로 표(`createRouter`). 서버와 브라우저 데모가 같은 코드를 쓰므로 Node 전용 API 금지(Web Crypto, jose)
+- `apps/api`: Fastify 5(core 라우터 + 업로드 sharp·S3 호환/로컬, WebSocket `ws`, 앱 로그인 `/oauth/authorize` PKCE, nodemailer). `node src/server.ts`로 빌드 없이 실행
+- `packages/demo`: 브라우저 데모 백엔드(PGlite를 Web Worker에서, MSW가 HTTP·WebSocket을 가로챔). `packages/web-kit`: API 클라이언트·서버 확인과 데모 대체·세션·실시간·Sentry/web-vitals. `packages/ui`: vanilla-extract 토큰·공통 컴포넌트·브랜드 자산·Storybook
+- 웹 앱은 React 19 + Vite 8 + TanStack Query + React Router, FSD(`app → pages → widgets → features → entities → shared`). 한 페이지에서만 쓰는 UI는 그 페이지 슬라이스에 둡니다. 경계는 `packages/config/eslint-fsd.mjs`와 Steiger가 `pnpm lint`에서 검사
+- 어드민은 antd 6(다크 테마, `app/shell/theme.ts`)과 vanilla-extract를 함께 쓰고 페이지를 경로별 지연 로딩합니다. antd `List`는 지원 종료 예정이라 `shared/ui/SimpleList`를 씁니다
+- 디자인은 stanza27.com(사용 허락 받음)의 연출을 따릅니다: 별 배경·행성 지평선, 넓은 자간 대문자 제목과 CRT 번짐(SVG 필터), LOG 머리글·빗금 막대, 모서리 꺾쇠 HUD 버튼. 글꼴은 Exo 2·Cabin·Pretendard(모두 OFL, npm에서 함께 빌드). 자세히는 `docs/design.md`
+- 로고는 `packages/ui/brand/logo-original.jpg`(Magnific/Freepik 무료 벡터, 저작자 표기 필요). 파생 자산은 `pnpm brand`로 다시 만듭니다
 
 ## 3. 설치·개발 명령
 
-- `pnpm install` → `pnpm dev:api`(http://127.0.0.1:4000, `.env` 없이 PGlite 메모리 + 시드)
-- 환경 변수 이름은 `apps/api/.env.example`에 있습니다. 비밀값은 `.env`에만 두고 커밋하지 않습니다.
+- `pnpm install` → `pnpm dev`(API 4000·검색 5173·어드민 5174). `.env` 없이 데모 데이터로 뜹니다
+- 웹만 띄우면(`pnpm dev:search`) 서버가 없으므로 브라우저 안 데모 백엔드로 동작합니다. 서버와 붙이려면 웹에 `VITE_API_URL=http://127.0.0.1:4000`
+- 환경 변수 이름: `apps/api/.env.example`, `apps/search/.env.example`, `apps/admin/.env.example`
+- 그 밖에: `pnpm snapshot:books`(네트워크), `pnpm brand`(로고·파비콘·OG), `pnpm --filter @r0/ui storybook`
 
 ## 4. 검사·테스트 명령
 
-| 명령                              | 내용                                        |
-| --------------------------------- | ------------------------------------------- |
-| `pnpm lint` / `pnpm format:check` | ESLint(경고 0) / Prettier                   |
-| `pnpm typecheck`                  | `tsc --noEmit`                              |
-| `pnpm test`                       | Vitest(core는 PGlite 메모리 DB로 업무 흐름) |
+| 명령                              | 내용                                                                 |
+| --------------------------------- | -------------------------------------------------------------------- |
+| `pnpm lint` / `pnpm format:check` | ESLint(경고 0, jsx-a11y recommended)·Steiger / Prettier              |
+| `pnpm typecheck` / `pnpm test`    | tsc / Vitest(core는 PGlite로 업무 흐름, 웹은 Testing Library)        |
+| `pnpm test:stories`               | 모든 스토리를 Chromium에서 그리고 axe 검사                           |
+| `pnpm build` / `pnpm size`        | 빌드(검색 웹은 Storybook을 `dist/storybook`에) / 번들 크기 예산      |
+| `pnpm lhci`                       | Lighthouse(먼저 `VITE_DEMO_MODE=1 pnpm build`)                       |
+| `pnpm e2e`                        | Playwright(axe·키보드·좁은 화면·CSP·오프라인, 데모·대체 빌드를 띄움) |
 
-- CI: `.github/workflows/ci.yml`(push main·pull_request)
+- CI(`.github/workflows/ci.yml`): check / build(스토리·빌드·크기) / e2e / lighthouse로 나눠 돌고, Markdown만 바뀌면 e2e·lighthouse를 건너뜁니다
+- 오프라인: `offline` 프로젝트가 localhost 밖 요청을 모두 막고 화면이 뜨는지, 서버 주소가 닿지 않는 빌드(4183)가 대체 안내(`role="status"`)와 함께 동작하는지 봅니다. 외부 의존을 늘리면 대체 방식도 함께 둡니다(`docs/offline.md`)
+- 예산: 검색 웹 첫 JS 160 kB·CSS 30 kB, 어드민 첫 JS 70 kB(brotli). Lighthouse 성능 0.9·접근성 1·권장 0.9·SEO 0.9(어드민 SEO 제외)
+- 테스트 원칙(Testing Library): 사용자가 보는 동작을 역할·이름(`getByRole`)으로 검사. 버그를 고치면 먼저 실패하는 테스트를 넣습니다
 
 ## 5. 코드 스타일
 
-- Prettier(너비 100). ESLint는 typescript-eslint strict + simple-import-sort, `as` 단언(`as const` 제외)·`any`·non-null 단언 금지(`packages/config/eslint.mjs`).
-- 외부 입력(HTTP 본문, 쿼리, DB 행, 외부 API 응답, WebSocket 메시지)은 zod/mini로 검증합니다.
-- 화면 문구·오류 메시지·주석·문서는 한국어로 씁니다.
+- Prettier(너비 100). typescript-eslint strict + simple-import-sort, `as`(`as const` 제외)·`any`·non-null 단언·`@ts-ignore`·`eslint-disable` 금지
+- 외부 입력(HTTP 본문·쿼리, DB 행, 알라딘·Open Library 응답, WebSocket 메시지, 저장소의 세션)은 zod/mini로 검증
+- 접근성(WCAG 2.2·KWCAG 2.2): 네이티브 요소, 대비 4.5:1, `:focus-visible`, 조작 크기 24px 이상(주요 버튼 44px), 입력 오류는 `aria-invalid`·`aria-describedby`와 초점 이동, 바뀌는 안내는 `role="status"`, 본문 바로가기·페이지별 제목
+- 화면 문구·오류·주석·문서는 한국어로 씁니다
 
 ## 6. Git·PR
 
-- GitHub Flow. `main`에 직접 커밋·푸시하지 않고 `feat/…` 등 브랜치 → PR → 검사 통과 → squash 병합.
-- 커밋: Conventional Commits `<타입>: <한국어 요약>`. 작성자는 `ryushin0 <141554987+ryushin01@users.noreply.github.com>`, 백엔드 저장소라 본문 끝에 `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` 한 줄만 넣습니다.
-- 변경 기록: Keep a Changelog(`CHANGELOG.md`), 릴리스 전 변경은 `[Unreleased]`에 적습니다.
+- GitHub Flow. `main`에 직접 커밋·푸시하지 않고 `feat/…` 등 브랜치 → PR → 검사 통과 → squash 병합
+- 커밋: Conventional Commits `<타입>: <한국어 요약>`. 작성자 `ryushin0 <141554987+ryushin01@users.noreply.github.com>`, 백엔드가 있는 저장소라 본문 끝에 `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` 한 줄만 넣습니다. GitHub Actions가 커밋하면 작성자를 ryushin01로, Dependabot PR은 같은 변경을 ryushin01 커밋으로 다시 만듭니다
+- 버전: SemVer. 변경은 `CHANGELOG.md`의 `[Unreleased]`(추가·바뀜·수정·제거)에 모았다가 릴리스 PR에서 버전을 붙입니다. 버전을 올린 PR 제목만 `(x.y.z)`를 붙입니다
 
-## 7. 공통 규칙
+## 7. 배포·릴리스
 
-규칙은 3계층입니다. 1층 전역(`~/.claude/CLAUDE.md`) → 2층 ryushin01 공통(`~/Documents/GitHub/CLAUDE.md`, Claude Code만 읽음) → 3층 이 파일. 충돌하면 이 파일이 우선합니다.
+- Vercel 프로젝트 `r0-search`(`apps/search`)·`r0-admin`(`apps/admin`), GitHub 연결, `vercel.json`으로 main만 배포·보안 헤더(CSP)·SPA 경로. 데모 배포에는 `VITE_DEMO_MODE=1`만 둡니다
+- 릴리스: 병합 뒤 태그·GitHub 릴리스 `vX.Y.Z`(대상은 병합 커밋 전체 SHA, 본문은 CHANGELOG 해당 절) → `bash ~/Documents/Archive/Backup/backup.sh` → 보관함 `R0 v1.0.0 고도화 계획.md`에 기록
 
-- 답변·커밋·PR·문서는 한국어로 씁니다. 허락을 묻지 않고 끝까지 진행한 뒤 한 번에 보고합니다.
-- 비용·비밀값 생성·디자인 결정·되돌리기 어려운 일은 진행 전에 보고하고 결정을 받습니다.
-- 공개 데모에 실제 DB 접속 정보·유료 API 키·`.env` 값을 넣지 않습니다.
+## 8. 보안·주의사항
+
+- 비밀값·`.env`를 커밋하지 않고 `VITE_*`에 비밀값을 넣지 않습니다. 데모 토큰 비밀값(`packages/demo`)은 브라우저 안에서만 쓰는 공개 값이라 서버에 쓰지 않습니다
+- `R0_DEMO`는 데모 계정(공개 비밀번호)으로 로그인하게 하므로 운영 서버에 켜지 않습니다. 시드는 PGlite이거나 `R0_DEMO`일 때만 넣습니다
+- 표지 그림은 저장소에 넣지 않습니다(알라딘 표지는 출처와 함께 링크, 없으면 글자 표지)
+- 먼저 묻기: 새 런타임 의존성, 빌드·배포 설정(`vercel.json`, 워크플로), DB 스키마 마이그레이션
+
+## 9. 공통 규칙
+
+규칙은 3계층입니다. 1층 전역(`~/.claude/CLAUDE.md`, OpenCode는 `~/.config/opencode/AGENTS.md`로 같은 파일) → 2층 ryushin01 공통(`~/Documents/GitHub/CLAUDE.md`, Claude Code만 읽음) → 3층 이 파일. 충돌하면 이 파일이 우선합니다. 2층을 읽지 못하는 도구를 위해 핵심을 요약합니다.
+
+- 답변·커밋·PR·문서는 한국어로 씁니다. 허락을 묻지 않고 끝까지 진행한 뒤 결과를 한 번에 보고합니다(비용·새 비밀값·디자인 결정·되돌리기 어려운 일은 먼저 보고)
+- 사용자의 진행 중인 작업을 보호합니다(커밋하지 않은 변경이 있으면 `git worktree add`)
+- 기여자는 ryushin01만 남깁니다(6절)
+- Vercel은 Hobby로 계정 전체 하루 100회 배포 한도가 있습니다. 많은 날은 버전 단위로 묶고, 한도에 걸리면 병합·릴리스까지만 하고 다음 날 반영합니다
+- 공개 데모에 실제 DB 접속 정보·유료 키·`.env` 값을 넣지 않고, 데모 모드가 꺼지면 원래 동작이 그대로여야 합니다
+- CI·배포·릴리스 상태는 명령 결과로 확인한 것만 말합니다. 다른 세션 공지는 ryushin01 그룹에만 보냅니다

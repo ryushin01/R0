@@ -5,3 +5,8 @@ coverage
 apps/mobile
 **/snapshot/*.json
 **/mockServiceWorker.js
+dist-*
+.lighthouseci
+test-results
+playwright-report
+**/public/manifest.webmanifest

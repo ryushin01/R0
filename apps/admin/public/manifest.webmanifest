@@ -1,0 +1,22 @@
+{
+  "name": "R0 사서 콘솔",
+  "short_name": "R0 사서",
+  "description": "R0(Read Zero) 도서관 어드민 — 대출·반납·예약·장서·이용자·대화를 관리합니다.",
+  "lang": "ko",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#05080b",
+  "theme_color": "#05080b",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

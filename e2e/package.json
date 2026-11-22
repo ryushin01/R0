@@ -1,0 +1,20 @@
+{
+  "name": "@r0/e2e",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "세 화면 축 E2E(Playwright·axe). 데모 빌드와 서버가 끊긴 대체 빌드를 띄워 검사한다.",
+  "scripts": {
+    "e2e": "playwright test",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . --max-warnings 0"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.0",
+    "@playwright/test": "^1.65.1",
+    "@r0/config": "workspace:*",
+    "@types/node": "^24.19.2",
+    "eslint": "^9",
+    "typescript": "~6.0.3"
+  }
+}

@@ -1,0 +1,12 @@
+[
+  {
+    "name": "첫 화면 JS(데모 백엔드·Sentry 등 지연 로딩 제외)",
+    "path": ["dist/assets/index-*.js"],
+    "limit": "160 kB"
+  },
+  {
+    "name": "CSS",
+    "path": ["dist/assets/index-*.css"],
+    "limit": "30 kB"
+  }
+]

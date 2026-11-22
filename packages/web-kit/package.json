@@ -1,0 +1,37 @@
+{
+  "name": "@r0/web-kit",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "검색 웹·어드민 웹 공통: API 클라이언트, 서버 연결 확인과 데모 대체, 실시간 연결, 오류·성능 측정",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . --max-warnings 0",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@r0/demo": "workspace:*",
+    "@r0/domain": "workspace:*",
+    "@sentry/react": "^11.16.0",
+    "@tanstack/react-query": "^5.108.2",
+    "web-vitals": "^6.2.3",
+    "zod": "^4.6.7",
+    "@r0/ui": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": "^19.3.1"
+  },
+  "devDependencies": {
+    "@r0/config": "workspace:*",
+    "@types/react": "^19.3.0",
+    "eslint": "^9",
+    "jsdom": "^31.0.1",
+    "react": "^19.3.1",
+    "typescript": "~6.0.3",
+    "vite": "^8.3.8",
+    "vitest": "^5.1.1"
+  }
+}

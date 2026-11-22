@@ -1,0 +1,216 @@
+// API 클라이언트. 응답은 모두 @r0/domain 스키마로 검증해 화면이 믿고 쓸 수 있게 한다.
+import {
+  apiErrorSchema,
+  type BookDetail,
+  bookDetailSchema,
+  type BookSummary,
+  bookSummarySchema,
+  candidateSchema,
+  type Copy,
+  feedItemSchema,
+  loanSchema,
+  messageSchema,
+  patronSchema,
+  reservationSchema,
+  type SearchInput,
+  searchResultSchema,
+  type Session,
+  sessionSchema,
+  statsSchema,
+  threadSchema,
+} from "@r0/domain";
+import * as z from "zod/mini";
+
+import type { SessionStore } from "./session.ts";
+
+export class ApiError extends Error {
+  readonly status: number;
+  readonly code: string;
+  readonly fields: Record<string, string>;
+
+  constructor(status: number, code: string, message: string, fields: Record<string, string> = {}) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+    this.code = code;
+    this.fields = fields;
+  }
+}
+
+export function searchParams(input: SearchInput): URLSearchParams {
+  const params = new URLSearchParams();
+  if (input.q) params.set("q", input.q);
+  for (const k of input.kdc ?? []) params.append("kdc", k);
+  if (input.yearFrom !== undefined && input.yearFrom !== "")
+    params.set("yearFrom", String(input.yearFrom));
+  if (input.yearTo !== undefined && input.yearTo !== "") params.set("yearTo", String(input.yearTo));
+  if (input.available) params.set("available", "1");
+  if (input.sort && input.sort !== "relevance") params.set("sort", input.sort);
+  if (input.page && Number(input.page) > 1) params.set("page", String(input.page));
+  if (input.size) params.set("size", String(input.size));
+  return params;
+}
+
+const catalogResultSchema = z.object({
+  source: z.enum(["aladin", "snapshot"]),
+  fallback: z.boolean(),
+  items: z.array(candidateSchema),
+});
+const okSchema = z.object({ ok: z.literal(true) });
+const checkinSchema = z.object({ loan: loanSchema, heldFor: z.nullable(reservationSchema) });
+const uploadSchema = z.object({ url: z.string() });
+
+export function createApi(
+  apiBase: string,
+  sessions: SessionStore,
+  fetcher: typeof fetch = (...a) => fetch(...a),
+) {
+  async function request<T>(
+    schema: z.ZodMiniType<T>,
+    path: string,
+    init: { method?: string; body?: unknown; query?: URLSearchParams; form?: FormData } = {},
+  ): Promise<T> {
+    const session = sessions.get();
+    const headers = new Headers();
+    if (session) headers.set("authorization", `Bearer ${session.token}`);
+    let body: BodyInit | undefined;
+    if (init.form) body = init.form;
+    else if (init.body !== undefined) {
+      headers.set("content-type", "application/json");
+      body = JSON.stringify(init.body);
+    }
+    const qs = init.query?.toString();
+    let res: Response;
+    try {
+      res = await fetcher(`${apiBase}${path}${qs ? `?${qs}` : ""}`, {
+        method: init.method ?? "GET",
+        headers,
+        body,
+      });
+    } catch {
+      throw new ApiError(0, "network", "서버에 닿지 않습니다. 잠시 후 다시 시도해 주세요.");
+    }
+    const data: unknown = await res.json().catch(() => null);
+    if (!res.ok) {
+      const parsed = apiErrorSchema.safeParse(data);
+      if (res.status === 401 && session) sessions.set(null);
+      throw parsed.success
+        ? new ApiError(
+            res.status,
+            parsed.data.error.code,
+            parsed.data.error.message,
+            parsed.data.error.fields,
+          )
+        : new ApiError(res.status, "unknown", "요청을 처리하지 못했습니다.");
+    }
+    const parsed = schema.safeParse(data);
+    if (!parsed.success)
+      throw new ApiError(res.status, "invalid_response", "서버 응답 형식이 맞지 않습니다.");
+    return parsed.data;
+  }
+
+  const post = <T>(schema: z.ZodMiniType<T>, path: string, body: unknown = {}) =>
+    request(schema, path, { method: "POST", body });
+
+  return {
+    // 공개
+    search: (input: SearchInput) =>
+      request(searchResultSchema, "/books", { query: searchParams(input) }),
+    book: (id: string): Promise<BookDetail> =>
+      request(bookDetailSchema, `/books/${encodeURIComponent(id)}`),
+    related: (id: string): Promise<BookSummary[]> =>
+      request(z.array(bookSummarySchema), `/books/${encodeURIComponent(id)}/related`),
+    newArrivals: () => request(z.array(bookSummarySchema), "/new-arrivals"),
+    feed: () => request(z.array(feedItemSchema), "/feed"),
+    loginPatron: (body: { cardNo: string; pin: string }): Promise<Session> =>
+      post(sessionSchema, "/auth/patron", body),
+    loginLibrarian: (body: { email: string; password: string }): Promise<Session> =>
+      post(sessionSchema, "/auth/librarian", body),
+    loginDemo: (role: "patron" | "librarian"): Promise<Session> =>
+      post(sessionSchema, "/auth/demo", { role }),
+
+    // 이용자
+    me: () => request(patronSchema, "/me"),
+    myLoans: (status: "active" | "returned" = "active") =>
+      request(z.array(loanSchema), "/me/loans", { query: new URLSearchParams({ status }) }),
+    renew: (loanId: string) => post(loanSchema, `/me/loans/${encodeURIComponent(loanId)}/renew`),
+    myReservations: () => request(z.array(reservationSchema), "/me/reservations"),
+    reserve: (bookId: string) => post(reservationSchema, "/reservations", { bookId }),
+    cancelReservation: (id: string) =>
+      request(reservationSchema, `/reservations/${encodeURIComponent(id)}`, { method: "DELETE" }),
+
+    // 사서
+    stats: () => request(statsSchema, "/admin/stats"),
+    checkout: (body: { cardNo: string; copyId: string }) =>
+      post(loanSchema, "/admin/checkout", body),
+    checkin: (copyId: string) => post(checkinSchema, "/admin/checkin", { copyId }),
+    loans: (status: "active" | "overdue" | "returned" | "all", q = "") =>
+      request(z.array(loanSchema), "/admin/loans", {
+        query: new URLSearchParams({ status, ...(q ? { q } : {}) }),
+      }),
+    adminRenew: (loanId: string) =>
+      post(loanSchema, `/admin/loans/${encodeURIComponent(loanId)}/renew`),
+    reservations: (status: "active" | "waiting" | "ready" | "closed" | "all") =>
+      request(z.array(reservationSchema), "/admin/reservations", {
+        query: new URLSearchParams({ status }),
+      }),
+    adminCancelReservation: (id: string) =>
+      request(reservationSchema, `/admin/reservations/${encodeURIComponent(id)}`, {
+        method: "DELETE",
+      }),
+    patrons: (q = "") =>
+      request(z.array(patronSchema), "/admin/patrons", {
+        query: new URLSearchParams(q ? { q } : {}),
+      }),
+    patron: (id: string) => request(patronSchema, `/admin/patrons/${encodeURIComponent(id)}`),
+    patronLoans: (id: string) =>
+      request(z.array(loanSchema), "/admin/loans", {
+        query: new URLSearchParams({ status: "all", patronId: id }),
+      }),
+    liftSuspension: (id: string) =>
+      post(patronSchema, `/admin/patrons/${encodeURIComponent(id)}/lift`),
+    catalog: (q: string) =>
+      request(catalogResultSchema, "/admin/catalog", { query: new URLSearchParams({ q }) }),
+    addBook: (body: Record<string, unknown>) => post(bookDetailSchema, "/admin/books", body),
+    addCopies: (bookId: string, count: number) =>
+      post(bookDetailSchema, `/admin/books/${encodeURIComponent(bookId)}/copies`, { count }),
+    setCover: (bookId: string, coverUrl: string, coverCredit: string | null) =>
+      request(bookDetailSchema, `/admin/books/${encodeURIComponent(bookId)}/cover`, {
+        method: "PUT",
+        body: { coverUrl, coverCredit },
+      }),
+    updateCopy: (
+      copyId: string,
+      body: { status: Exclude<Copy["status"], "on_loan" | "held">; location?: string },
+    ) =>
+      request(bookDetailSchema, `/admin/copies/${encodeURIComponent(copyId)}`, {
+        method: "PATCH",
+        body,
+      }),
+    threads: () => request(z.array(threadSchema), "/admin/threads"),
+    threadMessages: (patronId: string) =>
+      request(z.array(messageSchema), `/admin/threads/${encodeURIComponent(patronId)}/messages`),
+    sendToPatron: (patronId: string, body: string, imageUrl: string | null = null) =>
+      post(messageSchema, `/admin/threads/${encodeURIComponent(patronId)}/messages`, {
+        body,
+        imageUrl,
+      }),
+    markThreadRead: (patronId: string) =>
+      post(okSchema, `/admin/threads/${encodeURIComponent(patronId)}/read`),
+    postNotice: (body: { kind: "notice" | "event"; title: string; body: string }) =>
+      post(feedItemSchema, "/admin/feed", body),
+    deleteNotice: (id: string) =>
+      request(okSchema, `/admin/feed/${encodeURIComponent(id)}`, { method: "DELETE" }),
+    upload: (file: File, kind: "cover" | "chat") => {
+      const form = new FormData();
+      form.set("file", file);
+      return request(uploadSchema, "/uploads", {
+        method: "POST",
+        form,
+        query: new URLSearchParams({ kind }),
+      });
+    },
+  };
+}
+
+export type Api = ReturnType<typeof createApi>;
