@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-11-22
+
+첫 릴리스입니다. 도서관 장서 관리 서비스 R0의 세 화면 축(이용자 앱·도서관 내부 검색 웹·도서관 어드민 웹)과 API 서버를 공개 데모로 볼 수 있게 했습니다.
+
 ### 추가
 
 - 모노레포 기반(pnpm·Turborepo·TypeScript strict·ESLint·Prettier·Vitest)과 CI
@@ -17,3 +21,9 @@
 - 로고·파비콘·OG: 흰 리본 R 로고(Magnific/Freepik 무료 벡터, 저작자 표기)로 파비콘(ICO·PNG)·앱 아이콘·OG 이미지(1200×630)와 og/twitter 메타
 - 검사: Vitest·Testing Library, 스토리 axe, Playwright E2E(axe·키보드·좁은 화면·CSP 헤더·네트워크 차단 오프라인, 앱 웹 빌드), flutter test(데모 규칙·위젯·접근성 기준), size-limit, Lighthouse CI, CI 작업 분리
 - `apps/api`: Fastify 5 서버. PostgreSQL에 3초 안에 닿지 않으면 PGlite로 대신함, 알라딘 TTBKey가 있을 때만 알라딘 검색(실패하면 스냅숏), 표지·사진 업로드(sharp WebP, S3 호환 저장소나 로컬), WebSocket 대화, 앱 로그인 화면, 예약 도착 메일
+- 요건 밖에서 더한 것: 초성·띄어쓰기 무시 검색과 관련도 정렬, 분류·연대 집계(필터 옆 권수), 예약 보관 기한(3일) 자동 만료와 다음 예약자 넘김, 연체 반납 시 대출 정지와 사서의 정지 해제, 청구기호(KDC 기반) 자동 부여, 어드민 데모의 이용자 자동 응답, 데이터 초기화 버튼, 운영과 같은 보안 헤더(CSP) E2E, 앱 웹 빌드의 접근성 트리 항상 켜기, 경로별 지연 로딩(어드민 첫 JS 44 kB)
+
+### 배포
+
+- 이용자 앱(Flutter 웹): GitHub Pages https://ryushin01.github.io/R0/
+- 검색 웹·어드민 웹: Vercel `r0-search`·`r0-admin`(GitHub 연결, main만 배포). 계정의 하루 배포 한도로 2026-11-23에 배포

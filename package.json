@@ -1,6 +1,6 @@
 {
   "name": "r0",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "R0(Read Zero) — 도서관 장서 관리 서비스 모노레포",
   "packageManager": "pnpm@12.16.1",
