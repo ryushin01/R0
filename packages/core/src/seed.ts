@@ -1,0 +1,373 @@
+// 개발·데모·오프라인 대체용 시드. 스냅숏 도서로 장서를 만들고, '지금'을 기준으로 대출·예약·대화를 채운다.
+// 이용자 이름·이메일은 모두 가상이다. 같은 시각이면 언제나 같은 결과가 나오도록 고정된 난수를 쓴다.
+import { addDays, at, callNumber, dueDate, kdcClass, RULES } from "@r0/domain";
+import { holdingBooks } from "@r0/domain/snapshot";
+
+import { hashPassword } from "./auth.ts";
+import { titleInitials } from "./books.ts";
+import type { Db, Queryable } from "./db.ts";
+import { DEMO_ACCOUNTS } from "./people.ts";
+
+function mulberry32(seed: number) {
+  let a = seed;
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const PATRON_NAMES = [
+  "이하늘",
+  "김도윤",
+  "박서아",
+  "최민준",
+  "정하윤",
+  "강지호",
+  "조예린",
+  "윤시우",
+  "장나은",
+  "임준서",
+  "한소율",
+  "오태윤",
+  "서지안",
+  "신유나",
+  "권하람",
+  "황도현",
+  "안채원",
+  "송민재",
+  "전다인",
+  "홍은호",
+  "문가온",
+  "양서진",
+  "배주원",
+  "백아린",
+];
+
+const LIBRARIANS = [
+  { name: DEMO_ACCOUNTS.librarian.name, email: DEMO_ACCOUNTS.librarian.email },
+  { name: "한결 사서", email: "hangyeol@r0.example" },
+];
+
+const DAY = 86_400_000;
+
+export interface SeedOptions {
+  /** 시드 기준 시각(기본: 지금) */
+  now?: Date;
+  /** 비밀번호 해시 반복 횟수. 브라우저 데모는 첫 화면을 빨리 띄우려고 낮춘다. */
+  hashIterations?: number;
+}
+
+export async function isSeeded(db: Queryable): Promise<boolean> {
+  const { rows } = await db.query("select exists (select 1 from books) as seeded");
+  const row = rows[0];
+  return Boolean(row && typeof row === "object" && "seeded" in row && row.seeded);
+}
+
+export async function seed(db: Db, options: SeedOptions = {}): Promise<void> {
+  const now = options.now ?? new Date();
+  const rand = mulberry32(2027);
+  const pick = <T>(items: readonly T[]): T => at(items, Math.floor(rand() * items.length));
+  const iterations = options.hashIterations ?? 120_000;
+  const patronHash = await hashPassword(DEMO_ACCOUNTS.patron.pin, iterations);
+  const librarianHash = await hashPassword(DEMO_ACCOUNTS.librarian.password, iterations);
+
+  await db.transaction(async (tx) => {
+    // 이용자·사서
+    const patrons = PATRON_NAMES.map((name, i) => ({
+      id: `patron-${String(i + 1).padStart(2, "0")}`,
+      cardNo: `2026${String(i + 1).padStart(4, "0")}`,
+      name,
+      email: `reader${i + 1}@r0.example`,
+      createdAt: new Date(now.getTime() - (400 - i * 9) * DAY),
+    }));
+    for (const p of patrons) {
+      await tx.query(
+        `insert into patrons (id, card_no, name, email, role, password_hash, created_at)
+         values ($1, $2, $3, $4, 'patron', $5, $6)`,
+        [p.id, p.cardNo, p.name, p.email, patronHash, p.createdAt],
+      );
+    }
+    for (const [i, l] of LIBRARIANS.entries()) {
+      await tx.query(
+        `insert into patrons (id, card_no, name, email, role, password_hash, created_at)
+         values ($1, $2, $3, $4, 'librarian', $5, $6)`,
+        [
+          `librarian-${i + 1}`,
+          `9000000${i + 1}`,
+          l.name,
+          l.email,
+          librarianHash,
+          new Date(now.getTime() - 900 * DAY),
+        ],
+      );
+    }
+
+    // 장서와 복본. 오래 들인 책부터 차례로, 마지막 6권은 최근 2주 안에 들인 신착 도서.
+    const copies: { id: string; bookId: string; title: string }[] = [];
+    let copyNo = 0;
+    for (const [i, b] of holdingBooks.entries()) {
+      const recent = i >= holdingBooks.length - 6;
+      const addedAt = recent
+        ? new Date(now.getTime() - (holdingBooks.length - i) * 2 * DAY)
+        : new Date(now.getTime() - (700 - i * 5) * DAY);
+      await tx.query(
+        `insert into books (id, isbn13, title, author, publisher, pub_year, pages, kdc, category, initials,
+           cover_url, cover_credit, source, source_url, added_at)
+         values ($1, $1, $2, $3, $4, $5, $6, $7, $8, $9, null, null, 'openlibrary', $10, $11)`,
+        [
+          b.isbn13,
+          b.title,
+          b.author,
+          b.publisher,
+          b.pubYear,
+          b.pages,
+          b.kdc,
+          b.category,
+          titleInitials(b.title),
+          b.sourceUrl,
+          addedAt,
+        ],
+      );
+      const count = i < 12 ? 3 : rand() < 0.35 ? 2 : 1;
+      const base = callNumber(b.kdc, b.category, b.author, b.title);
+      for (let c = 0; c < count; c += 1) {
+        copyNo += 1;
+        const id = `R0-${String(copyNo).padStart(6, "0")}`;
+        await tx.query(
+          `insert into copies (id, book_id, call_number, location, status, acquired_at)
+           values ($1, $2, $3, $4, 'available', $5)`,
+          [id, b.isbn13, c > 0 ? `${base} c.${c + 1}` : base, kdcClass(b.kdc).room, addedAt],
+        );
+        copies.push({ id, bookId: b.isbn13, title: b.title });
+      }
+      if (recent) {
+        await tx.query(
+          `insert into feed (id, kind, title, body, book_id, published_at) values ($1, 'new_arrival', $2, $3, $1, $4)`,
+          [
+            b.isbn13,
+            `새로 들어온 책 · ${b.title}`,
+            `${b.author} · ${b.publisher} · ${b.pubYear}`,
+            addedAt,
+          ],
+        );
+      }
+    }
+    await tx.query(`select setval('copy_no_seq', ${copyNo})`);
+
+    // 지난 대출 기록(반납 완료): 40~130일 전에 빌려 3~14일 뒤 반납
+    let loanNo = 0;
+    const loanId = () => `loan-${String(++loanNo).padStart(5, "0")}`;
+    for (let i = 0; i < 260; i += 1) {
+      // 앞쪽(인기) 도서가 더 자주 나오도록 치우친 선택
+      const copy = at(copies, Math.floor(rand() ** 1.8 * copies.length));
+      const patron = pick(patrons);
+      const loanedAt = new Date(now.getTime() - (40 + rand() * 90) * DAY);
+      const returnedAt = new Date(loanedAt.getTime() + (3 + rand() * 11) * DAY);
+      await tx.query(
+        `insert into loans (id, copy_id, patron_id, loaned_at, due_at, returned_at, renew_count)
+         values ($1, $2, $3, $4, $5, $6, 0)`,
+        [loanId(), copy.id, patron.id, loanedAt, dueDate(loanedAt), returnedAt],
+      );
+    }
+
+    // 지금 빌려 간 책: 데모 이용자(이하늘)는 3권(곧 반납 1, 넉넉 1, 연장 1)
+    const active = new Map<string, number>();
+    const onLoan = new Set<string>();
+    async function lend(copyId: string, patronId: string, daysAgo: number, renewed = false) {
+      const loanedAt = new Date(now.getTime() - daysAgo * DAY);
+      const due = renewed ? addDays(dueDate(loanedAt), RULES.renewDays) : dueDate(loanedAt);
+      await tx.query(
+        `insert into loans (id, copy_id, patron_id, loaned_at, due_at, renew_count) values ($1, $2, $3, $4, $5, $6)`,
+        [loanId(), copyId, patronId, loanedAt, due, renewed ? 1 : 0],
+      );
+      await tx.query("update copies set status = 'on_loan' where id = $1", [copyId]);
+      onLoan.add(copyId);
+      active.set(patronId, (active.get(patronId) ?? 0) + 1);
+    }
+    const demo = at(patrons, 0);
+    await lend(at(copies, 0).id, demo.id, 12);
+    await lend(at(copies, 5).id, demo.id, 3);
+    await lend(at(copies, 9).id, demo.id, 18, true);
+
+    const others = patrons.slice(1);
+    for (let i = 0; i < 40; i += 1) {
+      const copy = at(copies, Math.floor(rand() ** 1.5 * copies.length));
+      if (onLoan.has(copy.id)) continue;
+      const patron = pick(others);
+      if ((active.get(patron.id) ?? 0) >= 4) continue;
+      // 대부분 기한 안, 일부(대출 15~24일 전)는 연체
+      const daysAgo = rand() < 0.18 ? 15 + rand() * 9 : rand() * 13;
+      await lend(copy.id, patron.id, daysAgo);
+    }
+
+    // 예약: 복본이 모두 대출 중인 책에 대기 예약 1~2건
+    const byBook = new Map<string, { id: string; title: string }[]>();
+    for (const c of copies) byBook.set(c.bookId, [...(byBook.get(c.bookId) ?? []), c]);
+    const reservationCount = new Map<string, number>();
+    let resNo = 0;
+    const resId = () => `res-${String(++resNo).padStart(4, "0")}`;
+    const borrower = new Map<string, Set<string>>();
+    const { rows: openLoans } = await tx.query(
+      `select l.patron_id as "patronId", c.book_id as "bookId" from loans l join copies c on c.id = l.copy_id where l.returned_at is null`,
+    );
+    for (const row of openLoans) {
+      if (row && typeof row === "object" && "patronId" in row && "bookId" in row) {
+        const set = borrower.get(String(row.bookId)) ?? new Set<string>();
+        set.add(String(row.patronId));
+        borrower.set(String(row.bookId), set);
+      }
+    }
+    let waitingIndex = 0;
+    for (const [bookId, list] of byBook) {
+      if (!list.every((c) => onLoan.has(c.id))) continue;
+      const wanted = 1 + Math.floor(rand() * 2);
+      for (let k = 0; k < wanted; k += 1) {
+        // 데모 이용자는 첫 번째 대기 예약 하나를 갖는다.
+        const patron = waitingIndex === 0 ? demo : pick(others);
+        waitingIndex += 1;
+        if (borrower.get(bookId)?.has(patron.id)) continue;
+        if ((reservationCount.get(patron.id) ?? 0) >= RULES.maxReservations - 1) continue;
+        const createdAt = new Date(now.getTime() - (6 - k) * DAY - rand() * DAY);
+        const { rows } = await tx.query(
+          `insert into reservations (id, book_id, patron_id, status, created_at) values ($1, $2, $3, 'waiting', $4)
+           on conflict do nothing returning id`,
+          [resId(), bookId, patron.id, createdAt],
+        );
+        if (rows.length > 0)
+          reservationCount.set(patron.id, (reservationCount.get(patron.id) ?? 0) + 1);
+      }
+    }
+
+    // 데모 이용자의 '찾아가세요' 예약 1건(보관 중)
+    const readyCopy = copies.find(
+      (c, i) => i > 20 && !onLoan.has(c.id) && byBook.get(c.bookId)?.length === 1,
+    );
+    if (readyCopy) {
+      await tx.query(
+        `insert into reservations (id, book_id, patron_id, status, copy_id, created_at, ready_until)
+         values ($1, $2, $3, 'ready', $4, $5, $6)`,
+        [
+          resId(),
+          readyCopy.bookId,
+          demo.id,
+          readyCopy.id,
+          new Date(now.getTime() - 9 * DAY),
+          addDays(now, 2),
+        ],
+      );
+      await tx.query("update copies set status = 'held' where id = $1", [readyCopy.id]);
+    }
+
+    // 수리·분실 복본
+    const shelf = copies.filter((c) => !onLoan.has(c.id) && c.id !== readyCopy?.id);
+    for (const [i, c] of shelf.slice(-3).entries()) {
+      await tx.query("update copies set status = $2 where id = $1", [
+        c.id,
+        i === 0 ? "lost" : "repair",
+      ]);
+    }
+
+    // 정지 중인 이용자 1명
+    await tx.query("update patrons set status = 'suspended', suspended_until = $2 where id = $1", [
+      at(patrons, patrons.length - 1).id,
+      addDays(now, 4),
+    ]);
+
+    // 소식
+    const notices = [
+      {
+        kind: "notice",
+        title: "12월 정기 휴관 안내",
+        body: "매월 마지막 월요일은 서가 정리를 위해 쉽니다. 무인 반납함은 그대로 열려 있습니다.",
+        daysAgo: 1,
+      },
+      {
+        kind: "event",
+        title: "겨울 밤 낭독회 · 한국 단편 다시 읽기",
+        body: "1층 문학 자료실에서 매주 목요일 저녁 7시에 짧은 소설 한 편을 함께 읽습니다. 신청은 사서에게 메시지로 남겨 주세요.",
+        daysAgo: 4,
+      },
+      {
+        kind: "notice",
+        title: "예약 도서 보관 기간 3일",
+        body: `예약한 책이 돌아오면 ${RULES.holdDays}일 동안 대출 데스크에 보관합니다. 기간이 지나면 다음 예약자에게 넘어갑니다.`,
+        daysAgo: 9,
+      },
+      {
+        kind: "event",
+        title: "서가 산책 · 분류 번호로 길 찾기",
+        body: "KDC 000부터 900까지 서가를 따라 걸으며 청구기호 읽는 법을 배웁니다. 매월 둘째 토요일 오전 11시.",
+        daysAgo: 15,
+      },
+    ] as const;
+    for (const [i, n] of notices.entries()) {
+      await tx.query(
+        `insert into feed (id, kind, title, body, book_id, published_at) values ($1, $2, $3, $4, null, $5)`,
+        [
+          `notice-${i + 1}`,
+          n.kind,
+          n.title,
+          n.body,
+          new Date(now.getTime() - n.daysAgo * DAY - 3 * 3_600_000),
+        ],
+      );
+    }
+
+    // 대화(DM)
+    const librarian = at(LIBRARIANS, 0).name;
+    const threads: {
+      patron: (typeof patrons)[number];
+      lines: ["patron" | "librarian", string, number][];
+    }[] = [
+      {
+        patron: demo,
+        lines: [
+          ["patron", "안녕하세요. 예약한 책이 도착하면 알림을 받을 수 있나요?", 50],
+          [
+            "librarian",
+            "네, 책이 돌아오면 앱 알림과 메일로 알려 드려요. 보관 기간은 3일입니다.",
+            48,
+          ],
+          ["patron", "감사합니다. 낭독회 신청도 가능할까요?", 2],
+        ],
+      },
+      {
+        patron: at(patrons, 3),
+        lines: [
+          ["patron", "반납 예정일을 하루 넘겼는데 오늘 반납해도 될까요?", 30],
+          [
+            "librarian",
+            "오늘 반납하시면 하루만 대출이 정지됩니다. 무인 반납함도 이용하실 수 있어요.",
+            29,
+          ],
+        ],
+      },
+      {
+        patron: at(patrons, 6),
+        lines: [["patron", "희망 도서 신청은 어디서 하나요?", 5]],
+      },
+    ];
+    let msgNo = 0;
+    for (const t of threads) {
+      for (const [sender, body, hoursAgo] of t.lines) {
+        const createdAt = new Date(now.getTime() - hoursAgo * 3_600_000);
+        const read = hoursAgo > 3 ? createdAt : null;
+        await tx.query(
+          `insert into messages (id, patron_id, sender, sender_name, body, image_url, created_at, read_at)
+           values ($1, $2, $3, $4, $5, null, $6, $7)`,
+          [
+            `msg-${String(++msgNo).padStart(4, "0")}`,
+            t.patron.id,
+            sender,
+            sender === "patron" ? t.patron.name : librarian,
+            body,
+            createdAt,
+            read,
+          ],
+        );
+      }
+    }
+  });
+}

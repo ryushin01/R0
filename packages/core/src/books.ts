@@ -1,0 +1,387 @@
+// 장서 검색·상세·등록과 소식(피드).
+import {
+  type AddBookInput,
+  addBookSchema,
+  type BookDetail,
+  bookDetailSchema,
+  type BookSummary,
+  bookSummarySchema,
+  callNumber,
+  copySchema,
+  type FeedItem,
+  feedItemSchema,
+  initialConsonant,
+  kdcClass,
+  type SearchInput,
+  searchQuerySchema,
+  type SearchResult,
+  updateCopySchema,
+} from "@r0/domain";
+import * as z from "zod/mini";
+
+import type { Ctx } from "./context.ts";
+import { countRow, many, newId, one, type Queryable } from "./db.ts";
+import { DomainError } from "./errors.ts";
+import { parseInput } from "./validate.ts";
+
+export const BOOK_COLUMNS = `b.id, b.isbn13, b.title, b.author, b.publisher, b.pub_year as "pubYear",
+  b.pages, b.kdc, b.category, b.cover_url as "coverUrl", b.cover_credit as "coverCredit",
+  b.source, b.source_url as "sourceUrl", b.added_at as "addedAt"`;
+
+export const SUMMARY_COLUMNS = `${BOOK_COLUMNS},
+  (select count(*) from copies c where c.book_id = b.id and c.status <> 'lost') as "totalCopies",
+  (select count(*) from copies c where c.book_id = b.id and c.status = 'available') as "availableCopies",
+  (select count(*) from reservations r where r.book_id = b.id and r.status = 'waiting') as "waitingReservations",
+  (select count(*) from loans l join copies c on c.id = l.copy_id where c.book_id = b.id) as "loanCount"`;
+
+/** 제목의 첫소리 묶음(초성 검색용). 예) 채식주의자 → ㅊㅅㅈㅇㅈ */
+export function titleInitials(title: string): string {
+  return [...title.replace(/\s/g, "")].map(initialConsonant).join("");
+}
+
+function escapeLike(text: string): string {
+  return text.replace(/[\\%_]/g, (m) => `\\${m}`);
+}
+
+class Params {
+  readonly values: unknown[] = [];
+  add(value: unknown): string {
+    this.values.push(value);
+    return `$${this.values.length}`;
+  }
+}
+
+type Dimension = "kdc" | "year";
+
+function buildWhere(query: z.infer<typeof searchQuerySchema>, params: Params, omit?: Dimension) {
+  const where: string[] = [];
+  const q = query.q?.trim();
+  if (q) {
+    if (/^[ㄱ-ㅎ]+$/.test(q)) {
+      where.push(`b.initials like ${params.add(`%${escapeLike(q)}%`)}`);
+    } else {
+      const like = params.add(`%${escapeLike(q)}%`);
+      const compact = params.add(`%${escapeLike(q.replace(/\s/g, ""))}%`);
+      where.push(`(b.title ilike ${like} or replace(b.title, ' ', '') ilike ${compact}
+        or b.author ilike ${like} or b.publisher ilike ${like} or b.category ilike ${like}
+        or b.isbn13 = ${params.add(q.replace(/-/g, ""))})`);
+    }
+  }
+  if (omit !== "kdc" && query.kdc && query.kdc.length > 0) {
+    where.push(`b.kdc = any(${params.add(query.kdc)}::text[])`);
+  }
+  if (omit !== "year") {
+    if (query.yearFrom !== undefined) where.push(`b.pub_year >= ${params.add(query.yearFrom)}`);
+    if (query.yearTo !== undefined) where.push(`b.pub_year <= ${params.add(query.yearTo)}`);
+  }
+  if (query.available) {
+    where.push(`exists (select 1 from copies c where c.book_id = b.id and c.status = 'available')`);
+  }
+  return where.length > 0 ? `where ${where.join(" and ")}` : "";
+}
+
+function orderBy(query: z.infer<typeof searchQuerySchema>, params: Params): string {
+  switch (query.sort) {
+    case "newest":
+      return `b.pub_year desc, b.title`;
+    case "oldest":
+      return `b.pub_year asc, b.title`;
+    case "title":
+      return `b.title`;
+    case "popular":
+      return `"loanCount" desc, b.title`;
+    case "relevance": {
+      const q = query.q?.trim();
+      if (!q || /^[ㄱ-ㅎ]+$/.test(q)) return `"loanCount" desc, b.title`;
+      const exact = params.add(q);
+      const prefix = params.add(`${escapeLike(q)}%`);
+      const like = params.add(`%${escapeLike(q)}%`);
+      return `(case when b.title = ${exact} then 100 when b.title ilike ${prefix} then 60
+        when b.title ilike ${like} then 40 else 0 end
+        + case when b.author ilike ${like} then 25 else 0 end) desc, "loanCount" desc, b.title`;
+    }
+  }
+}
+
+export function createBooks(ctx: Ctx) {
+  const { db } = ctx;
+
+  async function search(input: SearchInput): Promise<SearchResult> {
+    const query = parseInput(searchQuerySchema, input);
+    if (
+      query.yearFrom !== undefined &&
+      query.yearTo !== undefined &&
+      query.yearFrom > query.yearTo
+    ) {
+      throw new DomainError("bad_request", "시작 연도가 끝 연도보다 늦습니다.", {
+        yearFrom: "시작 연도가 끝 연도보다 늦습니다.",
+      });
+    }
+    const params = new Params();
+    const where = buildWhere(query, params);
+    const order = orderBy(query, params);
+    const limit = params.add(query.size);
+    const offset = params.add((query.page - 1) * query.size);
+    const items = await many(
+      db,
+      bookSummarySchema,
+      `select ${SUMMARY_COLUMNS} from books b ${where} order by ${order} limit ${limit} offset ${offset}`,
+      params.values,
+    );
+
+    const countParams = new Params();
+    const total = await one(
+      db,
+      countRow,
+      `select count(*) as n from books b ${buildWhere(query, countParams)}`,
+      countParams.values,
+    );
+
+    const kdcParams = new Params();
+    const kdc = await many(
+      db,
+      z.object({ code: z.string(), count: countRow.shape.n }),
+      `select b.kdc as code, count(*) as count from books b ${buildWhere(query, kdcParams, "kdc")}
+       group by b.kdc order by b.kdc`,
+      kdcParams.values,
+    );
+    const decadeParams = new Params();
+    const decades = await many(
+      db,
+      z.object({ decade: countRow.shape.n, count: countRow.shape.n }),
+      `select (b.pub_year / 10) * 10 as decade, count(*) as count from books b
+       ${buildWhere(query, decadeParams, "year")} group by decade order by decade`,
+      decadeParams.values,
+    );
+    return {
+      items,
+      total: total?.n ?? 0,
+      page: query.page,
+      size: query.size,
+      facets: { kdc, decades },
+    };
+  }
+
+  async function getBook(id: string): Promise<BookDetail> {
+    const book = await one(
+      db,
+      bookSummarySchema,
+      `select ${SUMMARY_COLUMNS} from books b where b.id = $1`,
+      [id],
+    );
+    if (!book) throw new DomainError("not_found", "찾는 책이 없습니다.");
+    const copies = await many(
+      db,
+      copySchema,
+      `select c.id, c.book_id as "bookId", c.call_number as "callNumber", c.location, c.status,
+         c.acquired_at as "acquiredAt",
+         (select l.due_at from loans l where l.copy_id = c.id and l.returned_at is null) as "dueAt"
+       from copies c where c.book_id = $1 order by c.id`,
+      [id],
+    );
+    return bookDetailSchema.parse({ ...book, copies });
+  }
+
+  async function related(id: string, limit = 6): Promise<BookSummary[]> {
+    return many(
+      db,
+      bookSummarySchema,
+      `select ${SUMMARY_COLUMNS} from books b
+       where b.id <> $1 and (b.author = (select author from books where id = $1)
+         or b.category = (select category from books where id = $1))
+       order by (b.author = (select author from books where id = $1)) desc, "loanCount" desc, b.title
+       limit $2`,
+      [id, limit],
+    );
+  }
+
+  async function newArrivals(limit = 12): Promise<BookSummary[]> {
+    return many(
+      db,
+      bookSummarySchema,
+      `select ${SUMMARY_COLUMNS} from books b order by b.added_at desc, b.title limit $1`,
+      [limit],
+    );
+  }
+
+  async function feed(limit = 30): Promise<FeedItem[]> {
+    return many(
+      db,
+      feedItemSchema,
+      `select id, kind, title, body, book_id as "bookId", published_at as "publishedAt"
+       from feed order by published_at desc limit $1`,
+      [limit],
+    );
+  }
+
+  async function insertCopies(tx: Queryable, bookId: string, count: number, at: Date) {
+    const book = await one(
+      tx,
+      z.object({ kdc: z.string(), category: z.string(), author: z.string(), title: z.string() }),
+      "select kdc, category, author, title from books where id = $1",
+      [bookId],
+    );
+    if (!book) throw new DomainError("not_found", "찾는 책이 없습니다.");
+    const ids: string[] = [];
+    const existing = await one(
+      tx,
+      countRow,
+      "select count(*) as n from copies where book_id = $1",
+      [bookId],
+    );
+    for (let i = 0; i < count; i += 1) {
+      const seq = await one(tx, countRow, "select nextval('copy_no_seq') as n");
+      const id = `R0-${String(seq?.n ?? 0).padStart(6, "0")}`;
+      const copyNo = (existing?.n ?? 0) + i + 1;
+      const base = callNumber(book.kdc, book.category, book.author, book.title);
+      await tx.query(
+        `insert into copies (id, book_id, call_number, location, status, acquired_at)
+         values ($1, $2, $3, $4, 'available', $5)`,
+        [id, bookId, copyNo > 1 ? `${base} c.${copyNo}` : base, kdcClass(book.kdc).room, at],
+      );
+      ids.push(id);
+    }
+    return ids;
+  }
+
+  async function addBook(input: AddBookInput | unknown): Promise<BookDetail> {
+    const data = parseInput(addBookSchema, input);
+    const now = ctx.now();
+    await db.transaction(async (tx) => {
+      const exists = await one(tx, countRow, "select count(*) as n from books where isbn13 = $1", [
+        data.isbn13,
+      ]);
+      if ((exists?.n ?? 0) > 0) {
+        throw new DomainError(
+          "conflict",
+          "이미 장서에 있는 ISBN입니다. 복본을 더하려면 책 상세에서 추가하세요.",
+          {
+            isbn13: "이미 장서에 있는 ISBN입니다.",
+          },
+        );
+      }
+      await tx.query(
+        `insert into books (id, isbn13, title, author, publisher, pub_year, pages, kdc, category, initials,
+           cover_url, cover_credit, source, source_url, added_at)
+         values ($1, $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)`,
+        [
+          data.isbn13,
+          data.title,
+          data.author,
+          data.publisher,
+          data.pubYear,
+          data.pages,
+          data.kdc,
+          data.category,
+          titleInitials(data.title),
+          data.coverUrl,
+          data.coverCredit,
+          data.source,
+          data.sourceUrl,
+          now,
+        ],
+      );
+      await insertCopies(tx, data.isbn13, data.copies, now);
+      await tx.query(
+        `insert into feed (id, kind, title, body, book_id, published_at) values ($1, 'new_arrival', $2, $3, $4, $5)`,
+        [
+          newId(),
+          `새로 들어온 책 · ${data.title}`,
+          `${data.author} · ${data.publisher} · ${data.pubYear}`,
+          data.isbn13,
+          now,
+        ],
+      );
+    });
+    return getBook(data.isbn13);
+  }
+
+  async function addCopies(bookId: string, count: number): Promise<BookDetail> {
+    const n = parseInput(z.coerce.number().check(z.int(), z.minimum(1), z.maximum(10)), count);
+    await db.transaction((tx) => insertCopies(tx, bookId, n, ctx.now()));
+    return getBook(bookId);
+  }
+
+  async function setCover(
+    bookId: string,
+    coverUrl: string,
+    credit: string | null,
+  ): Promise<BookDetail> {
+    const { rows } = await db.query(
+      "update books set cover_url = $2, cover_credit = $3 where id = $1 returning id",
+      [bookId, coverUrl, credit],
+    );
+    if (rows.length === 0) throw new DomainError("not_found", "찾는 책이 없습니다.");
+    return getBook(bookId);
+  }
+
+  async function updateCopy(copyId: string, input: unknown): Promise<BookDetail> {
+    const data = parseInput(updateCopySchema, input);
+    const copy = await one(
+      db,
+      z.object({ bookId: z.string(), status: z.string() }),
+      `select book_id as "bookId", status from copies where id = $1`,
+      [copyId],
+    );
+    if (!copy) throw new DomainError("not_found", "등록번호에 맞는 책이 없습니다.");
+    if (copy.status === "on_loan" || copy.status === "held") {
+      throw new DomainError(
+        "conflict",
+        "대출 중이거나 예약 보관 중인 책은 상태를 바꿀 수 없습니다. 먼저 반납·예약을 처리하세요.",
+      );
+    }
+    await db.query(
+      "update copies set status = $2, location = coalesce($3, location) where id = $1",
+      [copyId, data.status, data.location ?? null],
+    );
+    return getBook(copy.bookId);
+  }
+
+  async function postNotice(input: {
+    kind: "notice" | "event";
+    title: string;
+    body: string;
+  }): Promise<FeedItem> {
+    const id = newId();
+    const item = await one(
+      db,
+      feedItemSchema,
+      `insert into feed (id, kind, title, body, book_id, published_at) values ($1, $2, $3, $4, null, $5)
+       returning id, kind, title, body, book_id as "bookId", published_at as "publishedAt"`,
+      [id, input.kind, input.title, input.body, ctx.now()],
+    );
+    if (!item) throw new DomainError("unavailable", "소식을 저장하지 못했습니다.");
+    return item;
+  }
+
+  async function deleteNotice(id: string): Promise<void> {
+    const { rows } = await db.query("delete from feed where id = $1 returning id", [id]);
+    if (rows.length === 0) throw new DomainError("not_found", "지울 소식이 없습니다.");
+  }
+
+  async function ownedIsbns(isbns: string[]): Promise<Set<string>> {
+    if (isbns.length === 0) return new Set();
+    const rows = await many(
+      db,
+      z.object({ isbn13: z.string() }),
+      "select isbn13 from books where isbn13 = any($1::text[])",
+      [isbns],
+    );
+    return new Set(rows.map((r) => r.isbn13));
+  }
+
+  return {
+    search,
+    getBook,
+    related,
+    newArrivals,
+    feed,
+    addBook,
+    addCopies,
+    setCover,
+    updateCopy,
+    postNotice,
+    deleteNotice,
+    ownedIsbns,
+  };
+}

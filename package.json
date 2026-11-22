@@ -1,0 +1,32 @@
+{
+  "name": "r0",
+  "version": "0.1.0",
+  "private": true,
+  "description": "R0(Read Zero) — 도서관 장서 관리 서비스 모노레포",
+  "packageManager": "pnpm@12.16.1",
+  "type": "module",
+  "scripts": {
+    "dev": "turbo run dev --filter=@r0/api --filter=@r0/search --filter=@r0/admin",
+    "dev:api": "pnpm --filter @r0/api dev",
+    "dev:search": "pnpm --filter @r0/search dev",
+    "dev:admin": "pnpm --filter @r0/admin dev",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "lint": "turbo run lint",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "turbo run test",
+    "test:stories": "turbo run test:stories",
+    "e2e": "turbo run e2e --concurrency=1",
+    "size": "turbo run size",
+    "lhci": "turbo run lhci --concurrency=1",
+    "snapshot:books": "pnpm --filter @r0/domain snapshot:books"
+  },
+  "devDependencies": {
+    "prettier": "^3",
+    "turbo": "^2"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}
