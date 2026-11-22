@@ -26,6 +26,7 @@ const pages = [
     out: "apps/admin/public/og.png",
     line: "사서 콘솔 · 대출·반납, 예약, 장서, 이용자, 실시간 대화를 관리합니다",
   },
+  { out: "apps/mobile/web/og.png", line: "이용자 앱 · 소식, 검색, 내 서재, 사서와의 대화" },
 ];
 
 const browser = await chromium.launch();
