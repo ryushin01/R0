@@ -9,6 +9,9 @@ import { formatDate, useDocumentTitle } from "@/shared/lib";
 import { CardTitle, PageHeader, SimpleList } from "@/shared/ui";
 
 import * as s from "./messages.css.ts";
+import { StreamedBody } from "./StreamedBody.tsx";
+
+const NO_IDS: ReadonlySet<string> = new Set();
 
 const timeFormat = new Intl.DateTimeFormat("ko-KR", {
   timeZone: "Asia/Seoul",
@@ -29,6 +32,12 @@ export function MessagesPage() {
   const patronId = params.get("patron");
   const [text, setText] = useState("");
   const endRef = useRef<HTMLDivElement>(null);
+  // 지금 연 대화에서 실시간으로 도착한 이용자 메시지. 이 글은 조금씩 나타나게 보인다.
+  const [streamed, setStreamed] = useState<{ patronId: string | null; ids: ReadonlySet<string> }>({
+    patronId: null,
+    ids: NO_IDS,
+  });
+  const streamedIds = streamed.patronId === patronId ? streamed.ids : NO_IDS;
   const threads = useQuery({ queryKey: keys.threads, queryFn: () => api.threads() });
   const messages = useQuery({
     queryKey: keys.messages(patronId ?? ""),
@@ -42,6 +51,13 @@ export function MessagesPage() {
     () =>
       realtime.subscribe((event) => {
         if (event.type !== "message.new" || event.message.patronId !== patronId) return;
+        const { id, sender } = event.message;
+        if (sender === "patron") {
+          setStreamed((prev) => ({
+            patronId,
+            ids: new Set(prev.patronId === patronId ? prev.ids : []).add(id),
+          }));
+        }
         client.setQueryData<Message[]>(keys.messages(patronId), (old = []) =>
           old.some((m) => m.id === event.message.id) ? old : [...old, event.message],
         );
@@ -153,7 +169,7 @@ export function MessagesPage() {
                             alt={`${m.senderName}님이 보낸 사진`}
                           />
                         ) : null}
-                        {m.body}
+                        <StreamedBody text={m.body} streaming={streamedIds.has(m.id)} />
                       </span>
                       <span className={s.meta}>
                         {m.senderName} · {timeFormat.format(new Date(m.createdAt))}

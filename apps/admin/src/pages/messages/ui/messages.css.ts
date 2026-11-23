@@ -63,3 +63,16 @@ export const composer = style({
   marginTop: "16px",
   alignItems: "flex-end",
 });
+
+/** 화면에는 보이지 않고 스크린리더만 읽는 글 */
+export const srOnly = style({
+  position: "absolute",
+  width: "1px",
+  height: "1px",
+  margin: "-1px",
+  padding: 0,
+  overflow: "hidden",
+  clip: "rect(0 0 0 0)",
+  whiteSpace: "nowrap",
+  border: 0,
+});

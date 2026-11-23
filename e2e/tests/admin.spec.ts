@@ -76,6 +76,38 @@ test.describe("도서관 어드민 웹(데모)", () => {
     await expectNoA11yViolations(page);
   });
 
+  const AUTO_REPLY = "확인했습니다. 감사합니다! (데모 자동 응답)";
+
+  test("대화: 이용자 답이 조금씩 나타나고 스크린리더에는 전체 글이 한 번에 있다", async ({
+    page,
+  }) => {
+    await enter(page);
+    await page.goto(`${BASE}/messages?patron=patron-01`);
+    await expect(page.getByText("실시간 연결됨")).toBeVisible();
+    await page.getByRole("textbox", { name: "보낼 메시지" }).fill("스트리밍 확인");
+    await page.getByRole("button", { name: "보내기", exact: true }).click();
+    const log = page.getByRole("log", { name: "대화 내용" });
+    // 도착하면 전체 글이 화면 밖 글로 한 번에 들어오고, 보이는 글은 뒤따라 채워져 끝에는 같아진다.
+    await expect(log).toContainText(AUTO_REPLY, { timeout: 10_000 });
+    const visible = log.locator('[aria-hidden="true"]').last();
+    await expect(visible).toHaveText(AUTO_REPLY, { timeout: 5_000 });
+    await expectNoA11yViolations(page);
+  });
+
+  test("대화: 동작 줄이기를 켜면 이용자 답이 처음부터 전체로 보인다", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await enter(page);
+    await page.goto(`${BASE}/messages?patron=patron-01`);
+    await expect(page.getByText("실시간 연결됨")).toBeVisible();
+    await page.getByRole("textbox", { name: "보낼 메시지" }).fill("동작 줄이기 확인");
+    await page.getByRole("button", { name: "보내기", exact: true }).click();
+    const log = page.getByRole("log", { name: "대화 내용" });
+    await expect(log).toContainText(AUTO_REPLY, { timeout: 10_000 });
+    await expect(log.locator('[aria-hidden="true"]').last()).toHaveText(AUTO_REPLY, {
+      timeout: 500,
+    });
+  });
+
   for (const path of ["/loans", "/reservations", "/books", "/patrons", "/notices"]) {
     test(`${path} 화면이 비지 않고 axe 위반이 없다`, async ({ page }) => {
       await enter(page);

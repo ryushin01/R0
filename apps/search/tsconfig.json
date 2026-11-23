@@ -4,5 +4,5 @@
     "paths": { "@/*": ["./src/*"] },
     "types": ["vite/client", "@testing-library/jest-dom"]
   },
-  "include": ["src", "*.config.*"]
+  "include": ["src", "*.config.*", "feed-plugin*.ts"]
 }

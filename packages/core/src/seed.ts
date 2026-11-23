@@ -1,6 +1,15 @@
 // 개발·데모·오프라인 대체용 시드. 스냅숏 도서로 장서를 만들고, '지금'을 기준으로 대출·예약·대화를 채운다.
 // 이용자 이름·이메일은 모두 가상이다. 같은 시각이면 언제나 같은 결과가 나오도록 고정된 난수를 쓴다.
-import { addDays, at, callNumber, dueDate, kdcClass, RULES } from "@r0/domain";
+import {
+  addDays,
+  at,
+  callNumber,
+  demoNotices,
+  dueDate,
+  kdcClass,
+  RECENT_ARRIVAL_COUNT,
+  RULES,
+} from "@r0/domain";
 import { holdingBooks } from "@r0/domain/snapshot";
 
 import { hashPassword } from "./auth.ts";
@@ -139,7 +148,7 @@ export async function seed(db: Db, options: SeedOptions = {}): Promise<void> {
     let copyNo = 0;
     for (const [i, b] of holdingBooks.entries()) {
       const isExtra = i >= baseCount;
-      const recent = i >= holdingBooks.length - 6;
+      const recent = i >= holdingBooks.length - RECENT_ARRIVAL_COUNT;
       const addedAt = recent
         ? new Date(now.getTime() - (holdingBooks.length - i) * 2 * DAY)
         : new Date(now.getTime() - (700 - i * 5) * DAY);
@@ -313,32 +322,7 @@ export async function seed(db: Db, options: SeedOptions = {}): Promise<void> {
     ]);
 
     // 소식
-    const notices = [
-      {
-        kind: "notice",
-        title: "12월 정기 휴관 안내",
-        body: "매월 마지막 월요일은 서가 정리를 위해 쉽니다. 무인 반납함은 그대로 열려 있습니다.",
-        daysAgo: 1,
-      },
-      {
-        kind: "event",
-        title: "겨울 밤 낭독회 · 한국 단편 다시 읽기",
-        body: "1층 문학 자료실에서 매주 목요일 저녁 7시에 짧은 소설 한 편을 함께 읽습니다. 신청은 사서에게 메시지로 남겨 주세요.",
-        daysAgo: 4,
-      },
-      {
-        kind: "notice",
-        title: "예약 도서 보관 기간 3일",
-        body: `예약한 책이 돌아오면 ${RULES.holdDays}일 동안 대출 데스크에 보관합니다. 기간이 지나면 다음 예약자에게 넘어갑니다.`,
-        daysAgo: 9,
-      },
-      {
-        kind: "event",
-        title: "서가 산책 · 분류 번호로 길 찾기",
-        body: "KDC 000부터 900까지 서가를 따라 걸으며 청구기호 읽는 법을 배웁니다. 매월 둘째 토요일 오전 11시.",
-        daysAgo: 15,
-      },
-    ] as const;
+    const notices = demoNotices;
     for (const [i, n] of notices.entries()) {
       await tx.query(
         `insert into feed (id, kind, title, body, book_id, published_at) values ($1, $2, $3, $4, null, $5)`,

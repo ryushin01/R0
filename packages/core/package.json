@@ -1,6 +1,6 @@
 {
   "name": "@r0/core",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "description": "R0 도서관 업무 로직(SQL). Fastify 서버와 브라우저 데모(PGlite)가 함께 쓴다.",

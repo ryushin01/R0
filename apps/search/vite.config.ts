@@ -4,8 +4,10 @@ import { vanillaExtract } from "@r0/config/vanilla-extract";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
 
+import { feedPlugin } from "./feed-plugin.ts";
+
 export default defineConfig({
-  plugins: [react(), vanillaExtract()],
+  plugins: [react(), vanillaExtract(), feedPlugin()],
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
   // PGlite는 wasm·데이터 파일을 직접 불러오므로 미리 묶지 않는다.
   optimizeDeps: { exclude: ["@electric-sql/pglite"] },
@@ -16,6 +18,6 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     setupFiles: ["./src/shared/lib/test-setup.ts"],
-    include: ["src/**/*.test.{ts,tsx}"],
+    include: ["src/**/*.test.{ts,tsx}", "feed-plugin.test.ts"],
   },
 });
