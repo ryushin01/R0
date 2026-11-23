@@ -117,7 +117,10 @@ export function ShelfScenes({ books, newArrivals, feed }: ShelfScenesProps) {
           <div className={s.more}>
             <Link className={hudButton({ tone: "accent" })} to="/search">
               장서 검색 시작
-            </Link>
+            </Link>{" "}
+            <a className={hudButton()} href="/feed.xml" type="application/rss+xml">
+              RSS 구독
+            </a>
           </div>
         </LogPanel>
       </Scene>

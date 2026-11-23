@@ -44,6 +44,28 @@ test.describe("도서관 내부 검색 웹(데모)", () => {
     await expect(page.getByRole("link", { name: "채식주의자" })).toBeVisible();
   });
 
+  test("RSS: /feed.xml이 앱 화면이 아니라 실제 RSS 2.0 문서이고 페이지가 자동으로 알린다", async ({
+    page,
+  }) => {
+    const res = await page.request.get(`${BASE}/feed.xml`);
+    expect(res.status()).toBe(200);
+    expect(res.headers()["content-type"]).toContain("xml");
+    const xml = await res.text();
+    expect(xml.startsWith("<?xml")).toBe(true);
+    expect(xml).toContain('<rss version="2.0"');
+    expect(xml).not.toContain("<!doctype html");
+    expect(xml.split("<item>").length - 1).toBeGreaterThanOrEqual(10);
+    // 이용자 정보는 피드에 나오지 않는다.
+    expect(xml).not.toMatch(/@r0\.example|reader\d/);
+
+    await freshStart(page, `${BASE}/`);
+    await expect(page.locator('link[rel="alternate"][type="application/rss+xml"]')).toHaveAttribute(
+      "href",
+      "/feed.xml",
+    );
+    await expect(page.getByRole("link", { name: "RSS 구독" })).toHaveAttribute("href", "/feed.xml");
+  });
+
   test("이용자로 둘러보기 → 내 서재: 연장·예약 확인", async ({ page }) => {
     await freshStart(page, `${BASE}/login`);
     await page.getByRole("button", { name: "이용자로 둘러보기" }).click();

@@ -1,6 +1,6 @@
 {
   "name": "@r0/search",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "description": "R0 도서관 내부 검색 웹(이용자용)",
