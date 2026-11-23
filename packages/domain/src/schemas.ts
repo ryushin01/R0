@@ -30,9 +30,15 @@ export const reservationStatusSchema = z.enum([
 ]);
 export type ReservationStatus = z.infer<typeof reservationStatusSchema>;
 
+/** 자료 유형: 도서, 음반(CD 등). 음반은 KDC 600(예술) 음악으로 분류한다. */
+export const KINDS = ["book", "music"] as const;
+export const kindSchema = z.enum(KINDS);
+export type Kind = z.infer<typeof kindSchema>;
+
 export const bookSchema = z.object({
   id: z.string(),
-  isbn13: z.string().check(z.regex(/^97[89]\d{10}$/)),
+  kind: kindSchema,
+  isbn13: z.string().check(z.regex(/^\d{13}$/)),
   title: z.string().check(z.minLength(1)),
   author: z.string().check(z.minLength(1)),
   publisher: z.string(),
@@ -177,7 +183,8 @@ export type Stats = z.infer<typeof statsSchema>;
 
 /** 장서 들이기 후보(YES24 검색 결과나 스냅숏) */
 export const candidateSchema = z.object({
-  isbn13: z.string().check(z.regex(/^97[89]\d{10}$/)),
+  kind: z._default(kindSchema, "book"),
+  isbn13: z.string().check(z.regex(/^\d{13}$/)),
   title: z.string().check(z.minLength(1)),
   author: z.string().check(z.minLength(1)),
   publisher: z.string(),
@@ -205,6 +212,8 @@ const yearParam = z.optional(z.coerce.number().check(z.int(), z.minimum(1000), z
 
 export const searchQuerySchema = z.object({
   q: z.optional(z.string().check(z.trim(), z.maxLength(100))),
+  /** 자료 유형(없으면 도서·음반 모두) */
+  kind: z.optional(kindSchema),
   /** 쉼표로 잇거나 여러 번 보낸 KDC 주류 */
   kdc: z.optional(z.array(z.string().check(z.regex(/^\d00$/)))),
   yearFrom: yearParam,
@@ -249,7 +258,8 @@ export const checkinSchema = z.object({
 export const reserveSchema = z.object({ bookId: z.string().check(z.minLength(1)) });
 
 export const addBookSchema = z.object({
-  isbn13: z.string().check(z.regex(/^97[89]\d{10}$/, "ISBN은 978·979로 시작하는 13자리입니다.")),
+  kind: z._default(kindSchema, "book"),
+  isbn13: z.string().check(z.regex(/^\d{13}$/, "ISBN·바코드는 숫자 13자리입니다.")),
   title: z.string().check(z.trim(), z.minLength(1, "제목을 입력하세요."), z.maxLength(200)),
   author: z.string().check(z.trim(), z.minLength(1, "저자를 입력하세요."), z.maxLength(100)),
   publisher: z.string().check(z.trim(), z.minLength(1, "출판사를 입력하세요."), z.maxLength(100)),

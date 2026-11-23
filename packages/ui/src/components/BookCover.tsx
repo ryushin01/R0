@@ -8,6 +8,8 @@ export interface BookCoverProps {
   title: string;
   author: string;
   kdc: string;
+  /** 자료 유형: 기본 썸네일의 아이콘이 달라진다(없으면 도서) */
+  kind?: "book" | "music";
   coverUrl?: string | null;
   coverCredit?: string | null;
   /** 표지 출처의 상품 페이지(있으면 출처 표기를 링크로 건다) */
@@ -29,20 +31,51 @@ const KDC_HUE: Record<string, number> = {
   "900": 15,
 };
 
+/** 기본 썸네일의 아이콘: 도서는 펼친 책, 음반은 디스크. 그림 파일 없이 SVG로 그린다. */
+function ThumbIcon({ kind }: { kind: "book" | "music" }) {
+  return (
+    <svg
+      className={s.icon}
+      viewBox="0 0 48 48"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      {kind === "music" ? (
+        <>
+          <circle cx="24" cy="24" r="17" />
+          <circle cx="24" cy="24" r="6" />
+          <circle cx="24" cy="24" r="1.5" fill="currentColor" />
+        </>
+      ) : (
+        <>
+          <path d="M24 12c-4-3-10-4-16-3v27c6-1 12 0 16 3 4-3 10-4 16-3V9c-6-1-12 0-16 3z" />
+          <path d="M24 12v27" />
+        </>
+      )}
+    </svg>
+  );
+}
+
 /**
  * 표지. 표지 주소가 있으면(YES24·업로드) 출처와 함께 그림을, 없으면 R0가 직접 그린
- * 글자 표지(분류별 색)를 보여 준다. 표지 그림 파일은 저장소에 넣지 않는다.
+ * 기본 썸네일(분류별 색, 책·디스크 아이콘, 제목·저자)을 보여 준다. 표지 그림 파일은 저장소에 넣지 않는다.
  */
 export function BookCover({
   title,
   author,
   kdc,
+  kind = "book",
   coverUrl,
   coverCredit,
   coverHref,
   decorative = false,
 }: BookCoverProps) {
-  // 표지 그림을 받지 못하면(오프라인·차단·주소 만료) 글자 표지로 대신한다.
+  // 표지 그림을 받지 못하면(오프라인·차단·주소 만료) 기본 썸네일로 대신한다.
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
   if (coverUrl && coverUrl !== failedUrl) {
     return (
@@ -77,9 +110,10 @@ export function BookCover({
       style={assignInlineVars({ [s.hue]: String(KDC_HUE[kdc] ?? 195) })}
       role={decorative ? undefined : "img"}
       aria-hidden={decorative ? true : undefined}
-      aria-label={decorative ? undefined : `「${title}」 글자 표지`}
+      aria-label={decorative ? undefined : `「${title}」 기본 표지`}
     >
       <span className={s.kdc}>KDC {kdc}</span>
+      <ThumbIcon kind={kind} />
       <p className={s.title}>{title}</p>
       <span className={s.author}>{author}</span>
     </div>

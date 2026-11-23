@@ -1,8 +1,12 @@
 // 검색 조건 ↔ 주소창(URL). 주소만 공유해도 같은 결과가 나온다.
-import { type Sort, SORTS } from "@r0/domain";
+import { type Kind, KINDS, type Sort, SORTS } from "@r0/domain";
+
+/** 자료 유형 필터: 빈 값은 전체 */
+export type KindFilter = Kind | "";
 
 export interface SearchState {
   q: string;
+  kind: KindFilter;
   kdc: string[];
   yearFrom: string;
   yearTo: string;
@@ -17,6 +21,7 @@ export function readState(params: URLSearchParams): SearchState {
   const page = Number(params.get("page") ?? "1");
   return {
     q: params.get("q") ?? "",
+    kind: KINDS.find((k) => k === params.get("kind")) ?? "",
     kdc: params.getAll("kdc").filter((k) => /^\d00$/.test(k)),
     yearFrom: params.get("yearFrom") ?? "",
     yearTo: params.get("yearTo") ?? "",
@@ -34,6 +39,7 @@ function readSort(params: URLSearchParams): Sort {
 export function writeState(state: SearchState): URLSearchParams {
   const p = new URLSearchParams();
   if (state.q) p.set("q", state.q);
+  if (state.kind) p.set("kind", state.kind);
   for (const k of state.kdc) p.append("kdc", k);
   if (state.yearFrom) p.set("yearFrom", state.yearFrom);
   if (state.yearTo) p.set("yearTo", state.yearTo);

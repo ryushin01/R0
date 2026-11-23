@@ -55,19 +55,27 @@ const responseSchema = z.object({
   data: z._default(z.object({ items: z._default(z.array(itemSchema), []) }), { items: [] }),
 });
 
-/** YES24 분류 이름(국내도서-소설/시/희곡)을 KDC 주류와 세부 분류로 옮긴다. */
+/**
+ * YES24 분류 이름을 KDC 주류와 세부 분류로 옮긴다.
+ * 도서: 국내도서-소설/시/희곡 → 800 · 소설/시/희곡. 음반: 음반-가요-발라드-발라드 → 600(예술, 음악) · 가요.
+ */
 export function kdcFromYes24(sortName: string): { kdc: string; category: string } {
-  const detail = sortName.split("-")[1] ?? "";
+  const parts = sortName.split("-");
+  if (parts[0] === "음반") {
+    const genre = (parts[1] ?? "").replace(/\s/g, "");
+    return { kdc: "600", category: /클래식/.test(genre) ? "클래식" : genre || "음악" };
+  }
+  const detail = parts[1] ?? "";
   const table: [RegExp, string][] = [
-    [/소설|시\/희곡|에세이|고전/, "800"],
+    [/소설|시\/희곡|에세이|고전|판타지|SF|라이트/, "800"],
     [/인문|철학|심리/, "100"],
     [/종교|역학/, "200"],
-    [/사회|정치|경제|경영|자기계발/, "300"],
-    [/과학/, "400"],
-    [/컴퓨터|모바일|건강|요리|가정|취미|기술/, "500"],
-    [/예술|대중문화|만화/, "600"],
-    [/외국어|국어/, "700"],
-    [/역사|여행/, "900"],
+    [/사회|정치|경제|경영|자기계발|법|교육/, "300"],
+    [/과학|수학|천문|생물|물리|화학/, "400"],
+    [/컴퓨터|모바일|건강|요리|가정|취미|기술|건축|공학|의학/, "500"],
+    [/예술|대중문화|디자인|사진|음악|영화|만화/, "600"],
+    [/외국어|국어|사전|어학|영어|일본어|중국어/, "700"],
+    [/역사|여행|지리/, "900"],
   ];
   const kdc = table.find(([re]) => re.test(detail))?.[1] ?? "000";
   return { kdc, category: detail.replace(/\s/g, "") || "총류" };
@@ -95,11 +103,11 @@ export function yes24Catalog(
 ): CatalogSource {
   return {
     name: "yes24",
-    async search(query) {
+    async search(query, kind) {
       const url = new URL("https://apis.yes24.com/v1/goods/itemList");
       url.search = new URLSearchParams({
-        query: query || "도서관",
-        category: "BOOK",
+        query: query || (kind === "music" ? "음반" : "도서관"),
+        category: kind === "music" ? "MUSIC" : "BOOK",
         sort: "RELATION",
         page: "1",
         pageSize: "20",
@@ -116,10 +124,13 @@ export function yes24Catalog(
       if (!body.success) throw new Error(`YES24 오류 ${body.errorCode ?? ""}: ${body.message}`);
       const items: CatalogItem[] = [];
       for (const item of body.data.items) {
-        if (!/^97[89]\d{10}$/.test(item.isbn13)) continue;
+        // 도서는 ISBN-13(978·979), 음반은 바코드(EAN-13)가 있는 것만. 묶음 상품은 번호가 없다.
+        if (kind === "music" ? !/^\d{13}$/.test(item.isbn13) : !/^97[89]\d{10}$/.test(item.isbn13))
+          continue;
         const { kdc, category } = kdcFromYes24(item.goodsSortNm);
         const cover = item.cover.replace(/^http:/, "https:");
         items.push({
+          kind,
           isbn13: item.isbn13,
           title: item.title,
           author: cleanAuthor(item.author) || "저자 미상",

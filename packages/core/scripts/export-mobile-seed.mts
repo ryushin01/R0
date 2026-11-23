@@ -10,11 +10,15 @@ const now = new Date();
 const { lib, pg } = await createTestLibrary({ now });
 const actor = { id: "patron-01", role: "patron" as const, name: "이하늘" };
 
-const all = await lib.books.search({ size: 100, sort: "title" });
+// 검색은 한 번에 100건까지라 쪽을 넘겨 가며 모든 자료(도서·음반)를 담는다.
 const books = [];
-for (const b of all.items) {
-  const detail = await lib.books.getBook(b.id);
-  books.push({ ...detail, initials: titleInitials(b.title) });
+for (let page = 1; ; page += 1) {
+  const result = await lib.books.search({ size: 100, sort: "title", page });
+  for (const b of result.items) {
+    const detail = await lib.books.getBook(b.id);
+    books.push({ ...detail, initials: titleInitials(b.title) });
+  }
+  if (page * 100 >= result.total) break;
 }
 const out = {
   seededAt: now.toISOString(),

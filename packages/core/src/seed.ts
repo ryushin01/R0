@@ -130,17 +130,23 @@ export async function seed(db: Db, options: SeedOptions = {}): Promise<void> {
     }
 
     // 장서와 복본. 오래 들인 책부터 차례로, 마지막 6권은 최근 2주 안에 들인 신착 도서.
+    // Open Library 장서(앞쪽)의 복본·대출은 예전 시드와 같게 유지하려고, 뒤에 붙인 YES24 도서·음반은
+    // 따로 난수를 쓰고 `extraCopies`에 모았다가 맨 끝에서 대출 몇 건만 더한다.
     const copies: { id: string; bookId: string; title: string }[] = [];
+    const extraCopies: { id: string; bookId: string; title: string }[] = [];
+    const randExtra = mulberry32(20261122);
+    const baseCount = holdingBooks.filter((h) => h.source === "openlibrary").length;
     let copyNo = 0;
     for (const [i, b] of holdingBooks.entries()) {
+      const isExtra = i >= baseCount;
       const recent = i >= holdingBooks.length - 6;
       const addedAt = recent
         ? new Date(now.getTime() - (holdingBooks.length - i) * 2 * DAY)
         : new Date(now.getTime() - (700 - i * 5) * DAY);
       await tx.query(
         `insert into books (id, isbn13, title, author, publisher, pub_year, pages, kdc, category, initials,
-           cover_url, cover_credit, source, source_url, added_at)
-         values ($1, $1, $2, $3, $4, $5, $6, $7, $8, $9, $12, $13, 'openlibrary', $10, $11)`,
+           cover_url, cover_credit, source, source_url, added_at, kind)
+         values ($1, $1, $2, $3, $4, $5, $6, $7, $8, $9, $12, $13, $14, $10, $11, $15)`,
         [
           b.isbn13,
           b.title,
@@ -155,9 +161,11 @@ export async function seed(db: Db, options: SeedOptions = {}): Promise<void> {
           addedAt,
           b.coverUrl,
           b.coverCredit,
+          b.source,
+          b.kind,
         ],
       );
-      const count = i < 12 ? 3 : rand() < 0.35 ? 2 : 1;
+      const count = i < 12 ? 3 : (isExtra ? randExtra() : rand()) < 0.35 ? 2 : 1;
       const base = callNumber(b.kdc, b.category, b.author, b.title);
       for (let c = 0; c < count; c += 1) {
         copyNo += 1;
@@ -167,7 +175,7 @@ export async function seed(db: Db, options: SeedOptions = {}): Promise<void> {
            values ($1, $2, $3, $4, 'available', $5)`,
           [id, b.isbn13, c > 0 ? `${base} c.${c + 1}` : base, kdcClass(b.kdc).room, addedAt],
         );
-        copies.push({ id, bookId: b.isbn13, title: b.title });
+        (isExtra ? extraCopies : copies).push({ id, bookId: b.isbn13, title: b.title });
       }
       if (recent) {
         await tx.query(
@@ -287,6 +295,15 @@ export async function seed(db: Db, options: SeedOptions = {}): Promise<void> {
         c.id,
         i === 0 ? "lost" : "repair",
       ]);
+    }
+
+    // 뒤에 붙인 YES24 도서·음반에도 지금 빌려 간 건을 몇 건 더한다(연체 없음, 한 이용자 4권까지).
+    copies.push(...extraCopies);
+    for (let k = 0; k < extraCopies.length && k < 40; k += 5) {
+      const copy = at(extraCopies, k);
+      const patron = at(others, Math.floor(randExtra() * others.length));
+      if ((active.get(patron.id) ?? 0) >= 4) continue;
+      await lend(copy.id, patron.id, 1 + randExtra() * 11);
     }
 
     // 정지 중인 이용자 1명

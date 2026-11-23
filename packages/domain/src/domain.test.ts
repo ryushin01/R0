@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import { yes24ProductUrl } from "./cover.ts";
-import { callNumber, initialConsonant, kdcClass } from "./kdc.ts";
+import { callNumber, initialConsonant, KDC_CLASSES, kdcClass } from "./kdc.ts";
+import { kindLabels } from "./kind.ts";
 import { daysLeft, dueDate, overdueDays } from "./rules.ts";
 import { clientEventSchema, parseJson, serverEventSchema } from "./schemas.ts";
-import { snapshotBooks } from "./snapshot/index.ts";
+import { holdingBooks, snapshotBooks } from "./snapshot/index.ts";
 
 describe("분류·청구기호", () => {
   it("한글 첫소리를 뽑고 청구기호를 만든다", () => {
@@ -58,7 +59,36 @@ describe("실시간 메시지 검증(zod/mini)", () => {
   });
 });
 
+describe("자료 유형", () => {
+  it("도서와 음반의 화면 용어가 다르다", () => {
+    expect(kindLabels("book")).toMatchObject({ creator: "저자", maker: "출판사", code: "ISBN" });
+    expect(kindLabels("music")).toMatchObject({
+      creator: "아티스트",
+      maker: "발매사",
+      code: "바코드",
+    });
+  });
+});
+
 describe("스냅숏", () => {
+  it("장서가 KDC 주류 열 가지를 모두 채우고 판타지·SF·라이트노벨·음반이 있다", () => {
+    for (const k of KDC_CLASSES) {
+      expect(
+        holdingBooks.some((b) => b.kdc === k.code),
+        `KDC ${k.code}`,
+      ).toBe(true);
+    }
+    for (const category of ["판타지소설", "SF소설", "라이트노벨"]) {
+      expect(
+        holdingBooks.filter((b) => b.category === category).length,
+        category,
+      ).toBeGreaterThanOrEqual(5);
+    }
+    const music = holdingBooks.filter((b) => b.kind === "music");
+    expect(music.length).toBeGreaterThanOrEqual(8);
+    expect(music.every((b) => b.kdc === "600" && /^\d{13}$/.test(b.isbn13))).toBe(true);
+  });
+
   it("서지 정보만 담고 ISBN이 겹치지 않는다", () => {
     const isbns = snapshotBooks.map((b) => b.isbn13);
     expect(new Set(isbns).size).toBe(isbns.length);

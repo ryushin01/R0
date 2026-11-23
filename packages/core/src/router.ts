@@ -1,5 +1,5 @@
 // HTTP 경로 표. Fastify(서버)와 MSW(브라우저 데모)가 같은 표로 요청을 처리한다.
-import { noticeSchema, type SearchInput, type Sort, SORTS } from "@r0/domain";
+import { kindSchema, noticeSchema, type SearchInput, type Sort, SORTS } from "@r0/domain";
 import * as z from "zod/mini";
 
 import type { Actor } from "./context.ts";
@@ -184,7 +184,7 @@ export function createRouter(lib: Library) {
     people.liftSuspension(params.id ?? ""),
   );
   add("GET", "/api/admin/catalog", "librarian", async ({ query }) =>
-    lib.catalogSearch(query.get("q") ?? ""),
+    lib.catalogSearch(query.get("q") ?? "", z.catch(kindSchema, "book").parse(query.get("kind"))),
   );
   add("POST", "/api/admin/books", "librarian", async ({ body }) => books.addBook(body));
   add("POST", "/api/admin/books/:id/copies", "librarian", async ({ params, body }) =>

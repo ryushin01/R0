@@ -24,6 +24,7 @@ export function SearchPage() {
     queryFn: () =>
       api.search({
         q: state.q || undefined,
+        kind: state.kind || undefined,
         kdc: state.kdc.length ? state.kdc : undefined,
         yearFrom: state.yearFrom || undefined,
         yearTo: state.yearTo || undefined,

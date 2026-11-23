@@ -12,7 +12,8 @@
     "lint": "eslint . --max-warnings 0",
     "test": "vitest run",
     "snapshot:books": "node scripts/build-snapshot.mts",
-    "snapshot:covers": "node scripts/build-covers.mts"
+    "snapshot:covers": "node scripts/build-covers.mts",
+    "snapshot:yes24": "node scripts/build-yes24-books.mts"
   },
   "dependencies": {
     "zod": "^4.6.7"

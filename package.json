@@ -22,6 +22,7 @@
     "lhci": "turbo run lhci --concurrency=1",
     "snapshot:books": "pnpm --filter @r0/domain snapshot:books",
     "snapshot:covers": "pnpm --filter @r0/domain snapshot:covers",
+    "snapshot:yes24": "pnpm --filter @r0/domain snapshot:yes24",
     "brand": "pnpm --filter @r0/ui brand && pnpm --filter @r0/ui og"
   },
   "devDependencies": {

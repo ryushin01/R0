@@ -12,9 +12,9 @@ describe("공통 화면 요소", () => {
     expect(input).toHaveAccessibleDescription("숫자 8자리 형식이 틀립니다.");
   });
 
-  it("표지 주소가 없으면 글자 표지를, 있으면 출처와 함께 그림을 보인다", () => {
+  it("표지 주소가 없으면 기본 썸네일를, 있으면 출처와 함께 그림을 보인다", () => {
     const { rerender } = render(<BookCover title="흰" author="한강" kdc="800" />);
-    expect(screen.getByRole("img", { name: "「흰」 글자 표지" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "「흰」 기본 표지" })).toBeInTheDocument();
     rerender(
       <BookCover
         title="흰"
@@ -45,7 +45,7 @@ describe("공통 화면 요소", () => {
     );
   });
 
-  it("표지 그림을 받지 못하면 글자 표지로 대신한다", () => {
+  it("표지 그림을 받지 못하면 기본 썸네일로 대신한다", () => {
     render(
       <BookCover
         title="흰"
@@ -56,6 +56,6 @@ describe("공통 화면 요소", () => {
       />,
     );
     fireEvent.error(screen.getByRole("img", { name: "「흰」 표지" }));
-    expect(screen.getByRole("img", { name: "「흰」 글자 표지" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "「흰」 기본 표지" })).toBeInTheDocument();
   });
 });

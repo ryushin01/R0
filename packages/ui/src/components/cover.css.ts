@@ -39,6 +39,14 @@ export const kdc = style({
   opacity: 0.8,
 });
 
+export const icon = style({
+  width: "clamp(20px, 26cqi, 44px)",
+  height: "clamp(20px, 26cqi, 44px)",
+  alignSelf: "center",
+  color: vars.color.textBright,
+  opacity: 0.55,
+});
+
 export const title = style({
   margin: 0,
   fontFamily: vars.font.body,
