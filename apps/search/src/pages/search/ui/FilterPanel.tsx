@@ -8,12 +8,16 @@ import * as s from "./filters.css.ts";
 export interface FilterPanelProps {
   state: SearchState;
   facets:
-    | { kdc: { code: string; count: number }[]; decades: { decade: number; count: number }[] }
+    | {
+        kdc: { code: string; count: number }[];
+        decades: { decade: number; count: number }[];
+        categories: { name: string; count: number }[];
+      }
     | undefined;
   onChange: (next: SearchState) => void;
 }
 
-/** 분류·출판 연도·대출 가능·정렬 필터. 바꾸면 바로 결과가 바뀐다(연도는 적용 버튼). */
+/** 자료 유형·분야(장르)·분류·출판 연도·대출 가능·정렬 필터. 바꾸면 바로 결과가 바뀐다(연도는 적용 버튼). */
 export function FilterPanel({ state, facets, onChange }: FilterPanelProps) {
   const [yearFrom, setYearFrom] = useState(state.yearFrom);
   const [yearTo, setYearTo] = useState(state.yearTo);
@@ -49,6 +53,23 @@ export function FilterPanel({ state, facets, onChange }: FilterPanelProps) {
         {KINDS.map((k) => (
           <option key={k} value={k}>
             {kindLabels(k).item}
+          </option>
+        ))}
+      </SelectField>
+
+      <SelectField
+        label="분야(장르)"
+        value={state.category}
+        onChange={(e) => set({ category: e.target.value })}
+      >
+        <option value="">전체 분야</option>
+        {/* 고른 분야가 지금 결과에 없어도 선택지에 남겨 둔다 */}
+        {state.category && !facets?.categories.some((c) => c.name === state.category) ? (
+          <option value={state.category}>{state.category} (0)</option>
+        ) : null}
+        {(facets?.categories ?? []).map((c) => (
+          <option key={c.name} value={c.name}>
+            {c.name} ({c.count})
           </option>
         ))}
       </SelectField>
@@ -180,6 +201,7 @@ export function FilterPanel({ state, facets, onChange }: FilterPanelProps) {
             q: state.q,
             kind: "",
             kdc: [],
+            category: "",
             yearFrom: "",
             yearTo: "",
             available: false,

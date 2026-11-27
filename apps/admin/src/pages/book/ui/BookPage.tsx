@@ -1,5 +1,5 @@
 import type { Copy } from "@r0/domain";
-import { kdcClass, kindLabels } from "@r0/domain";
+import { kdcClass, kindLabels, sourceLabel } from "@r0/domain";
 import { BookCover } from "@r0/ui";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -137,13 +137,7 @@ export function BookPage() {
                   label: "서지 출처",
                   children: b.sourceUrl ? (
                     <a href={b.sourceUrl} target="_blank" rel="noreferrer">
-                      {b.source === "yes24"
-                        ? "YES24"
-                        : b.source === "aladin"
-                          ? "알라딘(종료)"
-                          : b.source === "openlibrary"
-                            ? "Open Library (CC0)"
-                            : "직접 입력"}
+                      {sourceLabel(b.source)}
                     </a>
                   ) : (
                     "직접 입력"

@@ -30,6 +30,24 @@ void main() {
     });
   });
 
+  group('데모 분야(장르)', () {
+    test('분야별 권수를 주고, 분야를 고르면 그 분야만 찾는다', () async {
+      final api = demo();
+      final all = await api.search(const SearchQuery());
+      final names = all.categories.map((c) => c.name);
+      expect(names, containsAll(['추리소설', '판타지소설', 'SF소설', '라이트노벨']));
+      final mystery = all.categories.firstWhere((c) => c.name == '추리소설');
+      final page = await api.search(const SearchQuery(category: '추리소설'));
+      expect(page.total, mystery.count);
+      expect(page.items.every((b) => b.category == '추리소설'), isTrue);
+    });
+
+    test('마크툽의 Red Moon : To You My Light 음반을 찾는다', () async {
+      final page = await demo().search(const SearchQuery(q: 'To You My Light'));
+      expect(page.items.map((b) => b.author), contains('마크툽'));
+    });
+  });
+
   group('데모 대출·예약 규칙', () {
     test('시드 날짜를 오늘 기준으로 옮기고, 이미 연장한 책은 다시 연장할 수 없다', () async {
       final api = demo();

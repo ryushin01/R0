@@ -110,8 +110,8 @@ export function AcquisitionsPage() {
             catalog.data.source === "yes24"
               ? "YES24 Open API에서 찾은 결과입니다. 표지는 YES24 이미지를 출처와 함께 링크합니다."
               : catalog.data.fallback
-                ? "YES24에 닿지 않아 저장해 둔 스냅숏(Open Library, CC0)에서 찾았습니다."
-                : "YES24 키가 없어 저장해 둔 스냅숏(Open Library, CC0)에서 찾습니다."
+                ? "YES24에 닿지 않아 저장해 둔 스냅숏(Open Library·MusicBrainz, CC0)에서 찾았습니다."
+                : "YES24 키가 없어 저장해 둔 스냅숏(Open Library·MusicBrainz, CC0)에서 찾습니다."
           }
         />
       ) : null}

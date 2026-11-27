@@ -1,6 +1,6 @@
 {
   "name": "r0",
-  "version": "1.1.2",
+  "version": "1.2.0",
   "private": true,
   "description": "R0(Read Zero) — 도서관 장서 관리 서비스 모노레포",
   "packageManager": "pnpm@12.16.1",
@@ -23,6 +23,7 @@
     "snapshot:books": "pnpm --filter @r0/domain snapshot:books",
     "snapshot:covers": "pnpm --filter @r0/domain snapshot:covers",
     "snapshot:yes24": "pnpm --filter @r0/domain snapshot:yes24",
+    "snapshot:expansion": "pnpm --filter @r0/domain snapshot:expansion",
     "brand": "pnpm --filter @r0/ui brand && pnpm --filter @r0/ui og"
   },
   "devDependencies": {

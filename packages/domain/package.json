@@ -1,6 +1,6 @@
 {
   "name": "@r0/domain",
-  "version": "1.1.2",
+  "version": "1.2.0",
   "private": true,
   "type": "module",
   "exports": {
@@ -13,7 +13,8 @@
     "test": "vitest run",
     "snapshot:books": "node scripts/build-snapshot.mts",
     "snapshot:covers": "node scripts/build-covers.mts",
-    "snapshot:yes24": "node scripts/build-yes24-books.mts"
+    "snapshot:yes24": "node scripts/build-yes24-books.mts",
+    "snapshot:expansion": "node scripts/build-expansion.mts"
   },
   "dependencies": {
     "zod": "^4.6.7"

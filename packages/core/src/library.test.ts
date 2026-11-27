@@ -19,6 +19,48 @@ async function asLibrarian(router: Awaited<ReturnType<typeof createTestLibrary>>
   return `Bearer ${String(body.token)}`;
 }
 
+describe("분야(장르)", () => {
+  it("분야별 권수를 많은 순으로 주고, 분야를 고르면 그 분야만 찾는다", async () => {
+    const { lib, router } = await createTestLibrary();
+    const all = await lib.books.search({ size: 1 });
+    const names = all.facets.categories.map((c) => c.name);
+    expect(names).toEqual(
+      expect.arrayContaining(["추리소설", "판타지소설", "SF소설", "라이트노벨"]),
+    );
+    const counts = all.facets.categories.map((c) => c.count);
+    expect(counts).toEqual([...counts].sort((a, b) => b - a));
+
+    const mystery = await lib.books.search({ category: "추리소설", size: 100 });
+    expect(mystery.total).toBe(all.facets.categories.find((c) => c.name === "추리소설")?.count);
+    expect(mystery.items.every((b) => b.category === "추리소설")).toBe(true);
+    // 분야 집계는 분야 필터를 빼고 센다(다른 분야로 바꿀 때 몇 권인지 보이도록).
+    expect(mystery.facets.categories.length).toBeGreaterThan(1);
+
+    // 주소 쿼리(category·kind)로도 같은 결과
+    const res = await router.handle({
+      method: "GET",
+      path: "/api/books",
+      query: new URLSearchParams({ category: "가요", kind: "music" }),
+      body: null,
+    });
+    expect(res.status).toBe(200);
+    const body = res.body;
+    if (!body || typeof body !== "object" || !("items" in body) || !Array.isArray(body.items)) {
+      throw new Error("검색 결과 없음");
+    }
+    expect(body.items.length).toBeGreaterThan(0);
+  });
+
+  it("같은 분야의 책을 추천한다", async () => {
+    const { lib } = await createTestLibrary();
+    const [first] = (await lib.books.search({ category: "추리소설", size: 1 })).items;
+    if (!first) throw new Error("추리소설 없음");
+    const related = await lib.books.related(first.id);
+    expect(related.length).toBeGreaterThan(0);
+    expect(related.every((b) => b.category === "추리소설" || b.author === first.author)).toBe(true);
+  });
+});
+
 describe("자료 유형(음반)", () => {
   it("음반만 걸러 찾고, 모든 KDC 주류에 자료가 있다", async () => {
     const { lib } = await createTestLibrary();

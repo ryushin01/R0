@@ -54,9 +54,12 @@ export function searchInputFromQuery(query: URLSearchParams): SearchInput {
   const available = query.get("available");
   const sort = query.get("sort");
   const isSort = (v: string | null): v is Sort => v !== null && SORTS.some((s) => s === v);
+  const kind = kindSchema.safeParse(query.get("kind"));
   return {
     q: query.get("q") ?? undefined,
+    kind: kind.success ? kind.data : undefined,
     kdc: kdc.length > 0 ? kdc : undefined,
+    category: query.get("category") || undefined,
     yearFrom: query.get("yearFrom") || undefined,
     yearTo: query.get("yearTo") || undefined,
     available: available === "1" || available === "true" ? true : undefined,

@@ -10,7 +10,7 @@ import {
   RECENT_ARRIVAL_COUNT,
   RULES,
 } from "@r0/domain";
-import { holdingBooks } from "@r0/domain/snapshot";
+import { EXPANSION_START, holdingBooks } from "@r0/domain/snapshot";
 
 import { hashPassword } from "./auth.ts";
 import { titleInitials } from "./books.ts";
@@ -141,13 +141,17 @@ export async function seed(db: Db, options: SeedOptions = {}): Promise<void> {
     // 장서와 복본. 오래 들인 책부터 차례로, 마지막 6권은 최근 2주 안에 들인 신착 도서.
     // Open Library 장서(앞쪽)의 복본·대출은 예전 시드와 같게 유지하려고, 뒤에 붙인 YES24 도서·음반은
     // 따로 난수를 쓰고 `extraCopies`에 모았다가 맨 끝에서 대출 몇 건만 더한다.
+    // 장서 확대(1.2.0) 자료는 다시 따로 난수를 써서, 앞쪽 장서의 복본·대출이 예전 시드와 같게 남는다.
     const copies: { id: string; bookId: string; title: string }[] = [];
     const extraCopies: { id: string; bookId: string; title: string }[] = [];
+    const expansionCopies: { id: string; bookId: string; title: string }[] = [];
     const randExtra = mulberry32(20261122);
-    const baseCount = holdingBooks.filter((h) => h.source === "openlibrary").length;
+    const randMore = mulberry32(20261127);
+    const baseCount = holdingBooks.findIndex((h) => h.source !== "openlibrary");
     let copyNo = 0;
     for (const [i, b] of holdingBooks.entries()) {
       const isExtra = i >= baseCount;
+      const isExpansion = i >= EXPANSION_START;
       const recent = i >= holdingBooks.length - RECENT_ARRIVAL_COUNT;
       const addedAt = recent
         ? new Date(now.getTime() - (holdingBooks.length - i) * 2 * DAY)
@@ -174,7 +178,8 @@ export async function seed(db: Db, options: SeedOptions = {}): Promise<void> {
           b.kind,
         ],
       );
-      const count = i < 12 ? 3 : (isExtra ? randExtra() : rand()) < 0.35 ? 2 : 1;
+      const count =
+        i < 12 ? 3 : (isExpansion ? randMore() : isExtra ? randExtra() : rand()) < 0.35 ? 2 : 1;
       const base = callNumber(b.kdc, b.category, b.author, b.title);
       for (let c = 0; c < count; c += 1) {
         copyNo += 1;
@@ -184,7 +189,11 @@ export async function seed(db: Db, options: SeedOptions = {}): Promise<void> {
            values ($1, $2, $3, $4, 'available', $5)`,
           [id, b.isbn13, c > 0 ? `${base} c.${c + 1}` : base, kdcClass(b.kdc).room, addedAt],
         );
-        (isExtra ? extraCopies : copies).push({ id, bookId: b.isbn13, title: b.title });
+        (isExpansion ? expansionCopies : isExtra ? extraCopies : copies).push({
+          id,
+          bookId: b.isbn13,
+          title: b.title,
+        });
       }
       if (recent) {
         await tx.query(
@@ -313,6 +322,27 @@ export async function seed(db: Db, options: SeedOptions = {}): Promise<void> {
       const patron = at(others, Math.floor(randExtra() * others.length));
       if ((active.get(patron.id) ?? 0) >= 4) continue;
       await lend(copy.id, patron.id, 1 + randExtra() * 11);
+    }
+
+    // 장서 확대 자료: 지난 대출(반납 완료) 기록과 지금 빌려 간 건을 조금 더한다(인기순·추천이 고르게 나오도록).
+    for (let i = 0; i < 160 && expansionCopies.length > 0; i += 1) {
+      const copy = at(expansionCopies, Math.floor(randMore() ** 1.4 * expansionCopies.length));
+      const patron = at(patrons, Math.floor(randMore() * patrons.length));
+      const loanedAt = new Date(now.getTime() - (30 + randMore() * 120) * DAY);
+      const returnedAt = new Date(loanedAt.getTime() + (3 + randMore() * 11) * DAY);
+      await tx.query(
+        `insert into loans (id, copy_id, patron_id, loaned_at, due_at, returned_at, renew_count)
+         values ($1, $2, $3, $4, $5, $6, 0)`,
+        [loanId(), copy.id, patron.id, loanedAt, dueDate(loanedAt), returnedAt],
+      );
+    }
+    copies.push(...expansionCopies);
+    for (let k = 3; k < expansionCopies.length; k += 9) {
+      const copy = at(expansionCopies, k);
+      if (onLoan.has(copy.id)) continue;
+      const patron = at(others, Math.floor(randMore() * others.length));
+      if ((active.get(patron.id) ?? 0) >= 4) continue;
+      await lend(copy.id, patron.id, 1 + randMore() * 11);
     }
 
     // 정지 중인 이용자 1명

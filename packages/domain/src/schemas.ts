@@ -35,6 +35,21 @@ export const KINDS = ["book", "music"] as const;
 export const kindSchema = z.enum(KINDS);
 export type Kind = z.infer<typeof kindSchema>;
 
+/** 서지 정보 출처. musicbrainz는 음반 서지(CC0)다. */
+export const SOURCES = ["openlibrary", "aladin", "yes24", "musicbrainz", "manual"] as const;
+export const sourceSchema = z.enum(SOURCES);
+export type Source = z.infer<typeof sourceSchema>;
+
+const SOURCE_LABELS: Record<Source, string> = {
+  openlibrary: "Open Library (CC0)",
+  aladin: "알라딘(서비스 종료)",
+  yes24: "YES24",
+  musicbrainz: "MusicBrainz (CC0)",
+  manual: "도서관 직접 입력",
+};
+/** 화면에 보일 서지 출처 이름 */
+export const sourceLabel = (source: Source): string => SOURCE_LABELS[source];
+
 export const bookSchema = z.object({
   id: z.string(),
   kind: kindSchema,
@@ -48,7 +63,7 @@ export const bookSchema = z.object({
   category: z.string(),
   coverUrl: z.nullable(z.string()),
   coverCredit: z.nullable(z.string()),
-  source: z.enum(["openlibrary", "aladin", "yes24", "manual"]),
+  source: sourceSchema,
   sourceUrl: z.nullable(z.string()),
   addedAt: isoDateTime,
 });
@@ -194,7 +209,7 @@ export const candidateSchema = z.object({
   category: z.string(),
   coverUrl: z.nullable(z.string()),
   coverCredit: z.nullable(z.string()),
-  source: z.enum(["openlibrary", "aladin", "yes24", "manual"]),
+  source: sourceSchema,
   sourceUrl: z.nullable(z.string()),
   description: z._default(z.nullable(z.string()), null),
   toc: z._default(z.nullable(z.string()), null),
@@ -216,6 +231,8 @@ export const searchQuerySchema = z.object({
   kind: z.optional(kindSchema),
   /** 쉼표로 잇거나 여러 번 보낸 KDC 주류 */
   kdc: z.optional(z.array(z.string().check(z.regex(/^\d00$/)))),
+  /** 분야(장르). 예) 추리소설, 판타지소설, 라이트노벨, 가요 */
+  category: z.optional(z.string().check(z.trim(), z.minLength(1), z.maxLength(40))),
   yearFrom: yearParam,
   yearTo: yearParam,
   available: z.optional(z.boolean()),
@@ -234,6 +251,8 @@ export const searchResultSchema = z.object({
   facets: z.object({
     kdc: z.array(z.object({ code: z.string(), count: intLike })),
     decades: z.array(z.object({ decade: intLike, count: intLike })),
+    /** 분야(장르)별 권수. 많은 순 */
+    categories: z._default(z.array(z.object({ name: z.string(), count: intLike })), []),
   }),
 });
 export type SearchResult = z.infer<typeof searchResultSchema>;
@@ -269,7 +288,7 @@ export const addBookSchema = z.object({
   category: z.string().check(z.trim(), z.minLength(1, "세부 분류를 입력하세요."), z.maxLength(40)),
   coverUrl: z._default(z.nullable(z.string()), null),
   coverCredit: z._default(z.nullable(z.string()), null),
-  source: z._default(z.enum(["openlibrary", "aladin", "yes24", "manual"]), "manual"),
+  source: z._default(sourceSchema, "manual"),
   sourceUrl: z._default(z.nullable(z.string()), null),
   description: z._default(z.nullable(z.string().check(z.maxLength(5000))), null),
   toc: z._default(z.nullable(z.string().check(z.maxLength(5000))), null),

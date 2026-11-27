@@ -1,3 +1,4 @@
+import { visuallyHidden } from "@r0/ui";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Link, useSearchParams } from "react-router";
 
@@ -6,7 +7,7 @@ import { SearchBox } from "@/features/search-box";
 import { ApiError, keys, useApi } from "@/shared/api";
 import { useDocumentTitle } from "@/shared/lib";
 
-import { readState, type SearchState, writeState } from "../model/state.ts";
+import { pageWindow, readState, type SearchState, writeState } from "../model/state.ts";
 import { FilterPanel } from "./FilterPanel.tsx";
 import * as s from "./search.css.ts";
 
@@ -26,6 +27,7 @@ export function SearchPage() {
         q: state.q || undefined,
         kind: state.kind || undefined,
         kdc: state.kdc.length ? state.kdc : undefined,
+        category: state.category || undefined,
         yearFrom: state.yearFrom || undefined,
         yearTo: state.yearTo || undefined,
         available: state.available || undefined,
@@ -91,17 +93,23 @@ export function SearchPage() {
                   ←
                 </Link>
               ) : null}
-              {Array.from({ length: pages }, (_, i) => i + 1).map((p) => (
-                <Link
-                  key={p}
-                  className={s.pageLink}
-                  to={pageHref(p)}
-                  aria-current={p === state.page ? "page" : undefined}
-                  aria-label={`${p}쪽`}
-                >
-                  {p}
-                </Link>
-              ))}
+              {pageWindow(state.page, pages).map((p, i) =>
+                p === "gap" ? (
+                  <span key={`gap-${String(i)}`} className={s.gap} aria-hidden="true">
+                    …
+                  </span>
+                ) : (
+                  <Link
+                    key={p}
+                    className={s.pageLink}
+                    to={pageHref(p)}
+                    aria-current={p === state.page ? "page" : undefined}
+                  >
+                    {p}
+                    <span className={visuallyHidden}>쪽</span>
+                  </Link>
+                ),
+              )}
               {state.page < pages ? (
                 <Link className={s.pageLink} to={pageHref(state.page + 1)} aria-label="다음 쪽">
                   →

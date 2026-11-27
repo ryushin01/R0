@@ -1,8 +1,8 @@
 # R0 (Read Zero)
 
-![version](https://img.shields.io/badge/version-1.1.0-c6f5ff?labelColor=05080b)
+![version](https://img.shields.io/badge/version-1.2.0-c6f5ff?labelColor=05080b)
 
-도서관 장서 관리 서비스입니다. 이용자는 **앱**으로 소식을 보고 책을 찾고 빌린 책·예약을 챙기며 사서에게 묻고, 도서관 안에서는 **검색 웹**으로 장서를 찾고, 사서는 **어드민 웹**에서 대출·반납·예약·장서·이용자·대화를 관리합니다. 실제 도서 서지 정보(Open Library, CC0 스냅숏)를 씁니다. YES24 Open API 키가 있으면 장서 들이기에서 YES24를 검색합니다(알라딘 Open API는 2026-10-30 종료). 이용자 정보는 모두 가상입니다.
+도서관 장서 관리 서비스입니다. 이용자는 **앱**으로 소식을 보고 책을 찾고 빌린 책·예약을 챙기며 사서에게 묻고, 도서관 안에서는 **검색 웹**으로 장서를 찾고, 사서는 **어드민 웹**에서 대출·반납·예약·장서·이용자·대화를 관리합니다. 실제 서지 정보(도서 Open Library·음반 MusicBrainz, 모두 CC0 스냅숏과 YES24 큐레이션)로 **장서 467종(도서 393권·음반 74장)**을 갖췄습니다. 추리·판타지·SF·라이트노벨부터 한국·일본·영미·유럽 문학, 무협·호러·만화·인문·과학·컴퓨터, 가요·록·팝·재즈·클래식 음반까지 분야(장르)로 찾을 수 있습니다. YES24 Open API 키가 있으면 장서 들이기에서 YES24를 검색합니다(알라딘 Open API는 2026-10-30 종료). 이용자 정보는 모두 가상입니다.
 
 ![검색 웹 첫 화면](docs/screenshots/search-home.png)
 
@@ -20,9 +20,9 @@
 
 ### 되는 것
 
-- 검색 웹: **RSS 피드**(`/feed.xml`, 도서관 소식과 신착 도서를 RSS 2.0으로 구독), 검색(제목·저자·출판사·ISBN, 초성 `ㅊㅅㅈㅇㅈ`, 띄어쓰기 무시), 분류(KDC)·출판 연도·연대·대출 가능·정렬 필터, 책 상세(복본 등록번호·청구기호·위치·반납 예정), 예약, 내 서재(연장·예약 취소·지난 대출)
+- 검색 웹: **RSS 피드**(`/feed.xml`, 도서관 소식과 신착 도서를 RSS 2.0으로 구독), 검색(제목·저자·출판사·ISBN, 초성 `ㅊㅅㅈㅇㅈ`, 띄어쓰기 무시), 자료 유형·**분야(장르)**·분류(KDC)·출판 연도·연대·대출 가능·정렬 필터, 첫 화면 분류별 서가와 장르 서가, 책 상세(복본 등록번호·청구기호·위치·반납 예정), 예약, 내 서재(연장·예약 취소·지난 대출)
 - 어드민 웹: 대시보드(합계·14일 대출·분류별 대출·연체·인기), 대출·반납 데스크(연체 정지, 예약자 보관 안내), 대출 현황·예약·장서(복본 추가·상태·표지 올리기)·도서 들이기·이용자(정지 해제)·실시간 대화(사진, 데모는 이용자가 자동으로 답하고 답이 조금씩 나타남)·소식(앱 피드로)
-- 앱: 피드·검색·내 서재·대화(사진)·정보(하단 메뉴), 검색 웹을 앱 안 웹뷰로 열기(모바일)
+- 앱: 피드·검색(분야(장르)·분류·연도 필터)·내 서재·대화(사진)·정보(하단 메뉴), 검색 웹을 앱 안 웹뷰로 열기(모바일)
 - 네트워크가 끊겨도: 세 화면 축 모두 바깥 요청 없이 뜨고, 서버에 닿지 않으면 브라우저·앱 안 데이터로 대신하며 안내합니다(`docs/offline.md`)
 
 ### 안 되는 것(데모)
@@ -97,7 +97,8 @@ cd apps/mobile && flutter analyze && flutter test
 ## 서드파티 고지
 
 - **로고**: "Branding identity corporate vector logo R design" — Designed by Freepik, [Magnific(옛 Freepik) 무료 벡터](https://www.magnific.com/free-vector/branding-identity-corporate-vector-logo-r-design_23214892.htm). 무료 라이선스 조건에 따라 출처를 표기합니다(검색 웹 바닥글, 어드민 메뉴·로그인 화면, 앱 첫 화면·정보 화면). 원본 `packages/ui/brand/logo-original.jpg`
-- **서지 정보**: [Open Library](https://openlibrary.org/) 데이터(CC0). 표지·소개 글은 넣지 않았고 표지는 R0가 그린 기본 썸네일를 씁니다. YES24 표지는 키가 있을 때 YES24 주소를 출처 표기·상품 링크와 함께 링크합니다
+- **서지 정보**: 도서 [Open Library](https://openlibrary.org/) 데이터(CC0), 음반 [MusicBrainz](https://musicbrainz.org/) 데이터(CC0, 발매본 주소를 자료마다 남김), Open Library에 없는 도서와 분류 큐레이션은 [YES24 Open API](https://developers.yes24.com/) 검색 결과(서지·상품 링크). 소개 글은 넣지 않았습니다. 다시 만들기: `pnpm snapshot:books`·`snapshot:yes24`·`snapshot:expansion`(YES24 키 필요)
+- **표지**: 표지 그림 파일은 저장소에 넣지 않습니다. YES24 표지 주소만 "표지: YES24" 표기·상품 링크와 함께 링크하고, 표지가 없거나 오프라인·데모에서 그림을 받지 못하면 R0가 그린 기본 썸네일(분류·장르 표시)로 대신합니다
 - **글꼴**(SIL Open Font License 1.1): Exo 2(The Exo 2 Project Authors), Cabin(The Cabin Project Authors), Pretendard(길형진). 웹은 npm 패키지(@fontsource, pretendard), 앱은 `apps/mobile/assets/fonts`(라이선스 파일 포함)
 - **디자인 레퍼런스**: [stanza27.com](https://stanza27.com/)(Luca Mattiuzzo) — 사용 허락을 받아 연출을 따랐고, 사이트의 코드·이미지·글꼴 파일·문구는 쓰지 않았습니다
 - 이용자 이름·이메일·대출 기록은 모두 가상 데이터입니다

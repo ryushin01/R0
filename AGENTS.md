@@ -6,12 +6,12 @@ R0(Read Zero)는 도서관 장서 관리 서비스입니다. 자세한 내용은
 
 - 화면 축: 유저 앱(Flutter, `apps/mobile`) · 도서관 내부 검색 웹(`apps/search`) · 도서관 어드민 웹(`apps/admin`)
 - 공개 데모: 검색 https://r0-search-ryushin01.vercel.app/ · 어드민 https://r0-admin-ryushin01.vercel.app/ · 앱 https://ryushin01.github.io/R0/ · Storybook `/storybook/`(검색 웹)
-- 실제 서지 정보는 Open Library(CC0) 스냅숏, YES24 Open API 키(`YES24_API_KEY`)가 있으면 서버가 YES24 검색을 씁니다(알라딘 Open API는 2026-10-30 종료). 키가 없거나 닿지 않으면 스냅숏입니다. 이용자 데이터는 모두 가상입니다.
+- 실제 서지 정보는 Open Library(도서)·MusicBrainz(음반, 모두 CC0) 스냅숏과 YES24 큐레이션, YES24 Open API 키(`YES24_API_KEY`)가 있으면 서버가 YES24 검색을 씁니다(알라딘 Open API는 2026-10-30 종료). 키가 없거나 닿지 않으면 스냅숏입니다. 이용자 데이터는 모두 가상입니다.
 
 ## 2. 기술 스택과 구조
 
 - pnpm workspaces + Turborepo, Node.js 24 이상(`.node-version`), TypeScript 6.0 strict(typescript-eslint 지원 범위라 7로 올리지 않음), ESLint 9
-- `packages/domain`: zod/mini 계약(API·토큰·실시간 메시지), KDC·청구기호, 이용 규칙(`RULES`), 서지 스냅숏(`pnpm snapshot:books`)
+- `packages/domain`: zod/mini 계약(API·토큰·실시간 메시지), KDC·청구기호, 이용 규칙(`RULES`), 서지 스냅숏(`pnpm snapshot:books`, 장서 확대 `snapshot:expansion`: 도서 Open Library→YES24, 음반 MusicBrainz CC0). 검색 조건에 분야(장르) `category`와 패싯 `facets.categories`
 - `packages/core`: PostgreSQL·PGlite 공통 SQL 업무 로직과 경로 표(`createRouter`). 서버와 브라우저 데모가 같은 코드를 쓰므로 Node 전용 API 금지(Web Crypto, jose)
 - `apps/api`: Fastify 5(core 라우터 + 업로드 sharp·S3 호환/로컬, WebSocket `ws`, 앱 로그인 `/oauth/authorize` PKCE, nodemailer, YES24 호출 ky). `node src/server.ts`로 빌드 없이 실행
 - RSS: 검색 웹 `/feed.xml`은 빌드할 때 `apps/search/feed-plugin.ts`가 만드는 정적 파일입니다(서버 없음). 소식 원본 `demoNotices`와 `buildRss`·`libraryFeedItems`는 `packages/domain/src/feed.ts`에 있고 시드와 공유합니다. `vercel.json`의 SPA 경로 예외(점이 있는 경로는 index.html로 보내지 않음)와 `/feed.xml`의 `application/rss+xml` 헤더를 바꾸면 `apps/search/feed-plugin.test.ts`가 알려 줍니다

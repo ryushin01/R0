@@ -163,17 +163,35 @@ class BookDetail {
 }
 
 class SearchPage {
-  SearchPage({required this.items, required this.total, required this.page});
+  SearchPage({required this.items, required this.total, required this.page, this.categories = const []});
 
-  factory SearchPage.fromJson(Json j) => SearchPage(
-    items: jsonList(j['items']).map(BookSummary.fromJson).toList(),
-    total: _int(j, 'total'),
-    page: _int(j, 'page'),
-  );
+  factory SearchPage.fromJson(Json j) {
+    final facets = j['facets'];
+    return SearchPage(
+      items: jsonList(j['items']).map(BookSummary.fromJson).toList(),
+      total: _int(j, 'total'),
+      page: _int(j, 'page'),
+      // 분야(장르)별 권수. 예전 서버는 보내지 않으므로 없으면 빈 목록
+      categories: facets is Map<String, dynamic>
+          ? jsonList(facets['categories']).map(CategoryCount.fromJson).toList()
+          : const [],
+    );
+  }
 
   final List<BookSummary> items;
   final int total;
   final int page;
+  final List<CategoryCount> categories;
+}
+
+/// 분야(장르)와 그 권수
+class CategoryCount {
+  const CategoryCount(this.name, this.count);
+
+  factory CategoryCount.fromJson(Json j) => CategoryCount(_req<String>(j, 'name'), _int(j, 'count'));
+
+  final String name;
+  final int count;
 }
 
 class Loan {
@@ -378,6 +396,7 @@ class SearchQuery {
   const SearchQuery({
     this.q = '',
     this.kdc = const {},
+    this.category = '',
     this.yearFrom,
     this.yearTo,
     this.available = false,
@@ -387,6 +406,9 @@ class SearchQuery {
 
   final String q;
   final Set<String> kdc;
+
+  /// 분야(장르). 빈 값은 전체
+  final String category;
   final int? yearFrom;
   final int? yearTo;
   final bool available;
@@ -396,6 +418,7 @@ class SearchQuery {
   SearchQuery copyWith({
     String? q,
     Set<String>? kdc,
+    String? category,
     int? Function()? yearFrom,
     int? Function()? yearTo,
     bool? available,
@@ -404,6 +427,7 @@ class SearchQuery {
   }) => SearchQuery(
     q: q ?? this.q,
     kdc: kdc ?? this.kdc,
+    category: category ?? this.category,
     yearFrom: yearFrom == null ? this.yearFrom : yearFrom(),
     yearTo: yearTo == null ? this.yearTo : yearTo(),
     available: available ?? this.available,

@@ -1,6 +1,6 @@
 {
   "name": "@r0/api",
-  "version": "1.1.2",
+  "version": "1.2.0",
   "private": true,
   "type": "module",
   "description": "R0 API 서버(Fastify 5). PostgreSQL이 없거나 닿지 않으면 PGlite로 대신한다.",

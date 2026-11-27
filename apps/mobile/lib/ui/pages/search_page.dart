@@ -10,7 +10,7 @@ import 'book_page.dart';
 
 const _sorts = {'relevance': '정확도순', 'popular': '많이 빌린 순', 'newest': '최신 출판순', 'oldest': '오래된 출판순', 'title': '제목순'};
 
-/// 검색: 검색어(초성 가능)·분류·연도·대출 가능·정렬
+/// 검색: 검색어(초성 가능)·분야(장르)·분류·연도·대출 가능·정렬
 class SearchPage extends StatefulWidget {
   const SearchPage({super.key});
 
@@ -70,6 +70,22 @@ class _SearchPageState extends State<SearchPage> {
                     hintText: '제목·저자·출판사·ISBN·초성',
                     suffixIcon: IconButton(tooltip: '검색', icon: const Icon(Icons.search), onPressed: () => _submit(c)),
                   ),
+                ),
+                const SizedBox(height: 14),
+                DropdownButtonFormField<String>(
+                  key: ValueKey('category-${q.category}'),
+                  initialValue: q.category,
+                  isExpanded: true,
+                  decoration: const InputDecoration(labelText: '분야(장르)'),
+                  items: [
+                    const DropdownMenuItem(value: '', child: Text('전체 분야')),
+                    // 고른 분야가 지금 결과에 없어도 선택지에 남겨 둔다
+                    if (q.category.isNotEmpty && !c.categories.any((e) => e.name == q.category))
+                      DropdownMenuItem(value: q.category, child: Text('${q.category} (0)')),
+                    for (final e in c.categories)
+                      DropdownMenuItem(value: e.name, child: Text('${e.name} (${e.count})')),
+                  ],
+                  onChanged: (v) => c.setCategory(v ?? ''),
                 ),
                 const SizedBox(height: 14),
                 Semantics(

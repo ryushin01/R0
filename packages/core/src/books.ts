@@ -51,7 +51,7 @@ class Params {
   }
 }
 
-type Dimension = "kdc" | "year";
+type Dimension = "kdc" | "year" | "category";
 
 function buildWhere(query: z.infer<typeof searchQuerySchema>, params: Params, omit?: Dimension) {
   const where: string[] = [];
@@ -70,6 +70,9 @@ function buildWhere(query: z.infer<typeof searchQuerySchema>, params: Params, om
   if (query.kind) where.push(`b.kind = ${params.add(query.kind)}`);
   if (omit !== "kdc" && query.kdc && query.kdc.length > 0) {
     where.push(`b.kdc = any(${params.add(query.kdc)}::text[])`);
+  }
+  if (omit !== "category" && query.category) {
+    where.push(`b.category = ${params.add(query.category)}`);
   }
   if (omit !== "year") {
     if (query.yearFrom !== undefined) where.push(`b.pub_year >= ${params.add(query.yearFrom)}`);
@@ -154,12 +157,21 @@ export function createBooks(ctx: Ctx) {
        ${buildWhere(query, decadeParams, "year")} group by decade order by decade`,
       decadeParams.values,
     );
+    const categoryParams = new Params();
+    const categories = await many(
+      db,
+      z.object({ name: z.string(), count: countRow.shape.n }),
+      `select b.category as name, count(*) as count from books b
+       ${buildWhere(query, categoryParams, "category")} group by b.category
+       order by count(*) desc, b.category`,
+      categoryParams.values,
+    );
     return {
       items,
       total: total?.n ?? 0,
       page: query.page,
       size: query.size,
-      facets: { kdc, decades },
+      facets: { kdc, decades, categories },
     };
   }
 

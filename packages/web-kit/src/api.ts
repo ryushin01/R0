@@ -44,6 +44,7 @@ export function searchParams(input: SearchInput): URLSearchParams {
   if (input.q) params.set("q", input.q);
   if (input.kind) params.set("kind", input.kind);
   for (const k of input.kdc ?? []) params.append("kdc", k);
+  if (input.category) params.set("category", input.category);
   if (input.yearFrom !== undefined && input.yearFrom !== "")
     params.set("yearFrom", String(input.yearFrom));
   if (input.yearTo !== undefined && input.yearTo !== "") params.set("yearTo", String(input.yearTo));
