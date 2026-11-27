@@ -185,7 +185,8 @@ test.describe("어드민(오프라인)", () => {
       await page.goto(`${ADMIN}${path}`);
       await waitForBoot(page);
       await expectFilled(page);
-      if (path !== "/circulation") await expect(page.locator("tbody tr, li").first()).toBeVisible();
+      if (path !== "/circulation")
+        await expect(page.locator('tbody tr:not([aria-hidden="true"]), li').first()).toBeVisible();
       await expectNoA11yViolations(page);
     });
   }

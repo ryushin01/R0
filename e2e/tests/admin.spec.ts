@@ -150,7 +150,7 @@ test.describe("도서관 어드민 웹(데모)", () => {
       await enter(page);
       await page.goto(`${BASE}${path}`);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-      await expect(page.locator("tbody tr, li").first()).toBeVisible();
+      await expect(page.locator('tbody tr:not([aria-hidden="true"]), li').first()).toBeVisible();
       await expectNoA11yViolations(page);
     });
   }
