@@ -16,6 +16,13 @@ afterEach(async () => {
   await Promise.all(apps.splice(0).map((a) => a.close()));
 });
 
+/** 가짜 fetch가 받은 요청. ky는 Request를 넘긴다. */
+function sentRequest(fetcher: { mock: { calls: Parameters<typeof fetch>[] } }, index = 0): Request {
+  const input = fetcher.mock.calls[index]?.[0];
+  if (!(input instanceof Request)) throw new Error("Request가 아닙니다");
+  return input;
+}
+
 async function start(extra: Record<string, string> = {}, fetcher?: typeof fetch) {
   const uploads = await mkdtemp(path.join(tmpdir(), "r0-uploads-"));
   const env = readEnv({ R0_DEMO: "1", JWT_SECRET: "x".repeat(40), UPLOAD_DIR: uploads, ...extra });
@@ -96,7 +103,7 @@ describe("API 서버", () => {
       url: "/api/admin/catalog?q=아이유&kind=music",
       headers: { authorization: `Bearer ${token}` },
     });
-    expect(String(fetcher.mock.calls[0]?.[0])).toContain("category=MUSIC");
+    expect(sentRequest(fetcher).url).toContain("category=MUSIC");
     expect(res.json<{ items: unknown[] }>().items).toHaveLength(1);
     expect(res.json()).toMatchObject({
       source: "yes24",
@@ -140,7 +147,8 @@ describe("API 서버", () => {
       url: "/api/admin/catalog?q=채식주의자",
       headers: { authorization: `Bearer ${token}` },
     });
-    expect(fetcher.mock.calls[0]?.[1]).toMatchObject({ headers: { "X-Api-Key": "yk-test" } });
+    expect(sentRequest(fetcher).headers.get("X-Api-Key")).toBe("yk-test");
+    expect(fetcher).toHaveBeenCalledTimes(1);
     expect(res.json()).toMatchObject({
       source: "yes24",
       fallback: false,
@@ -170,7 +178,7 @@ describe("API 서버", () => {
 
   it("장서를 들일 때 YES24에서 작가 소개를 받아 책 상세에 보인다", async () => {
     const fetcher = vi.fn<typeof fetch>((input) => {
-      const url = String(input);
+      const url = input instanceof Request ? input.url : String(input);
       return Promise.resolve(
         url.includes("/goods/author")
           ? Response.json({
@@ -206,6 +214,43 @@ describe("API 서버", () => {
     });
     const detail = await app.inject("/api/books/9788936434595");
     expect(detail.json()).toMatchObject({ authorBio: "1970년 광주에서 태어났다." });
+  });
+
+  it("YES24가 제한 시간 안에 답하지 않거나 서버 오류면 다시 부르지 않고 스냅숏으로 대신한다", async () => {
+    const hang = vi.fn<typeof fetch>(() => new Promise<Response>(() => undefined));
+    const slow = await start({ YES24_API_KEY: "yk-test", YES24_TIMEOUT_MS: "100" }, hang);
+    const token = await login(slow.app, "librarian");
+    const res = await slow.app.inject({
+      method: "GET",
+      url: "/api/admin/catalog?q=%ED%95%9C%EA%B0%95",
+      headers: { authorization: `Bearer ${token}` },
+    });
+    expect(res.json()).toMatchObject({ source: "snapshot", fallback: true });
+    expect(hang).toHaveBeenCalledTimes(1);
+
+    const down = vi.fn<typeof fetch>(() => Promise.resolve(new Response("{}", { status: 503 })));
+    const broken = await start({ YES24_API_KEY: "yk-test" }, down);
+    const token2 = await login(broken.app, "librarian");
+    const res2 = await broken.app.inject({
+      method: "GET",
+      url: "/api/admin/catalog?q=%ED%95%9C%EA%B0%95",
+      headers: { authorization: `Bearer ${token2}` },
+    });
+    expect(res2.json()).toMatchObject({ source: "snapshot", fallback: true });
+    expect(down).toHaveBeenCalledTimes(1);
+  });
+
+  it("YES24 키가 없으면 YES24를 부르지 않고 스냅숏을 쓴다", async () => {
+    const fetcher = vi.fn<typeof fetch>(() => Promise.resolve(Response.json({})));
+    const { app } = await start({}, fetcher);
+    const token = await login(app, "librarian");
+    const res = await app.inject({
+      method: "GET",
+      url: "/api/admin/catalog?q=%ED%95%9C%EA%B0%95",
+      headers: { authorization: `Bearer ${token}` },
+    });
+    expect(res.json()).toMatchObject({ source: "snapshot" });
+    expect(fetcher).not.toHaveBeenCalled();
   });
 
   it("YES24가 결과 없음(404)으로 답하면 스냅숏으로 넘기지 않고 빈 목록을 보여 준다", async () => {

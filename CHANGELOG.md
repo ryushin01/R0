@@ -4,6 +4,14 @@
 
 ## [Unreleased]
 
+## [1.1.2] - 2026-11-27
+
+서버 코드만 바뀝니다. 웹 화면과 이용자 앱(`apps/mobile`, 1.1.0)은 그대로입니다.
+
+### 바뀜
+
+- API 서버의 YES24 Open API 호출(`apps/api/src/yes24.ts`의 상품 검색·작가 정보)을 Fetch API 직접 호출에서 [ky](https://github.com/sindresorhus/ky)로 바꿈. 키 머리글(`X-Api-Key`)과 제한 시간(`YES24_TIMEOUT_MS`, 기본 4초)은 `ky.create`에 모으고, 재시도와 HTTP 오류 예외는 꺼서 이전과 같게 동작함(결과 없음 404는 빈 목록, 그 밖의 오류·시간 초과는 스냅숏으로 대신함, 키가 없으면 YES24를 부르지 않음). 테스트용 `fetcher` 주입은 ky의 `fetch` 옵션으로 유지
+
 ## [1.1.1] - 2026-11-27
 
 웹 코드만 바뀝니다. 이용자 앱(`apps/mobile`)은 바뀌지 않아 1.1.0 그대로입니다.

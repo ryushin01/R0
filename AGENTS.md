@@ -13,7 +13,7 @@ R0(Read Zero)는 도서관 장서 관리 서비스입니다. 자세한 내용은
 - pnpm workspaces + Turborepo, Node.js 24 이상(`.node-version`), TypeScript 6.0 strict(typescript-eslint 지원 범위라 7로 올리지 않음), ESLint 9
 - `packages/domain`: zod/mini 계약(API·토큰·실시간 메시지), KDC·청구기호, 이용 규칙(`RULES`), 서지 스냅숏(`pnpm snapshot:books`)
 - `packages/core`: PostgreSQL·PGlite 공통 SQL 업무 로직과 경로 표(`createRouter`). 서버와 브라우저 데모가 같은 코드를 쓰므로 Node 전용 API 금지(Web Crypto, jose)
-- `apps/api`: Fastify 5(core 라우터 + 업로드 sharp·S3 호환/로컬, WebSocket `ws`, 앱 로그인 `/oauth/authorize` PKCE, nodemailer). `node src/server.ts`로 빌드 없이 실행
+- `apps/api`: Fastify 5(core 라우터 + 업로드 sharp·S3 호환/로컬, WebSocket `ws`, 앱 로그인 `/oauth/authorize` PKCE, nodemailer, YES24 호출 ky). `node src/server.ts`로 빌드 없이 실행
 - RSS: 검색 웹 `/feed.xml`은 빌드할 때 `apps/search/feed-plugin.ts`가 만드는 정적 파일입니다(서버 없음). 소식 원본 `demoNotices`와 `buildRss`·`libraryFeedItems`는 `packages/domain/src/feed.ts`에 있고 시드와 공유합니다. `vercel.json`의 SPA 경로 예외(점이 있는 경로는 index.html로 보내지 않음)와 `/feed.xml`의 `application/rss+xml` 헤더를 바꾸면 `apps/search/feed-plugin.test.ts`가 알려 줍니다
 - 스트리밍: 어드민 대화의 데모 이용자 답은 `streamText`(`packages/web-kit/src/stream-text.ts`, `async function*`)로 조금씩 나타납니다. `useStreamedText`는 "동작 줄이기"면 전체를 바로 보이고, 스크린리더에는 전체 글을 한 번만 읽히게(`aria-hidden` + 화면 밖 글) 합니다
 - `packages/demo`: 브라우저 데모 백엔드(PGlite를 Web Worker에서, MSW가 HTTP·WebSocket을 가로챔). `packages/web-kit`: API 클라이언트(ky)·서버 확인과 데모 대체·세션·실시간·Sentry/web-vitals. `packages/ui`: vanilla-extract 토큰·공통 컴포넌트·브랜드 자산·Storybook
