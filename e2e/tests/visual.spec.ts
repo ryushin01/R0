@@ -70,6 +70,8 @@ test.describe("검색 웹", () => {
     await freshStart(page, `${SEARCH}/login`);
     await page.getByRole("button", { name: "이용자로 둘러보기" }).click();
     await expect(page.getByRole("heading", { name: /빌린 책 3\/5/ })).toBeVisible();
+    // 예약 목록도 다 불러온 뒤 비교한다(대출 목록보다 늦게 올 수 있음).
+    await expect(page.getByText("도착했습니다")).toBeVisible();
     await snap(page, "search-my");
   });
 
