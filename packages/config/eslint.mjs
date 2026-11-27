@@ -41,6 +41,16 @@ export function baseConfig({ react = false, node = false } = {}) {
       ? [
           jsxA11y.flatConfigs.recommended,
           {
+            // 가로로 스크롤되는 표 감싸개(role="region" + 이름)는 키보드로 스크롤하도록 초점을 받아야 한다
+            // (axe scrollable-region-focusable). 그 밖의 비대화형 요소 tabIndex는 계속 막는다.
+            rules: {
+              "jsx-a11y/no-noninteractive-tabindex": [
+                "error",
+                { tags: [], roles: ["tabpanel", "region"], allowExpressionValues: true },
+              ],
+            },
+          },
+          {
             plugins: { "react-hooks": reactHooks },
             rules: reactHooks.configs.recommended.rules,
           },

@@ -1,0 +1,40 @@
+# 품질 검사
+
+CI와 같은 검사를 `pnpm check`(`scripts/check.mjs`) 하나로 돌립니다. CI(`.github/workflows/ci.yml`)의 각 작업도 이 스크립트의 단계를 부릅니다. 유료 도구는 쓰지 않습니다.
+
+| 단계                    | 내용                                                                        | CI 작업             |
+| ----------------------- | --------------------------------------------------------------------------- | ------------------- |
+| `pnpm check static`     | 보안 감사·ESLint·Steiger·Prettier·tsc·Vitest 커버리지(기준선)와 커버리지 표 | `check`             |
+| `pnpm check build`      | 스토리 axe(오류면 실패)·빌드(`VITE_DEMO_MODE=1`)·번들 크기 예산             | `build`(컨테이너)   |
+| `pnpm check e2e`        | Playwright `web`·`web-mobile`·`offline`·`visual`·`visual-mobile`            | `e2e (1/3)`~`(3/3)` |
+| `pnpm check lighthouse` | Lighthouse CI(결과는 `.lighthouseci`에 파일로만)                            | `lighthouse`        |
+| `pnpm check flutter`    | `dart format`·`flutter analyze`·`flutter test --coverage`(기준선)           | `flutter`           |
+
+인자 없이 `pnpm check`는 모든 단계를 돌립니다(flutter가 없으면 앱 검사를 건너뜀).
+
+## 커버리지
+
+- `@vitest/coverage-v8`. 소스 전체(`src/**`, 테스트·스토리·`*.css.ts`·시작점 `main.tsx`·`server.ts` 제외)를 셉니다. 기준은 `packages/config/coverage.mjs`와 각 패키지 vitest 설정의 `thresholds`
+- 로직 계층(`packages/domain`·`packages/core`·`packages/web-kit`·`apps/api`)은 줄·문장 80% 이상, 모든 패키지는 지금 값(정수로 내림) 아래로 내려가지 않습니다. 웹·서버 전체 줄과 앱(`flutter test --coverage`) 줄은 `coverage-baseline.json`
+- `pnpm coverage`: 측정과 표. CI는 표를 작업 요약(`$GITHUB_STEP_SUMMARY`)에 씁니다. 값을 올렸으면 기준도 올립니다
+
+## 시각 회귀
+
+- `e2e/tests/visual.spec.ts`: 검색 웹(첫 화면·검색 결과·상세·로그인·내 서재·404)·어드민(로그인·대시보드·장서·대출·장서 상세)을 데스크톱·모바일로, Storybook의 모든 스토리를 데스크톱으로 `toHaveScreenshot` 비교합니다. 바깥 요청(표지)은 막아 생성 표지로 고정하고, 날짜·시각 글자는 가리며, 동작 줄이기로 별 배경을 멈춥니다
+- 기준 이미지(`e2e/tests/__screenshots__`)는 CI와 같은 Linux에서 만듭니다. macOS·Windows에서는 건너뛰고, `pnpm visual:docker`(비교)·`pnpm visual:update`(기준 다시 만들기)가 Playwright 공식 Docker 이미지에서 돌립니다(colima 가능). CI에서 기준이 없거나 다르면 실패하고 결과물(`playwright-results-*`)에 새 이미지·차이 이미지가 남습니다
+
+## 성능
+
+- 번들 크기(size-limit)와 Lighthouse 기준은 그대로입니다(`AGENTS.md` 4절)
+- API 부하는 로컬에서만 잽니다: `pnpm bench:api`(autocannon, PGlite 메모리·데모 시드, 빈 포트). 운영 서버·DB에는 돌리지 않습니다
+
+## 접근성
+
+- E2E가 화면마다 axe(WCAG 2.2 AA 태그)를 돌립니다: 검색 웹·어드민 모든 경로, 로그인·내 서재·예약·대화·들이기 대화상자, 좁은 화면, 오프라인 상태
+- Storybook a11y는 `parameters.a11y.test = "error"`라 위반이 있으면 `pnpm test:stories`가 실패합니다
+
+## CI 빌드 시간
+
+- 캐시: pnpm 저장소(setup-node), `.turbo`(로컬 캐시, 원격 캐시 토큰 없음), Vite·Storybook 캐시, Flutter SDK·pub. 브라우저는 Playwright 공식 이미지에 들어 있어 내려받지 않습니다
+- `concurrency`로 같은 브랜치의 이전 실행을 취소하고, 바뀐 경로로 작업을 고릅니다(앱만 바뀌면 웹 작업 생략, 웹만 바뀌면 Flutter 생략, Markdown만 바뀌면 모두 생략)
+- PR의 정적 검사는 `turbo --affected`, build 작업의 데모 빌드(`dist`)를 E2E(`E2E_PREBUILT=1`)·Lighthouse가 다시 쓰고, E2E는 세 조각(`--shard`, CI 작업자 3)으로 동시에 돕니다

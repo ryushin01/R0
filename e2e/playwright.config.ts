@@ -1,8 +1,23 @@
 import { defineConfig, devices } from "@playwright/test";
 
-// 데모 빌드(검색 4173·어드민 4174), 서버에 닿지 않는 대체 빌드(검색 4183), Flutter 웹(4175, 있으면)을 띄운다.
+// 데모 빌드(검색 4173·어드민 4174), 서버에 닿지 않는 대체 빌드(검색 4183), Flutter 웹(4175, 있으면),
+// Storybook 정적 빌드(4192, 있으면)를 띄운다.
+// E2E_PREBUILT=1이면 데모 빌드를 새로 만들지 않고 `pnpm build`(VITE_DEMO_MODE=1)의 dist를 그대로 쓴다(CI의 build 작업 결과).
 const root = new URL("..", import.meta.url).pathname;
 const flutterWeb = `${root}apps/mobile/build/web`;
+const prebuilt = Boolean(process.env.E2E_PREBUILT);
+const demoOut = prebuilt ? "dist" : "dist-e2e";
+const storybook = prebuilt
+  ? `${root}apps/search/dist/storybook`
+  : `${root}packages/ui/storybook-static`;
+
+/** 데모 빌드를 만들고(미리 만든 것이 없으면) 미리보기 서버로 띄우는 명령 */
+function demoServer(app: "search" | "admin", port: number) {
+  const preview = `pnpm --filter @r0/${app} exec vite preview --outDir ${demoOut} --port ${port} --strictPort`;
+  return prebuilt
+    ? preview
+    : `pnpm --filter @r0/${app} exec vite build --outDir ${demoOut} && ${preview}`;
+}
 
 export default defineConfig({
   testDir: "./tests",
@@ -10,25 +25,30 @@ export default defineConfig({
   expect: { timeout: 15_000 },
   fullyParallel: true,
   // 테스트마다 브라우저 안에서 PGlite를 새로 띄우므로 동시 실행 수를 줄인다.
-  workers: process.env.CI ? 2 : 4,
+  workers: process.env.CI ? 3 : 4,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
-  reporter: process.env.CI ? [["github"], ["list"]] : "list",
+  reporter: process.env.CI
+    ? [["github"], ["list"], ["html", { open: "never", outputFolder: "playwright-report" }]]
+    : "list",
+  // 시각 회귀 기준 이미지: 프로젝트(데스크톱·모바일)별로 한 벌. Linux(CI·Docker)에서 만든다.
+  snapshotPathTemplate: "{testDir}/__screenshots__/{projectName}/{arg}{ext}",
   use: { locale: "ko-KR", timezoneId: "Asia/Seoul", trace: "retain-on-failure" },
   projects: [
     {
       name: "web",
-      testIgnore: /(offline|mobile|responsive)\.spec\.ts$/,
+      testIgnore: /(offline|mobile|responsive|visual)\.spec\.ts$/,
       use: { ...devices["Desktop Chrome"] },
     },
     { name: "web-mobile", testMatch: /responsive\.spec\.ts$/, use: { ...devices["Pixel 7"] } },
     { name: "offline", testMatch: /offline\.spec\.ts$/, use: { ...devices["Desktop Chrome"] } },
     { name: "mobile", testMatch: /mobile\.spec\.ts$/, use: { ...devices["Pixel 7"] } },
+    { name: "visual", testMatch: /visual\.spec\.ts$/, use: { ...devices["Desktop Chrome"] } },
+    { name: "visual-mobile", testMatch: /visual\.spec\.ts$/, use: { ...devices["Pixel 7"] } },
   ],
   webServer: [
     {
-      command:
-        "pnpm --filter @r0/search exec vite build --outDir dist-e2e && pnpm --filter @r0/search exec vite preview --outDir dist-e2e --port 4173 --strictPort",
+      command: demoServer("search", 4173),
       url: "http://localhost:4173",
       env: { VITE_DEMO_MODE: "1" },
       reuseExistingServer: !process.env.CI,
@@ -36,8 +56,7 @@ export default defineConfig({
       cwd: root,
     },
     {
-      command:
-        "pnpm --filter @r0/admin exec vite build --outDir dist-e2e && pnpm --filter @r0/admin exec vite preview --outDir dist-e2e --port 4174 --strictPort",
+      command: demoServer("admin", 4174),
       url: "http://localhost:4174",
       env: { VITE_DEMO_MODE: "1" },
       reuseExistingServer: !process.env.CI,
@@ -56,7 +75,7 @@ export default defineConfig({
     },
     {
       // 검색 웹 데모 빌드를 vercel.json의 보안 헤더(CSP)와 함께 띄운다.
-      command: `node ${root}e2e/serve-static.mjs ${root}apps/search/dist-e2e 4190 ${root}apps/search/vercel.json`,
+      command: `node ${root}e2e/serve-static.mjs ${root}apps/search/${demoOut} 4190 ${root}apps/search/vercel.json`,
       url: "http://localhost:4190/health",
       reuseExistingServer: !process.env.CI,
       timeout: 200_000,
@@ -65,6 +84,13 @@ export default defineConfig({
       // Flutter 웹 빌드(apps/mobile/build/web)를 정적으로 띄운다. 없으면 mobile 테스트가 건너뛴다.
       command: `node ${root}e2e/serve-static.mjs ${flutterWeb} 4175`,
       url: "http://localhost:4175/health",
+      reuseExistingServer: !process.env.CI,
+      timeout: 30_000,
+    },
+    {
+      // Storybook 정적 빌드(시각 회귀). 없으면 스토리 비교를 건너뛴다.
+      command: `node ${root}e2e/serve-static.mjs ${storybook} 4192`,
+      url: "http://localhost:4192/health",
       reuseExistingServer: !process.env.CI,
       timeout: 30_000,
     },

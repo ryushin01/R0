@@ -12,6 +12,8 @@ export const scene = style({
   padding: "96px clamp(20px, 6vw, 96px)",
   perspective: "1200px",
   scrollSnapAlign: "start",
+  // 기울인 패널·홀로그램 빛이 좁은 화면에서 가로 스크롤을 만들지 않게 자른다(스크롤 상자는 만들지 않음).
+  overflowX: "clip",
 });
 
 export const align = styleVariants({

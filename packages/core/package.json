@@ -1,6 +1,6 @@
 {
   "name": "@r0/core",
-  "version": "1.3.1",
+  "version": "1.3.2",
   "private": true,
   "type": "module",
   "description": "R0 도서관 업무 로직(SQL). Fastify 서버와 브라우저 데모(PGlite)가 함께 쓴다.",
@@ -12,17 +12,19 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --max-warnings 0",
     "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
     "export:mobile-seed": "node scripts/export-mobile-seed.mts"
   },
   "dependencies": {
+    "@electric-sql/pglite": "^0.5.17",
     "@r0/domain": "workspace:*",
     "jose": "^6.2.18",
-    "zod": "^4.6.7",
-    "@electric-sql/pglite": "^0.5.17"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@r0/config": "workspace:*",
     "@types/node": "^24.19.2",
+    "@vitest/coverage-v8": "5.1.1",
     "eslint": "^9",
     "typescript": "~6.0.3",
     "vitest": "^5.1.1"

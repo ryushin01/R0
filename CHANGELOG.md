@@ -4,6 +4,30 @@
 
 ## [Unreleased]
 
+## [1.3.2] - 2026-11-27
+
+품질 검사를 넓히고 CI를 빠르게 합니다. 이용자 앱(`apps/mobile`)은 바뀌지 않습니다.
+
+### 추가
+
+- **`pnpm check`**(`scripts/check.mjs`): CI와 같은 검사를 로컬에서 한 번에(단계 static·build·e2e·lighthouse·flutter). CI 작업도 같은 단계를 부름
+- **커버리지**: `@vitest/coverage-v8`과 `flutter test --coverage`. 로직 계층(domain·core·web-kit·api) 줄·문장 80% 이상, 모든 패키지는 지금 값 아래로 내려가지 않게 기준선(`packages/config/coverage.mjs`, 각 vitest 설정, `coverage-baseline.json`). 커버리지 표를 CI 작업 요약에 씀(`scripts/coverage-report.mjs`, `pnpm coverage`)
+- 로직 계층 테스트: web-kit API 경로 표·네트워크/형식 오류·데모/대체 부팅·실시간 재연결·안내 띠·모니터링, core 계정·사서 문의 대화, api 메일·업로드 저장소 대체
+- **시각 회귀**: Playwright `toHaveScreenshot`으로 검색 웹·어드민 주요 화면(데스크톱·모바일)과 Storybook 모든 스토리를 비교(`e2e/tests/visual.spec.ts`). 기준 이미지는 CI와 같은 Linux(Playwright 공식 이미지)에서 만듦(`pnpm visual:docker`·`visual:update`)
+- **API 부하 측정**(로컬 전용): `pnpm bench:api`(autocannon, PGlite 메모리·빈 포트)
+- 접근성: 좁은 화면(검색 웹 첫 화면·검색·상세, 어드민 로그인)과 도서 들이기 대화상자에도 axe
+- `docs/quality.md`: 검사 단계·커버리지·시각 회귀·CI 구성
+
+### 바뀜
+
+- CI: 작업마다 `pnpm check <단계>`를 부름. 바뀐 경로로 웹·앱 작업을 고름, PR 정적 검사는 `turbo --affected`, `.turbo`·Vite·Storybook·Flutter pub 캐시, build·e2e는 Playwright 공식 컨테이너(브라우저 내려받기 없음), build의 데모 빌드를 E2E·Lighthouse가 다시 씀(`E2E_PREBUILT=1`), E2E를 세 조각으로 나누고 CI 작업자를 2→3으로, 실패할 때만 리포트·차이 이미지·Lighthouse 결과를 올림(7일)
+- ESLint: 이름 있는 스크롤 영역(`role="region"`)은 `tabIndex={0}`을 허용
+
+### 수정
+
+- 검색 웹 첫 화면이 휴대폰 폭에서 19px 옆으로 넘치던 것(기운 장면 패널을 가로로 자름). 좁은 화면 E2E가 화면이 다 뜨기 전에 재던 것을 고치면서 드러남
+- 검색 웹 책 상세의 소장 정보 표: 좁은 화면에서 가로로 스크롤되는데 키보드로 닿지 않던 것(axe `scrollable-region-focusable`, `role="region"`·이름·`tabIndex`)
+
 ## [1.3.1] - 2026-11-27
 
 외부 API·DB·표지 서버가 끊겨도 세 화면 축이 내용과 함께 뜨는지 넓게 확인하고, 오프라인에서 모두 같은 모양이던 기본 썸네일을 책마다 다른 생성 표지로 바꿉니다. 이용자 앱 버전도 1.3.1로 맞춥니다.

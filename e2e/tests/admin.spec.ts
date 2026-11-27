@@ -93,6 +93,8 @@ test.describe("도서관 어드민 웹(데모)", () => {
     await expect(page.getByText(/스냅숏/)).toBeVisible();
     const first = page.getByRole("button", { name: /들이기$/ }).first();
     await first.click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await expectNoA11yViolations(page);
     await page.getByRole("dialog").getByRole("button", { name: "등록" }).click();
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(page).toHaveURL(/\/books\/97[89]/);
@@ -148,7 +150,7 @@ test.describe("도서관 어드민 웹(데모)", () => {
       await enter(page);
       await page.goto(`${BASE}${path}`);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-      await expect(page.locator("tbody tr, li").first()).toBeVisible();
+      await expect(page.locator("tbody tr[data-row-key], li").first()).toBeVisible();
       await expectNoA11yViolations(page);
     });
   }

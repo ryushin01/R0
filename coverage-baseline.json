@@ -1,0 +1,5 @@
+{
+  "$comment": "커버리지 기준선(줄 %). 이 값 아래로 내려가면 pnpm coverage:report가 실패한다. 값을 올렸으면 기준도 올린다(scripts/coverage-report.mjs).",
+  "total": { "lines": 59 },
+  "flutter": { "lines": 67 }
+}

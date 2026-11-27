@@ -1,4 +1,9 @@
-# 푸시·PR마다 검사한다. 작업을 나눠 동시에 돌리고, Markdown만 바뀌면 무거운 작업(E2E·Lighthouse)은 건너뛴다.
+# 푸시·PR마다 검사한다. 각 작업은 로컬과 같은 `pnpm check <단계>`(scripts/check.mjs)를 부른다.
+# - 바뀐 경로로 작업을 고른다: 앱(apps/mobile)만 바뀌면 웹 작업을, 웹만 바뀌면 Flutter를 건너뛰고, Markdown만 바뀌면 모두 건너뛴다.
+# - 캐시: pnpm 저장소·.turbo(로컬 캐시, 토큰이 필요한 원격 캐시는 쓰지 않음)·Vite·Storybook·Flutter pub.
+#   브라우저는 Playwright 공식 이미지(컨테이너)에 들어 있어 내려받지 않는다(시각 회귀 기준 이미지도 같은 환경).
+# - build 작업의 데모 빌드(dist)를 E2E·Lighthouse가 다시 쓴다. E2E는 세 조각으로 나눠 동시에 돈다.
+# - 실패할 때만 리포트·차이 이미지를 올린다(보관 7일). 커버리지 표는 작업 요약에 쓴다.
 name: CI
 
 on:
@@ -17,40 +22,58 @@ jobs:
   changes:
     runs-on: ubuntu-latest
     outputs:
-      code: ${{ steps.filter.outputs.code }}
+      web: ${{ steps.filter.outputs.web }}
+      mobile: ${{ steps.filter.outputs.mobile }}
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - id: filter
-        name: Markdown 말고 바뀐 파일이 있는지
+        name: 바뀐 경로로 돌릴 작업 고르기
         run: |
           base="${{ github.event.pull_request.base.sha || github.event.before }}"
-          if [ -z "$base" ] || ! git cat-file -e "$base" 2>/dev/null; then echo "code=true" >> "$GITHUB_OUTPUT"; exit 0; fi
-          if git diff --name-only "$base" HEAD | grep -qvE '\.md$'; then echo "code=true" >> "$GITHUB_OUTPUT"; else echo "code=false" >> "$GITHUB_OUTPUT"; fi
+          if [ -z "$base" ] || ! git cat-file -e "$base" 2>/dev/null; then
+            echo "web=true" >> "$GITHUB_OUTPUT"; echo "mobile=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          files="$(git diff --name-only "$base" HEAD | grep -vE '\.md$' || true)"
+          shared='^(\.github/workflows/ci\.yml|scripts/|coverage-baseline\.json)'
+          web=false; mobile=false
+          if echo "$files" | grep -E '.' | grep -qvE '^apps/mobile/'; then web=true; fi
+          if echo "$files" | grep -qE "^apps/mobile/|$shared"; then mobile=true; fi
+          echo "web=$web" >> "$GITHUB_OUTPUT"; echo "mobile=$mobile" >> "$GITHUB_OUTPUT"
+          echo "웹: $web · 앱: $mobile"
 
   check:
+    needs: changes
+    if: needs.changes.outputs.web == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
           node-version-file: .node-version
           cache: pnpm
+      - uses: actions/cache@v6
+        with:
+          path: .turbo
+          key: turbo-check-${{ github.sha }}
+          restore-keys: turbo-check-
       - run: pnpm install --frozen-lockfile
-      - run: pnpm audit --prod --audit-level high
-      - run: pnpm lint
-      - run: pnpm format:check
-      - run: pnpm typecheck
-      - run: pnpm test
+      # PR에서는 바뀐 패키지와 그에 기대는 패키지만(turbo --affected)
+      - run: pnpm check static
+        env:
+          CHECK_AFFECTED: ${{ github.event_name == 'pull_request' && '1' || '0' }}
 
   build:
+    needs: changes
+    if: needs.changes.outputs.web == 'true'
     runs-on: ubuntu-latest
+    container: mcr.microsoft.com/playwright:v1.65.1-noble
     timeout-minutes: 25
-    env:
-      VITE_DEMO_MODE: "1"
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -58,18 +81,39 @@ jobs:
         with:
           node-version-file: .node-version
           cache: pnpm
+      - uses: actions/cache@v6
+        with:
+          path: |
+            .turbo
+            apps/*/node_modules/.vite
+            packages/ui/node_modules/.vite
+            packages/ui/node_modules/.cache
+          key: turbo-build-${{ github.sha }}
+          restore-keys: turbo-build-
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @r0/ui exec playwright install --with-deps chromium
-      # 모든 스토리를 실제 브라우저에서 그리고 axe로 검사
-      - run: pnpm test:stories
-      - run: pnpm build
-      - run: pnpm size
+      # 스토리(axe)·빌드(VITE_DEMO_MODE=1)·번들 크기
+      - run: pnpm check build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: web-dist
+          path: |
+            apps/search/dist
+            apps/admin/dist
+          retention-days: 1
 
   e2e:
-    needs: changes
-    if: needs.changes.outputs.code == 'true'
+    needs: [changes, build]
+    if: needs.changes.outputs.web == 'true'
     runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      options: --ipc=host
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    name: e2e (${{ matrix.shard }}/3)
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -78,40 +122,51 @@ jobs:
           node-version-file: .node-version
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @r0/e2e exec playwright install --with-deps chromium
-      - run: pnpm --filter @r0/e2e exec playwright test --project web --project web-mobile --project offline
+      - uses: actions/download-artifact@v8
+        with:
+          name: web-dist
+          path: apps
+      # 데모 빌드를 다시 만들지 않고 build 작업의 dist를 쓴다(서버가 닿지 않는 대체 빌드만 따로 만듦).
+      - run: pnpm check e2e
+        env:
+          E2E_PREBUILT: "1"
+          E2E_SHARD: ${{ matrix.shard }}/3
       - if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: playwright-results
-          path: e2e/test-results
+          name: playwright-results-${{ matrix.shard }}
+          # 시각 회귀 차이 이미지(test-results)와 HTML 리포트, 새로 만든 기준 이미지
+          path: |
+            e2e/playwright-report
+            e2e/test-results
+            e2e/tests/__screenshots__
           retention-days: 7
 
   flutter:
+    needs: changes
+    if: needs.changes.outputs.mobile == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    defaults:
-      run:
-        working-directory: apps/mobile
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: "3.47.9"
           channel: stable
+          # SDK와 pub 캐시
           cache: true
-      - run: flutter pub get
-      - run: dart format -l 120 --output=none --set-exit-if-changed lib test
-      - run: flutter analyze
-      - run: flutter test
+          pub-cache-key: flutter-pub-${{ hashFiles('apps/mobile/pubspec.lock') }}
+      # 형식·분석·테스트(커버리지 기준선, 표는 작업 요약에)
+      - run: node scripts/check.mjs flutter
 
   lighthouse:
-    needs: changes
-    if: needs.changes.outputs.code == 'true'
+    needs: [changes, build]
+    if: needs.changes.outputs.web == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    env:
-      VITE_DEMO_MODE: "1"
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -120,5 +175,14 @@ jobs:
           node-version-file: .node-version
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @r0/search exec vite build && pnpm --filter @r0/admin exec vite build
-      - run: pnpm --filter @r0/search lhci && pnpm --filter @r0/admin lhci
+      - uses: actions/download-artifact@v8
+        with:
+          name: web-dist
+          path: apps
+      - run: pnpm check lighthouse
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: lighthouse-results
+          path: apps/*/.lighthouseci
+          retention-days: 7

@@ -33,18 +33,22 @@ R0(Read Zero)는 도서관 장서 관리 서비스입니다. 자세한 내용은
 
 ## 4. 검사·테스트 명령
 
-| 명령                               | 내용                                                                    |
-| ---------------------------------- | ----------------------------------------------------------------------- |
-| `pnpm lint` / `pnpm format:check`  | ESLint(경고 0, jsx-a11y recommended)·Steiger / Prettier                 |
-| `pnpm typecheck` / `pnpm test`     | tsc / Vitest(core는 PGlite로 업무 흐름, 웹은 Testing Library)           |
-| `pnpm test:stories`                | 모든 스토리를 Chromium에서 그리고 axe 검사                              |
-| `pnpm build` / `pnpm size`         | 빌드(검색 웹은 Storybook을 `dist/storybook`에) / 번들 크기 예산         |
-| `pnpm lhci`                        | Lighthouse(먼저 `VITE_DEMO_MODE=1 pnpm build`)                          |
-| `pnpm e2e`                         | Playwright(axe·키보드·좁은 화면·CSP·오프라인, 데모·대체 빌드를 띄움)    |
-| `flutter analyze` / `flutter test` | 앱(`apps/mobile`): 엄격 분석, 데모 API·위젯·접근성 기준(조작 크기·대비) |
+| 명령                                   | 내용                                                                           |
+| -------------------------------------- | ------------------------------------------------------------------------------ |
+| `pnpm lint` / `pnpm format:check`      | ESLint(경고 0, jsx-a11y recommended)·Steiger / Prettier                        |
+| `pnpm typecheck` / `pnpm test`         | tsc / Vitest(core는 PGlite로 업무 흐름, 웹은 Testing Library)                  |
+| `pnpm test:stories`                    | 모든 스토리를 Chromium에서 그리고 axe 검사                                     |
+| `pnpm build` / `pnpm size`             | 빌드(검색 웹은 Storybook을 `dist/storybook`에) / 번들 크기 예산                |
+| `pnpm lhci`                            | Lighthouse(먼저 `VITE_DEMO_MODE=1 pnpm build`)                                 |
+| `pnpm e2e`                             | Playwright(axe·키보드·좁은 화면·CSP·오프라인, 데모·대체 빌드를 띄움)           |
+| `flutter analyze` / `flutter test`     | 앱(`apps/mobile`): 엄격 분석, 데모 API·위젯·접근성 기준(조작 크기·대비)        |
+| `pnpm check [단계]`                    | CI와 같은 검사 한 번에(static·build·e2e·lighthouse·flutter, `docs/quality.md`) |
+| `pnpm coverage`                        | 커버리지 측정과 표(로직 계층 80%, 그 밖은 기준선 `coverage-baseline.json`)     |
+| `pnpm visual:docker` / `visual:update` | 시각 회귀 비교 / 기준 이미지 다시 만들기(Linux Docker, 기준은 CI와 같은 환경)  |
+| `pnpm bench:api`                       | API 부하(autocannon, 로컬 PGlite만. 운영 서버·DB 금지)                         |
 
 - 앱 E2E(`mobile` 프로젝트)는 `apps/mobile/build/web`이 있으면 바깥 네트워크를 막고 휴대폰 크기로 검사합니다(`flutter build web --base-href /R0/ --dart-define=R0_DEMO=true --no-web-resources-cdn`)
-- CI(`.github/workflows/ci.yml`): check / build(스토리·빌드·크기) / flutter / e2e / lighthouse로 나눠 돌고, Markdown만 바뀌면 e2e·lighthouse를 건너뜁니다
+- CI(`.github/workflows/ci.yml`): 작업마다 `pnpm check <단계>`를 부릅니다. check / build(Playwright 컨테이너, dist를 E2E·Lighthouse가 다시 씀) / e2e 세 조각 / lighthouse / flutter. 바뀐 경로로 웹·앱 작업을 고르고 Markdown만 바뀌면 모두 건너뜁니다. 실패할 때만 리포트·차이 이미지를 올립니다(7일)
 - 오프라인: `offline` 프로젝트가 localhost 밖 요청을 모두 막고 화면이 뜨는지, 서버 주소가 닿지 않는 빌드(4183)가 대체 안내(`role="status"`)와 함께 동작하는지 봅니다. 외부 의존을 늘리면 대체 방식도 함께 둡니다(`docs/offline.md`)
 - 예산: 검색 웹 첫 JS 160 kB·CSS 30 kB, 어드민 첫 JS 70 kB(brotli). Lighthouse 성능 0.9·접근성 1·권장 0.9·SEO 0.9(어드민 SEO 제외)
 - 테스트 원칙(Testing Library): 사용자가 보는 동작을 역할·이름(`getByRole`)으로 검사. 버그를 고치면 먼저 실패하는 테스트를 넣습니다

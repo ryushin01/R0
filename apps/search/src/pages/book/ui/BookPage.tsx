@@ -161,7 +161,8 @@ export function BookPage() {
         <h2 id="copies-title" className={s.h2}>
           소장 정보
         </h2>
-        <div className={s.tableWrap}>
+        {/* 좁은 화면에서 표가 가로로 스크롤되므로 키보드로도 스크롤할 수 있게 초점을 받는다(axe scrollable-region-focusable). */}
+        <div className={s.tableWrap} role="region" aria-labelledby="copies-title" tabIndex={0}>
           <table className={s.table}>
             <caption className={visuallyHidden}>
               복본 {b.copies.length}권의 등록번호, 청구기호, 위치, 상태
