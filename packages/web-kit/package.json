@@ -1,6 +1,6 @@
 {
   "name": "@r0/web-kit",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "private": true,
   "type": "module",
   "description": "검색 웹·어드민 웹 공통: API 클라이언트, 서버 연결 확인과 데모 대체, 실시간 연결, 오류·성능 측정",
@@ -15,11 +15,12 @@
   "dependencies": {
     "@r0/demo": "workspace:*",
     "@r0/domain": "workspace:*",
+    "@r0/ui": "workspace:*",
     "@sentry/react": "^11.16.0",
     "@tanstack/react-query": "^5.108.2",
+    "ky": "^2.2.0",
     "web-vitals": "^6.2.3",
-    "zod": "^4.6.7",
-    "@r0/ui": "workspace:*"
+    "zod": "^4.6.7"
   },
   "peerDependencies": {
     "react": "^19.3.1"
