@@ -1,12 +1,23 @@
-import { CrtFilters, Logo, LOGO_CREDIT, SkipLink, Starfield, visuallyHidden } from "@r0/ui";
+import {
+  CrtFilters,
+  Logo,
+  LOGO_CREDIT,
+  ResizeHandle,
+  SkipLink,
+  Starfield,
+  visuallyHidden,
+} from "@r0/ui";
 import { Badge, Button, Layout, Menu } from "antd";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 
 import { BackendStatus, useCurrentUser, useSessions } from "@/shared/api";
 import { config } from "@/shared/config";
 
+import { SIDEBAR_WIDTH, useSidebarWidth } from "../model/sidebar-width.ts";
 import * as s from "./layout.css.ts";
+
+const SIDER_ID = "admin-sider";
 
 const MENU = [
   { key: "/", label: "대시보드" },
@@ -20,12 +31,14 @@ const MENU = [
   { key: "/notices", label: "소식" },
 ];
 
-/** 사서 콘솔 틀: 왼쪽 메뉴(좁은 화면은 위), 머리글(사서 이름·로그아웃), 본문 */
+/** 사서 콘솔 틀: 왼쪽 메뉴(경계 손잡이로 폭 조절, 좁은 화면은 접힘), 머리글(사서 이름·로그아웃), 본문 */
 export function AdminLayout({ children, unread = 0 }: { children: ReactNode; unread?: number }) {
   const location = useLocation();
   const navigate = useNavigate();
   const user = useCurrentUser();
   const sessions = useSessions();
+  const [width, setWidth] = useSidebarWidth();
+  const [collapsed, setCollapsed] = useState(false);
   const selected = MENU.filter((m) =>
     m.key === "/" ? location.pathname === "/" : location.pathname.startsWith(m.key),
   ).map((m) => m.key);
@@ -39,9 +52,11 @@ export function AdminLayout({ children, unread = 0 }: { children: ReactNode; unr
         <BackendStatus />
         <Layout className={s.layout}>
           <Layout.Sider
+            id={SIDER_ID}
             breakpoint="lg"
             collapsedWidth={0}
-            width={232}
+            width={width}
+            onCollapse={setCollapsed}
             className={s.sider}
             theme="dark"
           >
@@ -85,6 +100,18 @@ export function AdminLayout({ children, unread = 0 }: { children: ReactNode; unr
                 {LOGO_CREDIT.text}
               </a>
             </div>
+            {collapsed ? null : (
+              <ResizeHandle
+                className={s.resize}
+                value={width}
+                min={SIDEBAR_WIDTH.min}
+                max={SIDEBAR_WIDTH.max}
+                defaultValue={SIDEBAR_WIDTH.default}
+                controls={SIDER_ID}
+                label="사서 메뉴 폭 조절"
+                onChange={setWidth}
+              />
+            )}
           </Layout.Sider>
           <Layout className={s.inner}>
             <Layout.Header className={s.header}>

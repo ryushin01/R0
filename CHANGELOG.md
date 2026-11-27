@@ -4,6 +4,15 @@
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-11-27
+
+어드민 웹만 바뀝니다. 이용자 앱(`apps/mobile`)은 바뀌지 않습니다.
+
+### 추가
+
+- 어드민 왼쪽 사서 메뉴(사이드바) 폭 조절: 메뉴 오른쪽 경계의 손잡이를 끌어 넓히거나 좁힘(최소 184px·기본 232px·최대 360px). 더블클릭하면 기본 폭으로 돌아가고, 정한 폭은 이 브라우저에 남음(`localStorage` `r0.admin.sidebarWidth`, 읽을 때 zod/mini로 검증하고 범위 밖은 잘라 냄, 기본 폭이면 지움). 좁은 화면에서 메뉴가 접히면 손잡이도 숨김
+- 공통 `ResizeHandle`(`@r0/ui`): ARIA 창 나누기 패턴(`role="separator"`, `aria-orientation="vertical"`, `aria-valuenow/min/max`, `aria-controls`, 이름). 키보드 ←/→(16px, Shift는 64px)·Home/End(최소·최대)·Enter(기본 폭), 포인터(마우스·터치·펜, 포인터 캡처, `touch-action: none`), `:focus-visible` 외곽선, 맞힘 영역 24px. Storybook 스토리(키보드·끌기 상호작용 포함)와 단위 테스트, 어드민 E2E(키보드·끌기·새로 고침 뒤 유지·더블클릭)
+
 ## [1.2.0] - 2026-11-27
 
 장서와 음반을 크게 늘리고 분야(장르) 필터를 더합니다. 이용자 앱 버전(`pubspec.yaml`·정보 화면)도 1.2.0으로 맞춥니다.
