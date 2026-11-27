@@ -2,7 +2,7 @@
 import { KDC_CODES, type Stats, statsSchema } from "@r0/domain";
 import * as z from "zod/mini";
 
-import { SUMMARY_COLUMNS } from "./books.ts";
+import { SUMMARY_COLUMNS, SUMMARY_FROM } from "./books.ts";
 import type { Ctx } from "./context.ts";
 import { countRow, many } from "./db.ts";
 
@@ -49,7 +49,7 @@ export function createStats(ctx: Ctx) {
       return { kdc, books: row?.books ?? 0, loans: row?.loans ?? 0 };
     });
     const { rows: popular } = await db.query(
-      `select ${SUMMARY_COLUMNS} from books b order by "loanCount" desc, b.title limit 8`,
+      `select ${SUMMARY_COLUMNS} from ${SUMMARY_FROM} order by "loanCount" desc, b.title limit 8`,
     );
     return statsSchema.parse({ totals: totals[0], loansByDay, byKdc, popular });
   }

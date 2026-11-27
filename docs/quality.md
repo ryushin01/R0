@@ -27,6 +27,7 @@ CI와 같은 검사를 `pnpm check`(`scripts/check.mjs`) 하나로 돌립니다.
 
 - 번들 크기(size-limit)와 Lighthouse 기준은 그대로입니다(`AGENTS.md` 4절)
 - API 부하는 로컬에서만 잽니다: `pnpm bench:api`(autocannon, PGlite 메모리·데모 시드, 빈 포트). 운영 서버·DB에는 돌리지 않습니다
+- 질의 성능 회귀는 단위 테스트가 막습니다: `packages/core/src/query-plan.test.ts`가 검색·책 상세·통계가 보내는 질의를 모두 `EXPLAIN ANALYZE`해 대출·복본·예약 표를 책마다 되풀이해 훑는 계획(반복 순차 탐색으로 2,000행 넘게 읽음)이 없는지, `search-equivalence.test.ts`가 정렬·필터·초성 검색·패싯·대출 수 결과가 그대로인지(스냅숏) 봅니다
 
 ## 접근성
 
