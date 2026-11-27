@@ -28,11 +28,21 @@ export const BOOK_COLUMNS = `b.id, b.kind, b.isbn13, b.title, b.author, b.publis
   b.pages, b.kdc, b.category, b.cover_url as "coverUrl", b.cover_credit as "coverCredit",
   b.source, b.source_url as "sourceUrl", b.added_at as "addedAt"`;
 
+/** 목록 열. `from ${SUMMARY_FROM}`과 함께 쓴다(누적 대출 수 `lc.n`). */
 export const SUMMARY_COLUMNS = `${BOOK_COLUMNS},
   (select count(*) from copies c where c.book_id = b.id and c.status <> 'lost') as "totalCopies",
   (select count(*) from copies c where c.book_id = b.id and c.status = 'available') as "availableCopies",
   (select count(*) from reservations r where r.book_id = b.id and r.status = 'waiting') as "waitingReservations",
-  (select count(*) from loans l join copies c on c.id = l.copy_id where c.book_id = b.id) as "loanCount"`;
+  coalesce(lc.n, 0) as "loanCount"`;
+
+/**
+ * 목록의 FROM 절: 책(b)과 책별 누적 대출 수(lc).
+ * 누적 대출 수를 책마다 부분 질의로 세면 loans에 copy_id 색인(반납한 대출 포함)이 없어 책마다 대출 표 전체를
+ * 훑었다(467권 × 대출 489건). 대출 표를 한 번만 훑어 책별로 묶은 뒤 붙인다.
+ */
+export const SUMMARY_FROM = `books b left join (
+    select c.book_id, count(*) as n from loans l join copies c on c.id = l.copy_id group by c.book_id
+  ) lc on lc.book_id = b.id`;
 
 /** 제목의 첫소리 묶음(초성 검색용). 예) 채식주의자 → ㅊㅅㅈㅇㅈ */
 export function titleInitials(title: string): string {
@@ -51,9 +61,11 @@ class Params {
   }
 }
 
+/** 패싯이 하나씩 빼고 세는 조건(분류·연도·분야) */
 type Dimension = "kdc" | "year" | "category";
 
-function buildWhere(query: z.infer<typeof searchQuerySchema>, params: Params, omit?: Dimension) {
+/** 모든 패싯에 늘 걸리는 조건: 검색어·자료 유형·대출 가능 */
+function commonConditions(query: z.infer<typeof searchQuerySchema>, params: Params): string[] {
   const where: string[] = [];
   const q = query.q?.trim();
   if (q) {
@@ -68,18 +80,41 @@ function buildWhere(query: z.infer<typeof searchQuerySchema>, params: Params, om
     }
   }
   if (query.kind) where.push(`b.kind = ${params.add(query.kind)}`);
-  if (omit !== "kdc" && query.kdc && query.kdc.length > 0) {
-    where.push(`b.kdc = any(${params.add(query.kdc)}::text[])`);
-  }
-  if (omit !== "category" && query.category) {
-    where.push(`b.category = ${params.add(query.category)}`);
-  }
-  if (omit !== "year") {
-    if (query.yearFrom !== undefined) where.push(`b.pub_year >= ${params.add(query.yearFrom)}`);
-    if (query.yearTo !== undefined) where.push(`b.pub_year <= ${params.add(query.yearTo)}`);
-  }
   if (query.available) {
     where.push(`exists (select 1 from copies c where c.book_id = b.id and c.status = 'available')`);
+  }
+  return where;
+}
+
+/** 패싯 하나의 조건(없으면 null) */
+function dimensionCondition(
+  query: z.infer<typeof searchQuerySchema>,
+  params: Params,
+  dimension: Dimension,
+): string | null {
+  switch (dimension) {
+    case "kdc":
+      return query.kdc && query.kdc.length > 0
+        ? `b.kdc = any(${params.add(query.kdc)}::text[])`
+        : null;
+    case "category":
+      return query.category ? `b.category = ${params.add(query.category)}` : null;
+    case "year": {
+      const parts: string[] = [];
+      if (query.yearFrom !== undefined) parts.push(`b.pub_year >= ${params.add(query.yearFrom)}`);
+      if (query.yearTo !== undefined) parts.push(`b.pub_year <= ${params.add(query.yearTo)}`);
+      return parts.length > 0 ? parts.join(" and ") : null;
+    }
+  }
+}
+
+const DIMENSIONS: Dimension[] = ["kdc", "category", "year"];
+
+function buildWhere(query: z.infer<typeof searchQuerySchema>, params: Params) {
+  const where = commonConditions(query, params);
+  for (const d of DIMENSIONS) {
+    const condition = dimensionCondition(query, params, d);
+    if (condition) where.push(condition);
   }
   return where.length > 0 ? `where ${where.join(" and ")}` : "";
 }
@@ -110,6 +145,43 @@ function orderBy(query: z.infer<typeof searchQuerySchema>, params: Params): stri
 export function createBooks(ctx: Ctx) {
   const { db } = ctx;
 
+  /**
+   * 전체 건수와 패싯(분류·연도대·분야)을 한 질의로 센다. 검색어 조건(ILIKE)으로 장서를 한 번만 훑어
+   * 차원별 조건을 참·거짓 열로 두고, 패싯마다 자기 차원만 빼고 센다(전에는 같은 조건으로 네 번 훑었다).
+   */
+  async function countAndFacets(query: z.infer<typeof searchQuerySchema>) {
+    const params = new Params();
+    const common = commonConditions(query, params);
+    const flag = (d: Dimension) => dimensionCondition(query, params, d) ?? "true";
+    const row = await one(
+      db,
+      z.object({
+        total: countRow.shape.n,
+        kdc: z.array(z.object({ code: z.string(), count: countRow.shape.n })),
+        decades: z.array(z.object({ decade: countRow.shape.n, count: countRow.shape.n })),
+        categories: z.array(z.object({ name: z.string(), count: countRow.shape.n })),
+      }),
+      `with m as materialized (
+         select b.kdc, (b.pub_year / 10) * 10 as decade, b.category,
+           (${flag("kdc")}) as k, (${flag("year")}) as y, (${flag("category")}) as c
+         from books b ${common.length > 0 ? `where ${common.join(" and ")}` : ""}
+       )
+       select
+         (select count(*) from m where k and y and c) as total,
+         (select coalesce(json_agg(f order by f.code), '[]') from (
+           select kdc as code, count(*) as count from m where y and c group by kdc) f) as kdc,
+         (select coalesce(json_agg(f order by f.decade), '[]') from (
+           select decade, count(*) as count from m where k and c group by decade) f) as decades,
+         (select coalesce(json_agg(f order by f.count desc, f.name), '[]') from (
+           select category as name, count(*) as count from m where k and y group by category) f)
+           as categories`,
+      params.values,
+    );
+    if (!row) throw new DomainError("unavailable", "검색 결과를 세지 못했습니다.");
+    const { total, ...facets } = row;
+    return { total, facets };
+  }
+
   async function search(input: SearchInput): Promise<SearchResult> {
     const query = parseInput(searchQuerySchema, input);
     if (
@@ -129,57 +201,19 @@ export function createBooks(ctx: Ctx) {
     const items = await many(
       db,
       bookSummarySchema,
-      `select ${SUMMARY_COLUMNS} from books b ${where} order by ${order} limit ${limit} offset ${offset}`,
+      `select ${SUMMARY_COLUMNS} from ${SUMMARY_FROM} ${where} order by ${order} limit ${limit} offset ${offset}`,
       params.values,
     );
 
-    const countParams = new Params();
-    const total = await one(
-      db,
-      countRow,
-      `select count(*) as n from books b ${buildWhere(query, countParams)}`,
-      countParams.values,
-    );
-
-    const kdcParams = new Params();
-    const kdc = await many(
-      db,
-      z.object({ code: z.string(), count: countRow.shape.n }),
-      `select b.kdc as code, count(*) as count from books b ${buildWhere(query, kdcParams, "kdc")}
-       group by b.kdc order by b.kdc`,
-      kdcParams.values,
-    );
-    const decadeParams = new Params();
-    const decades = await many(
-      db,
-      z.object({ decade: countRow.shape.n, count: countRow.shape.n }),
-      `select (b.pub_year / 10) * 10 as decade, count(*) as count from books b
-       ${buildWhere(query, decadeParams, "year")} group by decade order by decade`,
-      decadeParams.values,
-    );
-    const categoryParams = new Params();
-    const categories = await many(
-      db,
-      z.object({ name: z.string(), count: countRow.shape.n }),
-      `select b.category as name, count(*) as count from books b
-       ${buildWhere(query, categoryParams, "category")} group by b.category
-       order by count(*) desc, b.category`,
-      categoryParams.values,
-    );
-    return {
-      items,
-      total: total?.n ?? 0,
-      page: query.page,
-      size: query.size,
-      facets: { kdc, decades, categories },
-    };
+    const { total, facets } = await countAndFacets(query);
+    return { items, total, page: query.page, size: query.size, facets };
   }
 
   async function getBook(id: string): Promise<BookDetail> {
     const book = await one(
       db,
       bookSummarySchema,
-      `select ${SUMMARY_COLUMNS} from books b where b.id = $1`,
+      `select ${SUMMARY_COLUMNS} from ${SUMMARY_FROM} where b.id = $1`,
       [id],
     );
     if (!book) throw new DomainError("not_found", "찾는 책이 없습니다.");
@@ -215,7 +249,7 @@ export function createBooks(ctx: Ctx) {
     return many(
       db,
       bookSummarySchema,
-      `select ${SUMMARY_COLUMNS} from books b
+      `select ${SUMMARY_COLUMNS} from ${SUMMARY_FROM}
        where b.id <> $1 and (b.author = (select author from books where id = $1)
          or b.category = (select category from books where id = $1))
        order by (b.author = (select author from books where id = $1)) desc, "loanCount" desc, b.title
@@ -228,7 +262,7 @@ export function createBooks(ctx: Ctx) {
     return many(
       db,
       bookSummarySchema,
-      `select ${SUMMARY_COLUMNS} from books b order by b.added_at desc, b.title limit $1`,
+      `select ${SUMMARY_COLUMNS} from ${SUMMARY_FROM} order by b.added_at desc, b.title limit $1`,
       [limit],
     );
   }

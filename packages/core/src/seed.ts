@@ -422,5 +422,9 @@ export async function seed(db: Db, options: SeedOptions = {}): Promise<void> {
     }
   }
   // 한 번에 실행한다(브라우저 데모의 PGlite 워커와 오가는 횟수를 줄여 첫 화면을 빨리 띄운다).
-  await db.exec(`begin;\n${tx.statements.join(";\n")};\ncommit;`);
+  // 끝에 검색·통계가 읽는 표의 통계를 모은다. PGlite는 자동 통계 수집(autovacuum)이 돌지 않아 빈 통계로
+  // 질의 계획을 세우면 대출 가능 필터(exists)가 책마다 복본 표를 훑는 계획을 고른다.
+  await db.exec(
+    `begin;\n${tx.statements.join(";\n")};\ncommit;\nanalyze books, copies, loans, reservations;`,
+  );
 }
