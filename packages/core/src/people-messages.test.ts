@@ -60,6 +60,24 @@ describe("이용자·사서 계정", () => {
 });
 
 describe("사서 문의(대화)", () => {
+  it("같은 시각에 잇달아 보내도 대화 목록의 마지막 글과 대화 순서가 보낸 순서를 따른다", async () => {
+    // 시계를 멈춰 두면 보낸 시각이 모두 같다. 통계를 모으면 계획이 색인 탐색으로 바뀌어 동점 순서가 흔들렸다.
+    const { lib, pg } = await createTestLibrary();
+    const session = await lib.people.loginPatron({
+      cardNo: DEMO_ACCOUNTS.patron.cardNo,
+      pin: DEMO_ACCOUNTS.patron.pin,
+    });
+    const patron = { id: session.user.id, role: "patron" as const, name: session.user.name };
+    const bodies = ["하나", "둘", "셋", "넷"];
+    for (const body of bodies) await lib.messages.send(patron, { body });
+    await pg.exec("analyze messages");
+
+    const mine = (await lib.messages.threads()).find((t) => t.patronId === patron.id);
+    expect(mine?.lastBody).toBe("넷");
+    const list = await lib.messages.list(patron);
+    expect(list.slice(-4).map((m) => m.body)).toEqual(bodies);
+  });
+
   it("이용자가 보내면 사서 대화 목록에 안 읽음으로 붙고, 사서가 읽으면 사라진다", async () => {
     const { lib } = await createTestLibrary();
     const session = await lib.people.loginPatron({

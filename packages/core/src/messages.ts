@@ -73,11 +73,15 @@ export function createMessages(ctx: Ctx) {
       [thread],
     );
     if (!exists) throw new DomainError("not_found", "대화할 이용자를 찾지 못했습니다.");
+    // 보낸 시각은 그 대화의 마지막 글보다 늘 늦게 둔다(같은 밀리초에 잇달아 보내도 순서가 정해지게).
+    // 시각이 같으면 "마지막 글"·대화 순서가 질의 계획에 따라 흔들렸다.
     const message = await one(
       db,
       messageSchema,
       `insert into messages (id, patron_id, sender, sender_name, body, image_url, created_at)
-       values ($1, $2, $3, $4, $5, $6, $7) returning ${MESSAGE_COLUMNS}`,
+       values ($1, $2, $3, $4, $5, $6, greatest($7::timestamptz,
+         (select max(created_at) + interval '1 millisecond' from messages where patron_id = $2)))
+       returning ${MESSAGE_COLUMNS}`,
       [newId(), thread, actor.role, actor.name, data.body, data.imageUrl, ctx.now()],
     );
     if (!message) throw new DomainError("unavailable", "메시지를 저장하지 못했습니다.");
