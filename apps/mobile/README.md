@@ -28,4 +28,4 @@ flutter build web --release --base-href /R0/ --dart-define=R0_DEMO=true --no-web
 - `lib/app`: 설정(`--dart-define`)·테마·서버 연결 정하기
 - `lib/data`: 모델(응답 형식 확인)·`LibraryApi`(서버 `HttpLibraryApi`, 데모 `DemoLibraryApi`)
 - `lib/services`: 로그인(flutter_web_auth_2 + PKCE, flutter_secure_storage)·푸시
-- `lib/controllers`: GetX 컨트롤러, `lib/ui`: 화면과 위젯(별 배경·HUD 버튼·LOG 머리글·기본 썸네일)
+- `lib/controllers`: GetX 컨트롤러, `lib/ui`: 화면과 위젯(별 배경·HUD 버튼·LOG 머리글·생성 표지)

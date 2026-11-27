@@ -76,6 +76,8 @@ export function BookPage() {
               title={b.title}
               author={b.author}
               kdc={b.kdc}
+              category={b.category}
+              seed={b.isbn13}
               kind={b.kind}
               coverUrl={b.coverUrl}
               coverCredit={b.coverCredit}
@@ -214,6 +216,8 @@ export function BookPage() {
                     title={r.title}
                     author={r.author}
                     kdc={r.kdc}
+                    category={r.category}
+                    seed={r.isbn13}
                     kind={r.kind}
                     coverUrl={r.coverUrl}
                     decorative

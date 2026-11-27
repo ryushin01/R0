@@ -1,6 +1,6 @@
 # R0 (Read Zero)
 
-![version](https://img.shields.io/badge/version-1.3.0-c6f5ff?labelColor=05080b)
+![version](https://img.shields.io/badge/version-1.3.1-c6f5ff?labelColor=05080b)
 
 도서관 장서 관리 서비스입니다. 이용자는 **앱**으로 소식을 보고 책을 찾고 빌린 책·예약을 챙기며 사서에게 묻고, 도서관 안에서는 **검색 웹**으로 장서를 찾고, 사서는 **어드민 웹**에서 대출·반납·예약·장서·이용자·대화를 관리합니다. 실제 서지 정보(도서 Open Library·음반 MusicBrainz, 모두 CC0 스냅숏과 YES24 큐레이션)로 **장서 467종(도서 393권·음반 74장)**을 갖췄습니다. 추리·판타지·SF·라이트노벨부터 한국·일본·영미·유럽 문학, 무협·호러·만화·인문·과학·컴퓨터, 가요·록·팝·재즈·클래식 음반까지 분야(장르)로 찾을 수 있습니다. YES24 Open API 키가 있으면 장서 들이기에서 YES24를 검색합니다(알라딘 Open API는 2026-10-30 종료). 이용자 정보는 모두 가상입니다.
 
@@ -98,7 +98,7 @@ cd apps/mobile && flutter analyze && flutter test
 
 - **로고**: "Branding identity corporate vector logo R design" — Designed by Freepik, [Magnific(옛 Freepik) 무료 벡터](https://www.magnific.com/free-vector/branding-identity-corporate-vector-logo-r-design_23214892.htm). 무료 라이선스 조건에 따라 출처를 표기합니다(검색 웹 바닥글, 어드민 메뉴·로그인 화면, 앱 첫 화면·정보 화면). 원본 `packages/ui/brand/logo-original.jpg`
 - **서지 정보**: 도서 [Open Library](https://openlibrary.org/) 데이터(CC0), 음반 [MusicBrainz](https://musicbrainz.org/) 데이터(CC0, 발매본 주소를 자료마다 남김), Open Library에 없는 도서와 분류 큐레이션은 [YES24 Open API](https://developers.yes24.com/) 검색 결과(서지·상품 링크). 소개 글은 넣지 않았습니다. 다시 만들기: `pnpm snapshot:books`·`snapshot:yes24`·`snapshot:expansion`(YES24 키 필요)
-- **표지**: 표지 그림 파일은 저장소에 넣지 않습니다. YES24 표지 주소만 "표지: YES24" 표기·상품 링크와 함께 링크하고, 표지가 없거나 오프라인·데모에서 그림을 받지 못하면 R0가 그린 기본 썸네일(분류·장르 표시)로 대신합니다
+- **표지**: 표지 그림 파일은 저장소에 넣지 않습니다. YES24 표지 주소만 "표지: YES24" 표기·상품 링크와 함께 링크하고, 표지가 없거나 오프라인·데모에서 그림을 받지 못하면 R0가 그리는 생성 표지(분류·분야 색, ISBN마다 다른 무늬, 제목·저자)로 대신해 오프라인에서도 책이 구별됩니다. Open Library·Cover Art Archive 표지는 재배포 허락이 없어 넣지 않았습니다(`docs/offline.md`)
 - **글꼴**(SIL Open Font License 1.1): Exo 2(The Exo 2 Project Authors), Cabin(The Cabin Project Authors), Pretendard(길형진). 웹은 npm 패키지(@fontsource, pretendard), 앱은 `apps/mobile/assets/fonts`(라이선스 파일 포함)
 - **디자인 레퍼런스**: [stanza27.com](https://stanza27.com/)(Luca Mattiuzzo) — 사용 허락을 받아 연출을 따랐고, 사이트의 코드·이미지·글꼴 파일·문구는 쓰지 않았습니다
 - 이용자 이름·이메일·대출 기록은 모두 가상 데이터입니다
