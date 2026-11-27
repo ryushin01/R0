@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 
-import { expectNoA11yViolations, freshStart } from "./helpers.ts";
+import { expectNoA11yViolations, freshStart, waitForBoot } from "./helpers.ts";
 
 const BASE = "http://localhost:4174";
 
@@ -17,6 +17,41 @@ test.describe("도서관 어드민 웹(데모)", () => {
     await expectNoA11yViolations(page);
     await page.getByRole("button", { name: "사서로 둘러보기" }).click();
     await expect(page.getByRole("heading", { name: /연체 \d+건/ })).toBeVisible();
+    await expectNoA11yViolations(page);
+  });
+
+  test("사서 메뉴 폭을 키보드·끌기로 조절하고, 다시 열어도 그 폭이 남는다", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await enter(page);
+    const handle = page.getByRole("separator", { name: "사서 메뉴 폭 조절" });
+    const sider = page.locator("#admin-sider");
+    await expect(handle).toHaveAttribute("aria-controls", "admin-sider");
+    await expect(handle).toHaveAttribute("aria-valuenow", "232");
+    await handle.focus();
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("ArrowRight");
+    await expect(handle).toHaveAttribute("aria-valuenow", "264");
+    await expect.poll(async () => (await sider.boundingBox())?.width).toBe(264);
+    // 끌어서 넓히기(오른쪽으로 40px)
+    const box = await handle.boundingBox();
+    if (!box) throw new Error("손잡이가 보이지 않습니다.");
+    const y = box.y + box.height / 2;
+    await page.mouse.move(box.x + box.width / 2, y);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width / 2 + 40, y, { steps: 4 });
+    await page.mouse.up();
+    await expect(handle).toHaveAttribute("aria-valuenow", "304");
+    await page.reload();
+    await waitForBoot(page);
+    await expect(page.getByRole("separator", { name: "사서 메뉴 폭 조절" })).toHaveAttribute(
+      "aria-valuenow",
+      "304",
+    );
+    await page.getByRole("separator", { name: "사서 메뉴 폭 조절" }).dblclick();
+    await expect(page.getByRole("separator", { name: "사서 메뉴 폭 조절" })).toHaveAttribute(
+      "aria-valuenow",
+      "232",
+    );
     await expectNoA11yViolations(page);
   });
 

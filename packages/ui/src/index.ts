@@ -6,6 +6,7 @@ export { hudButton, hudPanel } from "./components/hud.css.ts";
 export { HudButton, type HudButtonProps } from "./components/HudButton.tsx";
 export { Logo } from "./components/Logo.tsx";
 export { LogPanel, type LogPanelProps } from "./components/LogPanel.tsx";
+export { ResizeHandle, type ResizeHandleProps } from "./components/ResizeHandle.tsx";
 export { ScrollCue } from "./components/ScrollCue.tsx";
 export { SkipLink } from "./components/SkipLink.tsx";
 export { Starfield } from "./components/Starfield.tsx";

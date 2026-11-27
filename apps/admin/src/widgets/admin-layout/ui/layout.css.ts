@@ -9,7 +9,23 @@ export const shell = style({
   flexDirection: "column",
 });
 export const layout = style({ flex: 1, background: "transparent" });
-export const sider = style({ borderRight: `1px solid ${vars.color.line}`, minHeight: "100%" });
+export const sider = style({
+  position: "relative",
+  borderRight: `1px solid ${vars.color.line}`,
+  minHeight: "100%",
+});
+/** 사이드바 오른쪽 경계에 걸친 폭 조절 손잡이(맞힘 영역 24px의 가운데가 경계선) */
+export const resize = style({
+  selectors: {
+    [`${sider} &`]: {
+      position: "absolute",
+      top: 0,
+      bottom: 0,
+      right: "-13px",
+      zIndex: 2,
+    },
+  },
+});
 export const brand = style({
   display: "flex",
   alignItems: "center",
