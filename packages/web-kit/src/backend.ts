@@ -1,5 +1,7 @@
 // 서버 연결 정하기: 데모 플래그가 켜져 있거나 서버(VITE_API_URL)가 없거나 제한 시간 안에 답하지 않으면
 // 브라우저 안 데모 백엔드(PGlite + MSW)로 바꾼다. 화면은 어느 쪽이든 같은 API를 부른다.
+import ky from "ky";
+
 export type BackendMode = "server" | "demo" | "fallback";
 
 export interface BackendInfo {
@@ -32,8 +34,11 @@ export async function probeServer(
   fetcher: typeof fetch = fetch,
 ): Promise<boolean> {
   try {
-    const res = await fetcher(`${apiUrl.replace(/\/$/, "")}/api/health`, {
-      signal: AbortSignal.timeout(timeoutMs),
+    const res = await ky.get(`${apiUrl.replace(/\/$/, "")}/api/health`, {
+      fetch: fetcher,
+      timeout: timeoutMs,
+      retry: 0,
+      throwHttpErrors: false,
     });
     return res.ok;
   } catch {

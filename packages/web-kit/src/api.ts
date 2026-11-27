@@ -20,6 +20,7 @@ import {
   statsSchema,
   threadSchema,
 } from "@r0/domain";
+import ky from "ky";
 import * as z from "zod/mini";
 
 import type { SessionStore } from "./session.ts";
@@ -67,27 +68,41 @@ export function createApi(
   sessions: SessionStore,
   fetcher: typeof fetch = (...a) => fetch(...a),
 ) {
+  // ky 인스턴스. 재시도·제한 시간·HTTP 오류 예외는 끄고 이전 fetch 호출과 같게 아래에서 직접 처리한다.
+  const http = ky.create({
+    fetch: fetcher,
+    // 상대 주소(예: "/api")는 fetch처럼 문서 주소를 기준으로 푼다.
+    baseUrl: typeof document === "undefined" ? undefined : document.baseURI,
+    retry: 0,
+    timeout: false,
+    throwHttpErrors: false,
+    hooks: {
+      beforeRequest: [
+        ({ request }) => {
+          const session = sessions.get();
+          if (session) request.headers.set("authorization", `Bearer ${session.token}`);
+        },
+      ],
+      afterResponse: [
+        ({ request, response }) => {
+          // 로그인을 실어 보낸 요청이 401이면 저장한 로그인을 지운다.
+          if (response.status === 401 && request.headers.has("authorization")) sessions.set(null);
+        },
+      ],
+    },
+  });
+
   async function request<T>(
     schema: z.ZodMiniType<T>,
     path: string,
     init: { method?: string; body?: unknown; query?: URLSearchParams; form?: FormData } = {},
   ): Promise<T> {
-    const session = sessions.get();
-    const headers = new Headers();
-    if (session) headers.set("authorization", `Bearer ${session.token}`);
-    let body: BodyInit | undefined;
-    if (init.form) body = init.form;
-    else if (init.body !== undefined) {
-      headers.set("content-type", "application/json");
-      body = JSON.stringify(init.body);
-    }
     const qs = init.query?.toString();
     let res: Response;
     try {
-      res = await fetcher(`${apiBase}${path}${qs ? `?${qs}` : ""}`, {
+      res = await http(`${apiBase}${path}${qs ? `?${qs}` : ""}`, {
         method: init.method ?? "GET",
-        headers,
-        body,
+        ...(init.form ? { body: init.form } : init.body !== undefined ? { json: init.body } : {}),
       });
     } catch {
       throw new ApiError(0, "network", "서버에 닿지 않습니다. 잠시 후 다시 시도해 주세요.");
@@ -95,7 +110,6 @@ export function createApi(
     const data: unknown = await res.json().catch(() => null);
     if (!res.ok) {
       const parsed = apiErrorSchema.safeParse(data);
-      if (res.status === 401 && session) sessions.set(null);
       throw parsed.success
         ? new ApiError(
             res.status,

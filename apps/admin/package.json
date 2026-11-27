@@ -1,6 +1,6 @@
 {
   "name": "@r0/admin",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "private": true,
   "type": "module",
   "description": "R0 도서관 어드민 웹(사서용)",

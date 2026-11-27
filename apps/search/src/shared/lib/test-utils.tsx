@@ -13,9 +13,12 @@ export function renderWithBackend(
   const sessions = createSessionStore(`test-${Math.random()}`, window.sessionStorage);
   const calls: { path: string; body: unknown }[] = [];
   const fetcher: typeof fetch = async (input, init) => {
-    const url = new URL(String(input), "http://localhost");
-    const key = `${init?.method ?? "GET"} ${url.pathname}`;
-    const body: unknown = init?.body ? JSON.parse(String(init.body)) : null;
+    // API 클라이언트(ky)는 Request를 넘긴다. 문자열 주소로 불러도 같게 읽는다.
+    const request = input instanceof Request ? input : new Request(input, init);
+    const url = new URL(request.url);
+    const key = `${request.method} ${url.pathname}`;
+    const text = await request.text();
+    const body: unknown = text ? JSON.parse(text) : null;
     calls.push({ path: key, body });
     const handler = routes[key];
     const [status, data] = handler

@@ -4,6 +4,15 @@
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-11-27
+
+웹 코드만 바뀝니다. 이용자 앱(`apps/mobile`)은 바뀌지 않아 1.1.0 그대로입니다.
+
+### 바뀜
+
+- 웹 API 클라이언트(`@r0/web-kit`의 `createApi`)와 서버 연결 확인(`probeServer`)의 HTTP 호출을 Fetch API 직접 호출에서 [ky](https://github.com/sindresorhus/ky)로 바꿈. 로그인 토큰은 `beforeRequest` 훅으로 붙이고, 로그인을 실어 보낸 요청이 401이면 `afterResponse` 훅에서 저장한 로그인을 지움. 재시도·기본 제한 시간·HTTP 오류 예외는 꺼서 이전과 같게 동작함(서버 확인 제한 시간 2.5초, 네트워크 오류·오류 응답·응답 형식 검증 그대로). 테스트용 `fetcher` 주입은 ky의 `fetch` 옵션으로 유지. 데모·대체 모드(MSW)와 CSP `connect-src`는 그대로
+- 검색 웹 첫 화면 JS가 약 9 kB(brotli) 늘어남(119.8 → 128.6 kB, 예산 160 kB)
+
 ## [1.1.0] - 2026-11-23
 
 이용자 앱 버전(`pubspec.yaml`·정보 화면)도 1.1.0으로 맞춥니다. 직전 `[Unreleased]`에 모아 둔 변경(YES24 검색·책소개·표지·음반 자료·장서 다양성)과 이번 RSS·대화 스트리밍을 한 릴리스로 묶었습니다.
