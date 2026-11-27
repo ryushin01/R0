@@ -48,7 +48,7 @@ class R0App extends StatelessWidget {
   Widget build(BuildContext context) {
     final app = Get.find<AppController>();
     return GetMaterialApp(
-      title: 'R0 도서관',
+      title: 'R0 도서관 앱',
       debugShowCheckedModeBanner: false,
       theme: buildTheme(),
       locale: const Locale('ko', 'KR'),

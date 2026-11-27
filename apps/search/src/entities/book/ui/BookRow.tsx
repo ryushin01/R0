@@ -14,6 +14,8 @@ export function BookRow({ book }: { book: BookSummary }) {
         title={book.title}
         author={book.author}
         kdc={book.kdc}
+        category={book.category}
+        seed={book.isbn13}
         kind={book.kind}
         coverUrl={book.coverUrl}
         decorative

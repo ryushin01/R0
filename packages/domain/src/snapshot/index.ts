@@ -37,7 +37,7 @@ const yes24Schema = z.object({
   sourceUrl: z.nullable(z.string()),
 });
 
-// 장서 확대(`pnpm snapshot:expansion`): 도서·음반 모두 같은 모양. 표지가 없으면 기본 썸네일을 쓴다.
+// 장서 확대(`pnpm snapshot:expansion`): 도서·음반 모두 같은 모양. 표지가 없으면 생성 표지를 쓴다.
 const expansionSchema = z.object({
   kind: z.enum(["book", "music"]),
   isbn13: z.string().check(z.regex(/^\d{13}$/)),

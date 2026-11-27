@@ -572,6 +572,9 @@ importers:
       '@fontsource/exo-2':
         specifier: ^5.3.0
         version: 5.3.0
+      '@r0/domain':
+        specifier: workspace:*
+        version: link:../domain
       '@vanilla-extract/css':
         specifier: ^1.21.3
         version: 1.21.3

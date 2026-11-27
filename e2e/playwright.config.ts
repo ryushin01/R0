@@ -16,10 +16,14 @@ export default defineConfig({
   reporter: process.env.CI ? [["github"], ["list"]] : "list",
   use: { locale: "ko-KR", timezoneId: "Asia/Seoul", trace: "retain-on-failure" },
   projects: [
-    { name: "web", testIgnore: /offline|mobile|responsive/, use: { ...devices["Desktop Chrome"] } },
-    { name: "web-mobile", testMatch: /responsive/, use: { ...devices["Pixel 7"] } },
-    { name: "offline", testMatch: /offline/, use: { ...devices["Desktop Chrome"] } },
-    { name: "mobile", testMatch: /mobile/, use: { ...devices["Pixel 7"] } },
+    {
+      name: "web",
+      testIgnore: /(offline|mobile|responsive)\.spec\.ts$/,
+      use: { ...devices["Desktop Chrome"] },
+    },
+    { name: "web-mobile", testMatch: /responsive\.spec\.ts$/, use: { ...devices["Pixel 7"] } },
+    { name: "offline", testMatch: /offline\.spec\.ts$/, use: { ...devices["Desktop Chrome"] } },
+    { name: "mobile", testMatch: /mobile\.spec\.ts$/, use: { ...devices["Pixel 7"] } },
   ],
   webServer: [
     {

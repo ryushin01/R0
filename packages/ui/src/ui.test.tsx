@@ -36,9 +36,9 @@ describe("공통 화면 요소", () => {
     expect(input).toHaveAccessibleDescription("숫자 8자리 형식이 틀립니다.");
   });
 
-  it("표지 주소가 없으면 기본 썸네일를, 있으면 출처와 함께 그림을 보인다", () => {
+  it("표지 주소가 없으면 생성 표지를, 있으면 출처와 함께 그림을 보인다", () => {
     const { rerender } = render(<BookCover title="흰" author="한강" kdc="800" />);
-    expect(screen.getByRole("img", { name: "「흰」 기본 표지" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "「흰」 생성 표지" })).toBeInTheDocument();
     rerender(
       <BookCover
         title="흰"
@@ -69,7 +69,7 @@ describe("공통 화면 요소", () => {
     );
   });
 
-  it("표지 그림을 받지 못하면 기본 썸네일로 대신한다", () => {
+  it("표지 그림을 받지 못하면 생성 표지로 대신한다", () => {
     render(
       <BookCover
         title="흰"
@@ -80,7 +80,44 @@ describe("공통 화면 요소", () => {
       />,
     );
     fireEvent.error(screen.getByRole("img", { name: "「흰」 표지" }));
-    expect(screen.getByRole("img", { name: "「흰」 기본 표지" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "「흰」 생성 표지" })).toBeInTheDocument();
+  });
+
+  it("생성 표지는 책(seed)마다 무늬가 다르고 분야가 같으면 바탕색이 같다", () => {
+    const { container } = render(
+      <>
+        <BookCover
+          title="가"
+          author="갑"
+          kdc="800"
+          category="추리소설"
+          seed="9788960177758"
+          decorative
+        />
+        <BookCover
+          title="나"
+          author="을"
+          kdc="800"
+          category="추리소설"
+          seed="9788960177789"
+          decorative
+        />
+        <BookCover
+          title="다"
+          author="병"
+          kdc="800"
+          category="추리소설"
+          seed="9788936433598"
+          decorative
+        />
+      </>,
+    );
+    const covers = [...container.querySelectorAll("[data-pattern]")];
+    expect(covers).toHaveLength(3);
+    const markup = new Set(covers.map((c) => c.querySelector("svg")?.innerHTML));
+    expect(markup.size).toBe(3);
+    const styles = new Set(covers.map((c) => c.getAttribute("style")));
+    expect(styles.size).toBe(1);
   });
 
   it("폭 조절 손잡이는 창 나누기 역할과 값·범위·조절 대상을 알린다", () => {
@@ -92,6 +129,43 @@ describe("공통 화면 요소", () => {
     expect(handle).toHaveAttribute("aria-valuemax", "360");
     expect(handle).toHaveAttribute("aria-controls", "side");
     expect(handle).toHaveAttribute("tabindex", "0");
+  });
+
+  it("생성 표지는 책(seed)마다 무늬가 다르고 분야가 같으면 바탕색이 같다", () => {
+    const { container } = render(
+      <>
+        <BookCover
+          title="가"
+          author="갑"
+          kdc="800"
+          category="추리소설"
+          seed="9788960177758"
+          decorative
+        />
+        <BookCover
+          title="나"
+          author="을"
+          kdc="800"
+          category="추리소설"
+          seed="9788960177789"
+          decorative
+        />
+        <BookCover
+          title="다"
+          author="병"
+          kdc="800"
+          category="추리소설"
+          seed="9788936433598"
+          decorative
+        />
+      </>,
+    );
+    const covers = [...container.querySelectorAll("[data-pattern]")];
+    expect(covers).toHaveLength(3);
+    const markup = new Set(covers.map((c) => c.querySelector("svg")?.innerHTML));
+    expect(markup.size).toBe(3);
+    const styles = new Set(covers.map((c) => c.getAttribute("style")));
+    expect(styles.size).toBe(1);
   });
 
   it("폭 조절 손잡이는 ←/→(Shift는 크게)·Home/End·Enter로 조절하고 범위를 넘지 않는다", async () => {
@@ -112,6 +186,43 @@ describe("공통 화면 요소", () => {
     expect(handle).toHaveAttribute("aria-valuenow", "184");
     await user.keyboard("{Enter}");
     expect(handle).toHaveAttribute("aria-valuenow", "232");
+  });
+
+  it("생성 표지는 책(seed)마다 무늬가 다르고 분야가 같으면 바탕색이 같다", () => {
+    const { container } = render(
+      <>
+        <BookCover
+          title="가"
+          author="갑"
+          kdc="800"
+          category="추리소설"
+          seed="9788960177758"
+          decorative
+        />
+        <BookCover
+          title="나"
+          author="을"
+          kdc="800"
+          category="추리소설"
+          seed="9788960177789"
+          decorative
+        />
+        <BookCover
+          title="다"
+          author="병"
+          kdc="800"
+          category="추리소설"
+          seed="9788936433598"
+          decorative
+        />
+      </>,
+    );
+    const covers = [...container.querySelectorAll("[data-pattern]")];
+    expect(covers).toHaveLength(3);
+    const markup = new Set(covers.map((c) => c.querySelector("svg")?.innerHTML));
+    expect(markup.size).toBe(3);
+    const styles = new Set(covers.map((c) => c.getAttribute("style")));
+    expect(styles.size).toBe(1);
   });
 
   it("폭 조절 손잡이는 포인터로 끌면 폭이 바뀌고, 더블클릭하면 기본 폭으로 돌아간다", async () => {

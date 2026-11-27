@@ -24,7 +24,7 @@ test("이용자 앱: 데모 안내 → 이용자로 둘러보기 → 피드·내
   });
   await page.goto(BASE);
   await expect(page).toHaveTitle("R0 도서관 앱");
-  await expect(page.getByText(/공개 데모입니다/)).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText(/공개 데모입니다/).first()).toBeVisible({ timeout: 30_000 });
   await page.getByRole("button", { name: "이용자로 둘러보기" }).click();
   await expect(page.getByText(/12월 정기 휴관 안내/)).toBeVisible();
   await page
@@ -33,5 +33,31 @@ test("이용자 앱: 데모 안내 → 이용자로 둘러보기 → 피드·내
     .first()
     .click();
   await expect(page.getByText(/빌린 책 3\/5/)).toBeVisible();
+
+  // 검색 → 상세: 표지 그림을 받지 못하므로 생성 표지가 보인다.
+  await page
+    .getByRole("tab", { name: /검색/ })
+    .or(page.getByRole("button", { name: /^검색$/ }))
+    .first()
+    .click();
+  const first = page
+    .getByRole("button", { name: /채식주의자, 한강/ })
+    .or(page.getByText(/채식주의자, 한강/))
+    .first();
+  await page.getByRole("textbox", { name: "장서 검색" }).fill("채식주의자");
+  await page.keyboard.press("Enter");
+  await first.click();
+  await expect(page.getByRole("img", { name: "「채식주의자」 생성 표지" })).toBeVisible({
+    timeout: 15_000,
+  });
+  await page.goBack();
+
+  // 사서 문의(대화): 데모 대화가 보인다.
+  await page
+    .getByRole("tab", { name: /대화/ })
+    .or(page.getByRole("button", { name: /^대화$/ }))
+    .first()
+    .click();
+  await expect(page.getByRole("textbox", { name: "보낼 메시지" })).toBeVisible();
   expect(external).toEqual([]);
 });
