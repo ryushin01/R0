@@ -14,6 +14,30 @@ export const sider = style({
   borderRight: `1px solid ${vars.color.line}`,
   minHeight: "100%",
 });
+/** 좁은 화면에서 펼친 메뉴: 본문을 누르지 않고 왼쪽 위에 겹치는 서랍 */
+export const drawer = style({
+  selectors: {
+    [`${sider}&`]: {
+      position: "fixed",
+      insetBlock: 0,
+      insetInlineStart: 0,
+      zIndex: 20,
+      maxWidth: "calc(100vw - 48px)",
+      overflowY: "auto",
+      boxShadow: "8px 0 32px rgba(0,0,0,0.6)",
+    },
+  },
+});
+export const passthrough = style({ display: "contents" });
+export const backdrop = style({
+  position: "fixed",
+  inset: 0,
+  zIndex: 19,
+  background: "rgba(2,4,6,0.6)",
+});
+export const drawerClose = style({ margin: "16px 20px 0" });
+/** 머리글 왼쪽 끝의 메뉴 열기 단추(좁은 화면에서만) */
+export const menuToggle = style({ marginInlineEnd: "auto", minHeight: "44px" });
 /** 사이드바 오른쪽 경계에 걸친 폭 조절 손잡이(맞힘 영역 24px의 가운데가 경계선) */
 export const resize = style({
   selectors: {

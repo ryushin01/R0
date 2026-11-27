@@ -8,7 +8,7 @@ import {
   visuallyHidden,
 } from "@r0/ui";
 import { Badge, Button, Layout, Menu } from "antd";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 
 import { BackendStatus, useCurrentUser, useSessions } from "@/shared/api";
@@ -31,7 +31,11 @@ const MENU = [
   { key: "/notices", label: "소식" },
 ];
 
-/** 사서 콘솔 틀: 왼쪽 메뉴(경계 손잡이로 폭 조절, 좁은 화면은 접힘), 머리글(사서 이름·로그아웃), 본문 */
+/**
+ * 사서 콘솔 틀: 왼쪽 메뉴(경계 손잡이로 폭 조절), 머리글(사서 이름·로그아웃), 본문.
+ * 좁은 화면(lg 아래)에서는 메뉴를 접고 머리글의 "메뉴" 단추로 서랍처럼 띄운다. antd 기본 접힘 단추는
+ * 본문 머리글을 덮고 키보드로 닿지 않아 쓰지 않는다.
+ */
 export function AdminLayout({ children, unread = 0 }: { children: ReactNode; unread?: number }) {
   const location = useLocation();
   const navigate = useNavigate();
@@ -39,6 +43,25 @@ export function AdminLayout({ children, unread = 0 }: { children: ReactNode; unr
   const sessions = useSessions();
   const [width, setWidth] = useSidebarWidth();
   const [collapsed, setCollapsed] = useState(false);
+  // 좁은 화면 여부(antd 중단점 lg). 이때 메뉴는 본문 위에 겹치는 서랍이 된다.
+  const [narrow, setNarrow] = useState(false);
+  const drawerOpen = narrow && !collapsed;
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const wasOpen = useRef(false);
+
+  // 서랍을 열면 닫기 단추로, 닫으면 "메뉴" 단추로 초점을 옮긴다. Escape로 닫는다.
+  useEffect(() => {
+    if (drawerOpen) closeRef.current?.focus();
+    else if (wasOpen.current) toggleRef.current?.focus();
+    wasOpen.current = drawerOpen;
+    if (!drawerOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setCollapsed(true);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [drawerOpen]);
   const selected = MENU.filter((m) =>
     m.key === "/" ? location.pathname === "/" : location.pathname.startsWith(m.key),
   ).map((m) => m.key);
@@ -49,17 +72,31 @@ export function AdminLayout({ children, unread = 0 }: { children: ReactNode; unr
       <CrtFilters />
       <Starfield horizon={false} density={120} />
       <div className={s.shell}>
-        <BackendStatus />
+        {/* 서랍이 열린 동안 가려진 안내 띠에 초점이 가지 않게 한다(감싸개는 레이아웃에 끼지 않음). */}
+        <div className={s.passthrough} inert={drawerOpen}>
+          <BackendStatus />
+        </div>
         <Layout className={s.layout}>
           <Layout.Sider
             id={SIDER_ID}
             breakpoint="lg"
+            collapsible
+            collapsed={collapsed}
             collapsedWidth={0}
+            trigger={null}
             width={width}
             onCollapse={setCollapsed}
-            className={s.sider}
+            onBreakpoint={setNarrow}
+            className={drawerOpen ? `${s.sider} ${s.drawer}` : s.sider}
             theme="dark"
+            // 폭 0으로 접힌 메뉴 안 링크가 보이지 않는데 Tab으로 닿지 않게 한다.
+            inert={collapsed}
           >
+            {drawerOpen ? (
+              <Button ref={closeRef} className={s.drawerClose} onClick={() => setCollapsed(true)}>
+                메뉴 닫기
+              </Button>
+            ) : null}
             <Link to="/" className={s.brand}>
               <Logo size={44} />
               <span className={s.brandText}>
@@ -74,7 +111,10 @@ export function AdminLayout({ children, unread = 0 }: { children: ReactNode; unr
                 theme="dark"
                 mode="inline"
                 selectedKeys={selected}
-                onClick={({ key }) => void navigate(key)}
+                onClick={({ key }) => {
+                  if (narrow) setCollapsed(true);
+                  void navigate(key);
+                }}
                 items={MENU.map((m) => ({
                   key: m.key,
                   label:
@@ -100,7 +140,7 @@ export function AdminLayout({ children, unread = 0 }: { children: ReactNode; unr
                 {LOGO_CREDIT.text}
               </a>
             </div>
-            {collapsed ? null : (
+            {collapsed || narrow ? null : (
               <ResizeHandle
                 className={s.resize}
                 value={width}
@@ -113,8 +153,22 @@ export function AdminLayout({ children, unread = 0 }: { children: ReactNode; unr
               />
             )}
           </Layout.Sider>
-          <Layout className={s.inner}>
+          {drawerOpen ? (
+            <div className={s.backdrop} aria-hidden="true" onClick={() => setCollapsed(true)} />
+          ) : null}
+          <Layout className={s.inner} inert={drawerOpen}>
             <Layout.Header className={s.header}>
+              {narrow ? (
+                <Button
+                  ref={toggleRef}
+                  className={s.menuToggle}
+                  aria-expanded={!collapsed}
+                  aria-controls={SIDER_ID}
+                  onClick={() => setCollapsed(false)}
+                >
+                  메뉴
+                </Button>
+              ) : null}
               <span className={s.who}>{user ? `${user.name} · 근무 중` : ""}</span>
               <Button
                 onClick={() => {

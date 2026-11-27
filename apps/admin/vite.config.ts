@@ -19,7 +19,7 @@ export default defineConfig({
     setupFiles: ["./src/shared/lib/test-setup.ts"],
     include: ["src/**/*.test.{ts,tsx}"],
     coverage: coverage(
-      { lines: 8, statements: 8, functions: 6, branches: 6 },
+      { lines: 14, statements: 15, functions: 11, branches: 16 },
       { exclude: ["src/main.tsx"] },
     ),
   },
