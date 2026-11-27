@@ -20,7 +20,7 @@
 
 ### 바뀜
 
-- CI: 작업마다 `pnpm check <단계>`를 부름. 바뀐 경로로 웹·앱 작업을 고름, PR 정적 검사는 `turbo --affected`, `.turbo`·Vite·Storybook·Flutter pub 캐시, build·e2e는 Playwright 공식 컨테이너(브라우저 내려받기 없음), build의 데모 빌드를 E2E·Lighthouse가 다시 씀(`E2E_PREBUILT=1`), E2E를 두 조각으로 나눔, 실패할 때만 리포트·차이 이미지·Lighthouse 결과를 올림(7일)
+- CI: 작업마다 `pnpm check <단계>`를 부름. 바뀐 경로로 웹·앱 작업을 고름, PR 정적 검사는 `turbo --affected`, `.turbo`·Vite·Storybook·Flutter pub 캐시, build·e2e는 Playwright 공식 컨테이너(브라우저 내려받기 없음), build의 데모 빌드를 E2E·Lighthouse가 다시 씀(`E2E_PREBUILT=1`), E2E를 세 조각으로 나누고 CI 작업자를 2→3으로, 실패할 때만 리포트·차이 이미지·Lighthouse 결과를 올림(7일)
 - ESLint: 이름 있는 스크롤 영역(`role="region"`)은 `tabIndex={0}`을 허용
 
 ### 수정

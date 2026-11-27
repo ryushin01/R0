@@ -109,7 +109,7 @@ test.describe("어드민", () => {
       await page.goto(`${ADMIN}${path}`);
       await waitForBoot(page);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-      await expect(page.locator('tbody tr:not([aria-hidden="true"])').first()).toBeVisible();
+      await expect(page.locator("tbody tr[data-row-key]").first()).toBeVisible();
       await snap(page, name);
     });
   }

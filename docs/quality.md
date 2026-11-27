@@ -6,7 +6,7 @@ CI와 같은 검사를 `pnpm check`(`scripts/check.mjs`) 하나로 돌립니다.
 | ----------------------- | --------------------------------------------------------------------------- | ------------------- |
 | `pnpm check static`     | 보안 감사·ESLint·Steiger·Prettier·tsc·Vitest 커버리지(기준선)와 커버리지 표 | `check`             |
 | `pnpm check build`      | 스토리 axe(오류면 실패)·빌드(`VITE_DEMO_MODE=1`)·번들 크기 예산             | `build`(컨테이너)   |
-| `pnpm check e2e`        | Playwright `web`·`web-mobile`·`offline`·`visual`·`visual-mobile`            | `e2e (1/2)`·`(2/2)` |
+| `pnpm check e2e`        | Playwright `web`·`web-mobile`·`offline`·`visual`·`visual-mobile`            | `e2e (1/3)`~`(3/3)` |
 | `pnpm check lighthouse` | Lighthouse CI(결과는 `.lighthouseci`에 파일로만)                            | `lighthouse`        |
 | `pnpm check flutter`    | `dart format`·`flutter analyze`·`flutter test --coverage`(기준선)           | `flutter`           |
 
@@ -37,4 +37,4 @@ CI와 같은 검사를 `pnpm check`(`scripts/check.mjs`) 하나로 돌립니다.
 
 - 캐시: pnpm 저장소(setup-node), `.turbo`(로컬 캐시, 원격 캐시 토큰 없음), Vite·Storybook 캐시, Flutter SDK·pub. 브라우저는 Playwright 공식 이미지에 들어 있어 내려받지 않습니다
 - `concurrency`로 같은 브랜치의 이전 실행을 취소하고, 바뀐 경로로 작업을 고릅니다(앱만 바뀌면 웹 작업 생략, 웹만 바뀌면 Flutter 생략, Markdown만 바뀌면 모두 생략)
-- PR의 정적 검사는 `turbo --affected`, build 작업의 데모 빌드(`dist`)를 E2E(`E2E_PREBUILT=1`)·Lighthouse가 다시 쓰고, E2E는 두 조각(`--shard`)으로 동시에 돕니다
+- PR의 정적 검사는 `turbo --affected`, build 작업의 데모 빌드(`dist`)를 E2E(`E2E_PREBUILT=1`)·Lighthouse가 다시 쓰고, E2E는 세 조각(`--shard`, CI 작업자 3)으로 동시에 돕니다

@@ -48,7 +48,7 @@ R0(Read Zero)는 도서관 장서 관리 서비스입니다. 자세한 내용은
 | `pnpm bench:api`                       | API 부하(autocannon, 로컬 PGlite만. 운영 서버·DB 금지)                         |
 
 - 앱 E2E(`mobile` 프로젝트)는 `apps/mobile/build/web`이 있으면 바깥 네트워크를 막고 휴대폰 크기로 검사합니다(`flutter build web --base-href /R0/ --dart-define=R0_DEMO=true --no-web-resources-cdn`)
-- CI(`.github/workflows/ci.yml`): 작업마다 `pnpm check <단계>`를 부릅니다. check / build(Playwright 컨테이너, dist를 E2E·Lighthouse가 다시 씀) / e2e 두 조각 / lighthouse / flutter. 바뀐 경로로 웹·앱 작업을 고르고 Markdown만 바뀌면 모두 건너뜁니다. 실패할 때만 리포트·차이 이미지를 올립니다(7일)
+- CI(`.github/workflows/ci.yml`): 작업마다 `pnpm check <단계>`를 부릅니다. check / build(Playwright 컨테이너, dist를 E2E·Lighthouse가 다시 씀) / e2e 세 조각 / lighthouse / flutter. 바뀐 경로로 웹·앱 작업을 고르고 Markdown만 바뀌면 모두 건너뜁니다. 실패할 때만 리포트·차이 이미지를 올립니다(7일)
 - 오프라인: `offline` 프로젝트가 localhost 밖 요청을 모두 막고 화면이 뜨는지, 서버 주소가 닿지 않는 빌드(4183)가 대체 안내(`role="status"`)와 함께 동작하는지 봅니다. 외부 의존을 늘리면 대체 방식도 함께 둡니다(`docs/offline.md`)
 - 예산: 검색 웹 첫 JS 160 kB·CSS 30 kB, 어드민 첫 JS 70 kB(brotli). Lighthouse 성능 0.9·접근성 1·권장 0.9·SEO 0.9(어드민 SEO 제외)
 - 테스트 원칙(Testing Library): 사용자가 보는 동작을 역할·이름(`getByRole`)으로 검사. 버그를 고치면 먼저 실패하는 테스트를 넣습니다

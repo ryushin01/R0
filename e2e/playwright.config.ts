@@ -25,7 +25,7 @@ export default defineConfig({
   expect: { timeout: 15_000 },
   fullyParallel: true,
   // 테스트마다 브라우저 안에서 PGlite를 새로 띄우므로 동시 실행 수를 줄인다.
-  workers: process.env.CI ? 2 : 4,
+  workers: process.env.CI ? 3 : 4,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI
