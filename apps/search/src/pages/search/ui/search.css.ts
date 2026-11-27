@@ -84,4 +84,13 @@ export const pageLink = style({
   },
 });
 
+/** 쪽 번호 사이를 줄인 자리(…) */
+export const gap = style({
+  display: "inline-grid",
+  placeItems: "center",
+  minWidth: "24px",
+  minHeight: vars.size.tap,
+  color: vars.color.textDim,
+});
+
 export const list = style({ listStyle: "none", margin: 0, padding: 0 });

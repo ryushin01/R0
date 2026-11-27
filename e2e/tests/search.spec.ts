@@ -21,6 +21,21 @@ test.describe("도서관 내부 검색 웹(데모)", () => {
     await expect(page.getByRole("link", { name: "본문 바로가기" })).toBeFocused();
   });
 
+  test("분야(장르) 필터: 추리소설만 보고, 음반에서 마크툽 Red Moon을 찾는다", async ({ page }) => {
+    await freshStart(page, `${BASE}/search`);
+    await page.getByRole("combobox", { name: "분야(장르)" }).selectOption("추리소설");
+    await expect(page).toHaveURL(/category=/);
+    await expect(page.getByRole("heading", { name: /검색 결과 \d+권/ })).toBeVisible();
+    await expectNoA11yViolations(page);
+    await page.goto(
+      `${BASE}/search?${new URLSearchParams({ q: "히가시노", category: "추리소설" })}`,
+    );
+    await expect(page.getByRole("link", { name: "용의자 X의 헌신" })).toBeVisible();
+    await expect(page.getByRole("combobox", { name: "분야(장르)" })).toHaveValue("추리소설");
+    await page.goto(`${BASE}/search?q=${encodeURIComponent("To You My Light")}&kind=music`);
+    await expect(page.getByRole("link", { name: "Red Moon: To You My Light" })).toBeVisible();
+  });
+
   test("검색 → 분류·대출 가능 필터 → 상세", async ({ page }) => {
     await freshStart(page, `${BASE}/`);
     await page.getByRole("searchbox", { name: "장서 검색" }).fill("한강");

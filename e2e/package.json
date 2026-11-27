@@ -1,6 +1,6 @@
 {
   "name": "@r0/e2e",
-  "version": "1.1.2",
+  "version": "1.2.0",
   "private": true,
   "type": "module",
   "description": "세 화면 축 E2E(Playwright·axe). 데모 빌드와 서버가 끊긴 대체 빌드를 띄워 검사한다.",

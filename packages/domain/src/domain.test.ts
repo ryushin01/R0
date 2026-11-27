@@ -4,7 +4,7 @@ import { yes24ProductUrl } from "./cover.ts";
 import { callNumber, initialConsonant, KDC_CLASSES, kdcClass } from "./kdc.ts";
 import { kindLabels } from "./kind.ts";
 import { daysLeft, dueDate, overdueDays } from "./rules.ts";
-import { clientEventSchema, parseJson, serverEventSchema } from "./schemas.ts";
+import { clientEventSchema, parseJson, serverEventSchema, sourceLabel } from "./schemas.ts";
 import { holdingBooks, snapshotBooks } from "./snapshot/index.ts";
 
 describe("분류·청구기호", () => {
@@ -87,6 +87,40 @@ describe("스냅숏", () => {
     const music = holdingBooks.filter((b) => b.kind === "music");
     expect(music.length).toBeGreaterThanOrEqual(8);
     expect(music.every((b) => b.kdc === "600" && /^\d{13}$/.test(b.isbn13))).toBe(true);
+  });
+
+  it("장서 확대: 추리소설·판타지·SF·라이트노벨을 크게 늘리고 음반은 MusicBrainz(CC0) 서지를 쓴다", () => {
+    for (const category of ["추리소설", "판타지소설", "SF소설", "라이트노벨"]) {
+      expect(
+        holdingBooks.filter((b) => b.category === category).length,
+        category,
+      ).toBeGreaterThanOrEqual(20);
+    }
+    expect(holdingBooks.length).toBeGreaterThanOrEqual(450);
+    const fromMusicBrainz = holdingBooks.filter((b) => b.source === "musicbrainz");
+    expect(fromMusicBrainz.length).toBeGreaterThanOrEqual(50);
+    expect(
+      fromMusicBrainz.every(
+        (b) => b.kind === "music" && b.sourceUrl?.startsWith("https://musicbrainz.org/release/"),
+      ),
+    ).toBe(true);
+  });
+
+  it("마크툽(MAKTUB)의 Red Moon : To You My Light를 장서로 가진다", () => {
+    const album = holdingBooks.find((b) => b.title === "Red Moon: To You My Light");
+    expect(album).toMatchObject({
+      kind: "music",
+      author: "마크툽",
+      isbn13: "0190295400712",
+      publisher: "MAKTUB Company",
+      pubYear: 2019,
+      source: "musicbrainz",
+    });
+  });
+
+  it("서지 출처 이름을 화면 문구로 바꾼다", () => {
+    expect(sourceLabel("musicbrainz")).toBe("MusicBrainz (CC0)");
+    expect(sourceLabel("openlibrary")).toBe("Open Library (CC0)");
   });
 
   it("서지 정보만 담고 ISBN이 겹치지 않는다", () => {

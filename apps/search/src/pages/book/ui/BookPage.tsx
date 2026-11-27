@@ -1,5 +1,5 @@
 import type { CopyStatus } from "@r0/domain";
-import { kdcClass, kindLabels, yes24ProductUrl } from "@r0/domain";
+import { kdcClass, kindLabels, sourceLabel, yes24ProductUrl } from "@r0/domain";
 import { BookCover, visuallyHidden } from "@r0/ui";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "react-router";
@@ -230,13 +230,7 @@ export function BookPage() {
         서지 정보 출처:{" "}
         {b.sourceUrl ? (
           <a href={b.sourceUrl} rel="noreferrer" target="_blank">
-            {b.source === "yes24"
-              ? "YES24"
-              : b.source === "aladin"
-                ? "알라딘(서비스 종료)"
-                : b.source === "openlibrary"
-                  ? "Open Library (CC0)"
-                  : "도서관 직접 입력"}
+            {sourceLabel(b.source)}
             <span className={visuallyHidden}> (새 창)</span>
           </a>
         ) : (

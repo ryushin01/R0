@@ -16,6 +16,11 @@ export function HomePage() {
     queryKey: keys.shelves,
     queryFn: () => api.search({ size: 100, sort: "popular" }),
   });
+  // 서가별 권수는 위 100권이 아니라 전체 장서에서 센다(분류·분야 패싯).
+  const available = useQuery({
+    queryKey: [...keys.shelves, "available"],
+    queryFn: () => api.search({ size: 1, available: true }),
+  });
   const arrivals = useQuery({ queryKey: keys.newArrivals, queryFn: () => api.newArrivals() });
   const feed = useQuery({ queryKey: keys.feed, queryFn: () => api.feed() });
   const total = all.data?.total;
@@ -48,6 +53,8 @@ export function HomePage() {
       {all.data ? (
         <ShelfScenes
           books={all.data.items}
+          facets={all.data.facets}
+          availableFacets={available.data?.facets}
           newArrivals={arrivals.data ?? []}
           feed={feed.data ?? []}
         />

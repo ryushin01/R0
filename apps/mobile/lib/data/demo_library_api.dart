@@ -76,6 +76,14 @@ class DemoLibraryApi implements LibraryApi {
       if (query.available && (b['availableCopies'] as num? ?? 0) <= 0) return false;
       return true;
     }).toList();
+    // 분야(장르)별 권수는 분야 조건을 빼고 센다(서버와 같음). 많은 순, 같으면 이름순
+    final counts = <String, int>{};
+    for (final b in hits) {
+      counts.update('${b['category']}', (n) => n + 1, ifAbsent: () => 1);
+    }
+    final categories = [for (final e in counts.entries) CategoryCount(e.key, e.value)]
+      ..sort((a, b) => b.count != a.count ? b.count - a.count : a.name.compareTo(b.name));
+    if (query.category.isNotEmpty) hits = hits.where((b) => b['category'] == query.category).toList();
     int byNum(Json a, Json b, String k) => ((b[k] as num? ?? 0) - (a[k] as num? ?? 0)).toInt();
     int byTitle(Json a, Json b) => '${a['title']}'.compareTo('${b['title']}');
     switch (query.sort) {
@@ -108,7 +116,14 @@ class DemoLibraryApi implements LibraryApi {
     const size = 20;
     final total = hits.length;
     hits = hits.skip((query.page - 1) * size).take(size).toList();
-    return _later(SearchPage(items: hits.map(BookSummary.fromJson).toList(), total: total, page: query.page));
+    return _later(
+      SearchPage(
+        items: hits.map(BookSummary.fromJson).toList(),
+        total: total,
+        page: query.page,
+        categories: categories,
+      ),
+    );
   }
 
   Json _book(String id) =>

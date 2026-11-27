@@ -99,6 +99,7 @@ class HttpLibraryApi implements LibraryApi {
         query: {
           if (q.q.isNotEmpty) 'q': q.q,
           if (q.kdc.isNotEmpty) 'kdc': q.kdc.join(','),
+          if (q.category.isNotEmpty) 'category': q.category,
           if (q.yearFrom != null) 'yearFrom': q.yearFrom,
           if (q.yearTo != null) 'yearTo': q.yearTo,
           if (q.available) 'available': '1',

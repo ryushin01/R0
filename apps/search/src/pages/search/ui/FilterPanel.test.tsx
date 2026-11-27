@@ -9,13 +9,21 @@ const state: SearchState = {
   q: "",
   kind: "",
   kdc: [],
+  category: "",
   yearFrom: "",
   yearTo: "",
   available: false,
   sort: "relevance",
   page: 3,
 };
-const facets = { kdc: [{ code: "800", count: 80 }], decades: [{ decade: 2010, count: 12 }] };
+const facets = {
+  kdc: [{ code: "800", count: 80 }],
+  decades: [{ decade: 2010, count: 12 }],
+  categories: [
+    { name: "추리소설", count: 30 },
+    { name: "라이트노벨", count: 20 },
+  ],
+};
 
 describe("검색 필터", () => {
   it("분류를 고르면 첫 쪽부터 다시 찾는다", async () => {
@@ -23,6 +31,17 @@ describe("검색 필터", () => {
     render(<FilterPanel state={state} facets={facets} onChange={onChange} />);
     await userEvent.click(screen.getByRole("checkbox", { name: /800 문학/ }));
     expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ kdc: ["800"], page: 1 }));
+  });
+
+  it("분야(장르)를 고르면 첫 쪽부터 다시 찾는다", async () => {
+    const onChange = vi.fn();
+    render(<FilterPanel state={state} facets={facets} onChange={onChange} />);
+    const select = screen.getByRole("combobox", { name: "분야(장르)" });
+    expect(screen.getByRole("option", { name: "추리소설 (30)" })).toBeInTheDocument();
+    await userEvent.selectOptions(select, "라이트노벨");
+    expect(onChange).toHaveBeenCalledWith(
+      expect.objectContaining({ category: "라이트노벨", page: 1 }),
+    );
   });
 
   it("연도가 거꾸로면 오류를 알리고 적용하지 않는다", async () => {

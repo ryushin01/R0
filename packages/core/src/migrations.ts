@@ -141,6 +141,16 @@ alter table books add column kind text not null default 'book' check (kind in ('
 create index books_kind_idx on books (kind)
 `,
   },
+  {
+    id: 5,
+    name: "books_source_musicbrainz",
+    // 음반 서지를 MusicBrainz(CC0)에서 가져와 출처에 musicbrainz를 더한다. 분야(장르) 필터용 색인도 둔다.
+    sql: `
+alter table books drop constraint books_source_check;
+alter table books add constraint books_source_check check (source in ('openlibrary', 'aladin', 'yes24', 'musicbrainz', 'manual'));
+create index books_category_idx on books (category)
+`,
+  },
 ];
 
 export async function migrate(db: Db): Promise<number[]> {

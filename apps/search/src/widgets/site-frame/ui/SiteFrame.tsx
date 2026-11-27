@@ -62,7 +62,7 @@ export function SiteFrame({ children }: { children: ReactNode }) {
           {children}
         </main>
         <footer className={s.footer}>
-          <span>R0 © 2026 · 서지 정보 Open Library(CC0)</span>
+          <span>R0 © 2026 · 서지 정보 Open Library·MusicBrainz(CC0), YES24</span>
           <div className={s.footerLinks}>
             <a className={s.footerLink} href={config.appUrl}>
               이용자 앱
