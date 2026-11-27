@@ -1,6 +1,6 @@
 {
   "name": "@r0/api",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "private": true,
   "type": "module",
   "description": "R0 API 서버(Fastify 5). PostgreSQL이 없거나 닿지 않으면 PGlite로 대신한다.",
@@ -24,6 +24,7 @@
     "@r0/core": "workspace:*",
     "@r0/domain": "workspace:*",
     "fastify": "^5.12.8",
+    "ky": "^2.2.0",
     "nodemailer": "^10.6.1",
     "pg": "^8.23.1",
     "sharp": "^0.35.5",

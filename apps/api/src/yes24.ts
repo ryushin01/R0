@@ -1,6 +1,7 @@
 // YES24 Open API(상품 검색). 키가 있을 때만 서버에서 부르고, 실패하면 core가 스냅숏으로 대신한다.
 // 표지는 저장하지 않고 YES24 이미지 주소를 출처 표기·상품 링크와 함께 보여 준다(YES24 이용 조건).
 import type { CatalogItem, CatalogSource } from "@r0/core";
+import ky from "ky";
 import * as z from "zod/mini";
 
 const itemSchema = z.object({
@@ -99,8 +100,16 @@ export function cleanAuthor(author: string): string {
 export function yes24Catalog(
   apiKey: string,
   timeoutMs: number,
-  fetcher: typeof fetch = fetch,
+  fetcher: typeof fetch = (...a) => fetch(...a),
 ): CatalogSource {
+  // 모든 요청에 키와 제한 시간을 둔다. 재시도와 HTTP 오류 예외는 끄고 상태 코드를 아래에서 직접 본다.
+  const http = ky.create({
+    fetch: fetcher,
+    headers: { "X-Api-Key": apiKey },
+    timeout: timeoutMs,
+    retry: 0,
+    throwHttpErrors: false,
+  });
   return {
     name: "yes24",
     async search(query, kind) {
@@ -113,10 +122,7 @@ export function yes24Catalog(
         pageSize: "20",
         detail: "Y",
       }).toString();
-      const res = await fetcher(url, {
-        headers: { "X-Api-Key": apiKey },
-        signal: AbortSignal.timeout(timeoutMs),
-      });
+      const res = await http.get(url);
       // 결과가 없으면 404(SEARCH_001)로 답한다. 장애가 아니므로 빈 목록으로 본다.
       if (res.status === 404) return [];
       if (!res.ok) throw new Error(`YES24 응답 ${res.status}`);
@@ -153,10 +159,7 @@ export function yes24Catalog(
     async enrich(isbn13) {
       const url = new URL("https://apis.yes24.com/v1/goods/author");
       url.search = new URLSearchParams({ searchType: "ISBN13", query: isbn13 }).toString();
-      const res = await fetcher(url, {
-        headers: { "X-Api-Key": apiKey },
-        signal: AbortSignal.timeout(timeoutMs),
-      });
+      const res = await http.get(url);
       // 작가 정보가 없으면 404(AUTHOR_404)다. 장애가 아니므로 비워 둔다.
       if (res.status === 404) return { authorBio: null };
       if (!res.ok) throw new Error(`YES24 응답 ${res.status}`);
