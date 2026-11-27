@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 import * as z from "zod/mini";
 
 import { freshStart, waitForBoot } from "./helpers.ts";
@@ -29,13 +29,13 @@ function volatile(page: Page) {
   ];
 }
 
-async function snap(page: Page, name: string) {
+async function snap(page: Page, name: string, extraMask: Locator[] = []) {
   // 글꼴이 모두 실리고 레이아웃이 멈출 때까지 기다린다.
   await page.evaluate(() => document.fonts.ready);
   await expect(page).toHaveScreenshot(`${name}.png`, {
     animations: "disabled",
     caret: "hide",
-    mask: volatile(page),
+    mask: [...volatile(page), ...extraMask],
     maxDiffPixelRatio: 0.01,
   });
 }
@@ -101,10 +101,12 @@ test.describe("어드민", () => {
     await snap(page, "admin-dashboard");
   });
 
-  for (const [path, name] of [
-    ["/books", "admin-books"],
-    ["/loans", "admin-loans"],
-    ["/books/9788936433598", "admin-book"],
+  // 대출 현황 표는 데모 시드가 지금 시각으로 만든 대출일·반납 예정일(D-n)을 보여 준다. 날짜 글자 길이
+  // ("11월 7일"·"11월 27일")가 시각에 따라 바뀌면 화면 밖 열까지 포함해 열 너비가 달라지므로 표 전체를 가린다.
+  for (const [path, name, timeDependentTable] of [
+    ["/books", "admin-books", false],
+    ["/loans", "admin-loans", true],
+    ["/books/9788936433598", "admin-book", false],
   ] as const) {
     test(name, async ({ page }) => {
       await enter(page);
@@ -112,7 +114,7 @@ test.describe("어드민", () => {
       await waitForBoot(page);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await expect(page.locator("tbody tr[data-row-key]").first()).toBeVisible();
-      await snap(page, name);
+      await snap(page, name, timeDependentTable ? [page.getByRole("table")] : []);
     });
   }
 });

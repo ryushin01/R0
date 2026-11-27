@@ -21,7 +21,7 @@ CI와 같은 검사를 `pnpm check`(`scripts/check.mjs`) 하나로 돌립니다.
 ## 시각 회귀
 
 - `e2e/tests/visual.spec.ts`: 검색 웹(첫 화면·검색 결과·상세·로그인·내 서재·404)·어드민(로그인·대시보드·장서·대출·장서 상세)을 데스크톱·모바일로, Storybook의 모든 스토리를 데스크톱으로 `toHaveScreenshot` 비교합니다. 바깥 요청(표지)은 막아 생성 표지로 고정하고, 날짜·시각 글자는 가리며, 동작 줄이기로 별 배경을 멈춥니다
-- 기준 이미지(`e2e/tests/__screenshots__`)는 CI와 같은 Linux에서 만듭니다. macOS·Windows에서는 건너뛰고, `pnpm visual:docker`(비교)·`pnpm visual:update`(기준 다시 만들기)가 Playwright 공식 Docker 이미지에서 돌립니다(colima 가능). CI에서 기준이 없거나 다르면 실패하고 결과물(`playwright-results-*`)에 새 이미지·차이 이미지가 남습니다
+- 기준 이미지(`e2e/tests/__screenshots__`)는 CI와 같은 Linux에서 만듭니다. macOS·Windows에서는 건너뛰고, `pnpm visual:docker`(비교)·`pnpm visual:update`(기준 다시 만들기)가 Playwright 공식 Docker 이미지에서 돌립니다(colima 가능). 저장소가 Docker가 공유하는 경로(colima는 기본으로 홈 아래)에 있어야 하고, 아니면 스크립트가 멈춥니다. CI에서 기준이 없거나 다르면 실패하고 결과물(`playwright-results-*`)에 새 이미지·차이 이미지가 남습니다
 
 ## 성능
 
