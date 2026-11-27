@@ -17,6 +17,12 @@ docker run --rm --ipc=host --init \
   -e CI=1 -e VITE_DEMO_MODE=1 -e E2E_PREBUILT=1 \
   "$image" bash -euo pipefail -c "
     npm i -g pnpm@${pnpm_version} >/dev/null
+    # Docker가 저장소 경로를 공유하지 않으면(예: colima는 기본으로 홈 아래만) /src가 비어 보인다.
+    # 그대로 두면 설치·테스트가 아무것도 하지 않고 성공으로 끝나므로 여기서 멈춘다.
+    if [ ! -f /src/package.json ]; then
+      echo '저장소가 컨테이너 안에서 보이지 않습니다(${root}). Docker가 공유하는 경로(예: 홈 아래)로 옮겨 다시 실행하세요.' >&2
+      exit 2
+    fi
     mkdir /work && cd /src
     tar --exclude=node_modules --exclude=.git --exclude=dist --exclude=dist-e2e --exclude=dist-fallback \
       --exclude=storybook-static --exclude=.turbo --exclude=apps/mobile -cf - . | tar -xf - -C /work
