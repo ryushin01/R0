@@ -1,5 +1,6 @@
 import { fileURLToPath } from "node:url";
 
+import { coverage } from "@r0/config/coverage";
 import { vanillaExtract } from "@r0/config/vanilla-extract";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
@@ -17,5 +18,9 @@ export default defineConfig({
     environment: "jsdom",
     setupFiles: ["./src/shared/lib/test-setup.ts"],
     include: ["src/**/*.test.{ts,tsx}"],
+    coverage: coverage(
+      { lines: 8, statements: 8, functions: 6, branches: 6 },
+      { exclude: ["src/main.tsx"] },
+    ),
   },
 });

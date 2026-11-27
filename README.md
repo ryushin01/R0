@@ -1,6 +1,6 @@
 # R0 (Read Zero)
 
-![version](https://img.shields.io/badge/version-1.3.1-c6f5ff?labelColor=05080b)
+![version](https://img.shields.io/badge/version-1.3.2-c6f5ff?labelColor=05080b)
 
 도서관 장서 관리 서비스입니다. 이용자는 **앱**으로 소식을 보고 책을 찾고 빌린 책·예약을 챙기며 사서에게 묻고, 도서관 안에서는 **검색 웹**으로 장서를 찾고, 사서는 **어드민 웹**에서 대출·반납·예약·장서·이용자·대화를 관리합니다. 실제 서지 정보(도서 Open Library·음반 MusicBrainz, 모두 CC0 스냅숏과 YES24 큐레이션)로 **장서 467종(도서 393권·음반 74장)**을 갖췄습니다. 추리·판타지·SF·라이트노벨부터 한국·일본·영미·유럽 문학, 무협·호러·만화·인문·과학·컴퓨터, 가요·록·팝·재즈·클래식 음반까지 분야(장르)로 찾을 수 있습니다. YES24 Open API 키가 있으면 장서 들이기에서 YES24를 검색합니다(알라딘 Open API는 2026-10-30 종료). 이용자 정보는 모두 가상입니다.
 
@@ -83,12 +83,18 @@ flutter run --dart-define=R0_API_URL=http://10.0.2.2:4000              # 안드�
 ### 검사
 
 ```bash
+pnpm check                   # CI와 같은 검사 전부(단계별: pnpm check static|build|e2e|lighthouse|flutter)
+pnpm coverage                # 커버리지 표(로직 계층 80%·기준선)
+pnpm visual:docker           # 시각 회귀(Linux Docker, 기준 다시 만들기는 visual:update)
+pnpm bench:api               # API 부하(로컬 PGlite만)
 pnpm lint && pnpm format:check && pnpm typecheck && pnpm test
 pnpm test:stories            # 스토리 axe
 VITE_DEMO_MODE=1 pnpm build && pnpm size && pnpm lhci
 pnpm e2e                     # Playwright(먼저 pnpm --filter @r0/e2e exec playwright install chromium)
 cd apps/mobile && flutter analyze && flutter test
 ```
+
+자세한 기준과 CI 구성은 `docs/quality.md`.
 
 ## 오프라인 동작
 

@@ -1,3 +1,4 @@
+import { coverage } from "@r0/config/coverage";
 import { vanillaExtract } from "@r0/config/vanilla-extract";
 import { storybookTest } from "@storybook/addon-vitest/vitest-plugin";
 import react from "@vitejs/plugin-react";
@@ -20,6 +21,7 @@ export default defineConfig({
     ],
   },
   test: {
+    coverage: coverage({ lines: 46, statements: 44, functions: 48, branches: 44 }),
     projects: [
       // 단위 테스트(pnpm test)
       {

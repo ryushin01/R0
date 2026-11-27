@@ -17,6 +17,7 @@
     "typecheck": {},
     "lint": {},
     "test": {},
+    "test:coverage": { "outputs": ["coverage/**"] },
     "test:stories": { "cache": false },
     "size": { "dependsOn": ["build"] },
     "lhci": { "dependsOn": ["build"], "cache": false },

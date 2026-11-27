@@ -24,7 +24,12 @@
     "snapshot:covers": "pnpm --filter @r0/domain snapshot:covers",
     "snapshot:yes24": "pnpm --filter @r0/domain snapshot:yes24",
     "snapshot:expansion": "pnpm --filter @r0/domain snapshot:expansion",
-    "brand": "pnpm --filter @r0/ui brand && pnpm --filter @r0/ui og"
+    "brand": "pnpm --filter @r0/ui brand && pnpm --filter @r0/ui og",
+    "check": "node scripts/check.mjs",
+    "coverage": "turbo run test:coverage && node scripts/coverage-report.mjs",
+    "visual:docker": "bash scripts/visual-docker.sh",
+    "visual:update": "bash scripts/visual-docker.sh --update-snapshots",
+    "bench:api": "pnpm --filter @r0/api bench"
   },
   "devDependencies": {
     "prettier": "^3",
