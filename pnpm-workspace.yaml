@@ -6,3 +6,10 @@ allowBuilds:
   esbuild: true
   sharp: true
   msw: true
+# 개발 도구의 간접 의존성 보안 패치(Dependabot 알림). 앱 묶음에는 들어가지 않는다.
+#  - cross-spawn 7.0.x: ESLint
+#  - glob 13.0.5~14.0.5, minimatch 7~11.0.7: Storybook → @joshwooding/vite-plugin-react-docgen-typescript
+overrides:
+  "cross-spawn@>=7 <7.1.0": ^7.1.0
+  "glob@>=13.0.5 <14.0.6": ^14.0.6
+  "minimatch@>=7 <11.0.8": ^11.0.8
