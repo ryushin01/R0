@@ -4,6 +4,14 @@
 
 ## [Unreleased]
 
+## [1.3.7] - 2026-12-05
+
+개발 도구의 의존성만 바뀝니다. 화면·API·스키마는 바뀌지 않습니다.
+
+### 보안
+
+- 개발 도구가 끌어오던 하위 의존성을 `pnpm-workspace.yaml`의 `overrides`로 고쳐진 버전으로 올림. cross-spawn 7.0.6 → 7.1.2(ESLint, GHSA-ghv9-86vm-4v8m·GHSA-m6qr-m48x-3xhh), glob 13.0.7 → 14.0.6(Storybook 문서 생성 플러그인, GHSA-qxr8-q827-836c), minimatch 10.2.6 → 11.0.9(같은 경로, GHSA-g3hv-75wg-m249·GHSA-c859-jr93-m5j4). `pnpm audit` 알려진 취약점 0건
+
 ## [1.3.6] - 2026-11-27
 
 API(`packages/core`)만 바뀝니다. 스키마는 바뀌지 않습니다.
