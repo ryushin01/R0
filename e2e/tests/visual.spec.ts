@@ -98,7 +98,10 @@ test.describe("어드민", () => {
   test("대시보드", async ({ page }) => {
     await enter(page);
     await expect(page.getByRole("heading", { name: /연체 \d+건/ })).toBeVisible();
-    await snap(page, "admin-dashboard");
+    // '최근 14일 대출' 차트는 오늘을 기준으로 날짜 축과 막대 높이가 날마다 바뀌므로 카드 전체를 가린다.
+    await snap(page, "admin-dashboard", [
+      page.locator(".ant-card").filter({ hasText: "최근 14일 대출" }),
+    ]);
   });
 
   // 대출 현황 표는 데모 시드가 지금 시각으로 만든 대출일·반납 예정일(D-n)을 보여 준다. 날짜 글자 길이
