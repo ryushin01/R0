@@ -1,6 +1,6 @@
 {
   "name": "@r0/ui",
-  "version": "1.3.9",
+  "version": "1.3.10",
   "private": true,
   "type": "module",
   "description": "R0 공통 화면 요소(vanilla-extract): 색·글꼴 토큰, HUD 버튼, 로그 패널, 별 배경, CRT 효과",
