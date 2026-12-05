@@ -29,9 +29,12 @@
     "coverage": "turbo run test:coverage && node scripts/coverage-report.mjs",
     "visual:docker": "bash scripts/visual-docker.sh",
     "visual:update": "bash scripts/visual-docker.sh --update-snapshots",
-    "bench:api": "pnpm --filter @r0/api bench"
+    "bench:api": "pnpm --filter @r0/api bench",
+    "prepare": "husky || true"
   },
   "devDependencies": {
+    "husky": "^9.1.7",
+    "lint-staged": "^17.6.3",
     "prettier": "^3",
     "turbo": "^2"
   },
