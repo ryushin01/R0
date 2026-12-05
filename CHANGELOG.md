@@ -4,6 +4,24 @@
 
 ## [Unreleased]
 
+## [1.3.9] - 2026-12-05
+
+개발 도구와 문서만 바뀝니다. 화면·API·스키마는 바뀌지 않습니다.
+
+### 추가
+
+- 커밋 전 검사: husky + lint-staged(`lint-staged.config.mjs`). 바뀐 파일에 Prettier, TS·JS 파일에는 소속 패키지의 ESLint(`--fix`, 경고 0)를 돌림. `prepare`로 설치하며 CI·`.git`이 없는 곳에서도 실패하지 않음
+- 문서: `SECURITY.md`, `ROADMAP.md`, `DEPLOYMENT.md`, `docs/ARCHITECTURE.md`, `docs/API.md`, `docs/INTEGRATION.md`, `docs/DEVELOPMENT.md`, `docs/RUNBOOK.md`, `docs/adr/001-pglite-msw-browser-demo-backend.md`, `.github/PULL_REQUEST_TEMPLATE.md`
+- README에 CI 배지(`?branch=main`)
+
+### 바뀜
+
+- `AGENTS.md`의 문서 안내와 커밋 전 검사 설명
+
+### 건너뜀
+
+- Stylelint: 스타일이 모두 vanilla-extract(`*.css.ts`)라 순수 CSS·SCSS·Vue 스타일 파일이 없어 해당 없음
+
 ## [1.3.8] - 2026-12-05
 
 CI 설정만 바뀝니다. 화면·API·스키마는 바뀌지 않습니다.

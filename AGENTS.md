@@ -1,6 +1,6 @@
 # R0 — 에이전트 작업 안내
 
-R0(Read Zero)는 도서관 장서 관리 서비스입니다. 자세한 내용은 `README.md`, `CHANGELOG.md`, `docs/`(설계·오프라인·디자인)에 있습니다.
+R0(Read Zero)는 도서관 장서 관리 서비스입니다. 자세한 내용은 `README.md`, `CHANGELOG.md`, `docs/`(설계·오프라인·디자인·품질·아키텍처·API·연동·개발·런북·ADR), `DEPLOYMENT.md`, `SECURITY.md`, `ROADMAP.md`에 있습니다.
 
 ## 1. 프로젝트 개요
 
@@ -47,6 +47,7 @@ R0(Read Zero)는 도서관 장서 관리 서비스입니다. 자세한 내용은
 | `pnpm visual:docker` / `visual:update` | 시각 회귀 비교 / 기준 이미지 다시 만들기(Linux Docker, 기준은 CI와 같은 환경)  |
 | `pnpm bench:api`                       | API 부하(autocannon, 로컬 PGlite만. 운영 서버·DB 금지)                         |
 
+- 커밋 전: husky가 `lint-staged`(`lint-staged.config.mjs`)로 바뀐 파일에 Prettier·ESLint(--fix)를 돌립니다(`pnpm install`의 `prepare`가 설치, `--no-verify` 금지)
 - 앱 E2E(`mobile` 프로젝트)는 `apps/mobile/build/web`이 있으면 바깥 네트워크를 막고 휴대폰 크기로 검사합니다(`flutter build web --base-href /R0/ --dart-define=R0_DEMO=true --no-web-resources-cdn`)
 - CI(`.github/workflows/ci.yml`): 작업마다 `pnpm check <단계>`를 부릅니다. check / build(Playwright 컨테이너, dist를 E2E·Lighthouse가 다시 씀) / e2e 세 조각 / lighthouse / flutter. 바뀐 경로로 웹·앱 작업을 고르고 Markdown만 바뀌면 모두 건너뜁니다. 실패할 때만 리포트·차이 이미지를 올립니다(7일)
 - 오프라인: `offline` 프로젝트가 localhost 밖 요청을 모두 막고 화면이 뜨는지, 서버 주소가 닿지 않는 빌드(4183)가 대체 안내(`role="status"`)와 함께 동작하는지 봅니다. 외부 의존을 늘리면 대체 방식도 함께 둡니다(`docs/offline.md`)
