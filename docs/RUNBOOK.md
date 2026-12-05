@@ -4,7 +4,7 @@
 
 ## 확인할 곳
 
-- 배포 상태: Vercel 팀 `ryushin0s-projects`의 `r0-search`·`r0-admin`, GitHub Actions(`CI`, `Pages`)
+- 배포 상태: Cloudflare Pages `r0-search-ryushin01`·`r0-admin-ryushin01`, GitHub Actions(`CI`, `Deploy`, `Pages`)
 - 오류 수집: Sentry(`VITE_SENTRY_DSN`을 설정한 배포만)
 - API 서버: `GET /api/health`(상태·시각), `GET /api/status`(DB 종류·대체 여부·저장소·YES24 키 유무·데모 여부)
 
@@ -18,7 +18,7 @@
 
 ## 대응 절차
 
-1. 영향 확인: 세 주소(검색 https://r0-search-ryushin01.vercel.app/ · 어드민 https://r0-admin-ryushin01.vercel.app/ · 앱 https://ryushin01.github.io/R0/)가 200인지, 최근 배포 시각과 발생 시각이 맞는지 봅니다
+1. 영향 확인: 세 주소(검색 https://r0-search-ryushin01.pages.dev/ · 어드민 https://r0-admin-ryushin01.pages.dev/ · 앱 https://ryushin01.github.io/R0/)가 200인지, 최근 배포 시각과 발생 시각이 맞는지 봅니다
 2. 배포 직후 문제면 코드 수정보다 롤백이 먼저입니다(`DEPLOYMENT.md`의 롤백)
 3. 원인을 로컬에서 재현합니다. 버그는 실패하는 테스트를 먼저 넣고 고칩니다
 
@@ -31,7 +31,7 @@
 - **YES24 검색이 스냅숏으로만 나옴**: `YES24_API_KEY`가 없거나 장애·시간 초과입니다(정상 대체 동작)
 - **main CI의 Lighthouse 실패**: 공유 실행기의 측정 흔들림일 수 있어 `numberOfRuns`를 3으로 두었습니다. 점수가 계속 낮으면 로컬에서 `VITE_DEMO_MODE=1 pnpm build` 뒤 `pnpm lhci`로 재현합니다
 - **시각 회귀 실패**: 기준 이미지는 Linux 기준입니다. `pnpm visual:docker`로 비교하고, 의도한 변경이면 `pnpm visual:update`로 다시 만듭니다(`docs/quality.md`)
-- **Vercel 배포 한도(하루 100회)**: 병합·릴리스까지만 하고 다음 날 Vercel API로 다시 겁니다
+- **배포 실패**: `gh run list -w deploy.yml`로 원인을 보고, 급하면 이 Mac에서 `wrangler pages deploy`로 직접 올립니다(AGENTS.md 배포 절)
 
 ## 사후 분석
 

@@ -1,0 +1,46 @@
+name: Deploy
+
+# main에 병합되면 검색 웹(Storybook 포함)과 어드민 웹을 데모 모드로 빌드해 Cloudflare Pages에 올립니다.
+# 검색 https://r0-search-ryushin01.pages.dev/ · 어드민 https://r0-admin-ryushin01.pages.dev/
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# 배포는 한 번에 하나만, 진행 중인 배포는 끝까지 둠
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Cloudflare Pages
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://r0-search-ryushin01.pages.dev/
+    env:
+      VITE_DEMO_MODE: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @r0/search... build
+      - run: pnpm --filter @r0/admin... build
+      - name: 검색 웹 배포
+        run: npx --yes wrangler@4.161.0 pages deploy apps/search/dist --project-name r0-search-ryushin01 --branch main --commit-dirty=true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: 어드민 웹 배포
+        run: npx --yes wrangler@4.161.0 pages deploy apps/admin/dist --project-name r0-admin-ryushin01 --branch main --commit-dirty=true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

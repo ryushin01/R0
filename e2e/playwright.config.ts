@@ -74,8 +74,8 @@ export default defineConfig({
       cwd: root,
     },
     {
-      // 검색 웹 데모 빌드를 vercel.json의 보안 헤더(CSP)와 함께 띄운다.
-      command: `node ${root}e2e/serve-static.mjs ${root}apps/search/${demoOut} 4190 ${root}apps/search/vercel.json`,
+      // 검색 웹 데모 빌드를 public/_headers의 보안 헤더(CSP)와 함께 띄운다.
+      command: `node ${root}e2e/serve-static.mjs ${root}apps/search/${demoOut} 4190 ${root}apps/search/public/_headers`,
       url: "http://localhost:4190/health",
       reuseExistingServer: !process.env.CI,
       timeout: 200_000,

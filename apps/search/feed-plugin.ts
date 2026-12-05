@@ -1,7 +1,7 @@
 import type { Plugin } from "vite";
 
 /** 공개 사이트 주소. 빌드할 때 `SITE_URL`로 바꿀 수 있다. */
-export const SITE_URL = process.env.SITE_URL ?? "https://r0-search-ryushin01.vercel.app";
+export const SITE_URL = process.env.SITE_URL ?? "https://r0-search-ryushin01.pages.dev";
 
 /** 데모 소식과 최근 신착 도서(스냅숏, CC0)로 RSS 2.0 문서를 만든다. 서버가 필요 없다. */
 export async function buildLibraryFeed(siteUrl: string, now: Date): Promise<string> {

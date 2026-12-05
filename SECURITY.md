@@ -24,7 +24,7 @@
 
 ## 브라우저 보안 헤더
 
-`apps/search/vercel.json`·`apps/admin/vercel.json`이 CSP(`default-src 'self'`, `frame-ancestors 'none'`, `object-src 'none'` 등), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, HSTS, `Cross-Origin-Opener-Policy`를 보냅니다. Playwright E2E가 CSP를 검사합니다.
+`apps/search/public/_headers`·`apps/admin/public/_headers`(Cloudflare Pages)가 CSP(`default-src 'self'`, `frame-ancestors 'none'`, `object-src 'none'` 등), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, HSTS, `Cross-Origin-Opener-Policy`를 보냅니다. Playwright E2E가 CSP를 검사합니다.
 
 ## 의존성
 

@@ -29,8 +29,8 @@ class AppConfig {
     return AppConfig(
       apiUrl: const String.fromEnvironment('R0_API_URL'),
       demo: const bool.fromEnvironment('R0_DEMO'),
-      searchUrl: const String.fromEnvironment('R0_SEARCH_URL', defaultValue: 'https://r0-search-ryushin01.vercel.app/'),
-      adminUrl: const String.fromEnvironment('R0_ADMIN_URL', defaultValue: 'https://r0-admin-ryushin01.vercel.app/'),
+      searchUrl: const String.fromEnvironment('R0_SEARCH_URL', defaultValue: 'https://r0-search-ryushin01.pages.dev/'),
+      adminUrl: const String.fromEnvironment('R0_ADMIN_URL', defaultValue: 'https://r0-admin-ryushin01.pages.dev/'),
       firebase: complete
           ? const FirebaseConfig(
               apiKey: apiKey,

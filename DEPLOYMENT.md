@@ -2,15 +2,15 @@
 
 ## 환경
 
-| 화면 축        | 위치                                                     | 주소                                              | 배포 방식                                                                 |
-| -------------- | -------------------------------------------------------- | ------------------------------------------------- | ------------------------------------------------------------------------- |
-| 검색 웹        | Vercel `r0-search`(`apps/search/vercel.json`)            | https://r0-search-ryushin01.vercel.app/           | GitHub 연결, `main`만 배포(`git.deploymentEnabled`), PR은 미리보기 확인만 |
-| 어드민 웹      | Vercel `r0-admin`(`apps/admin/vercel.json`)              | https://r0-admin-ryushin01.vercel.app/            | 같음                                                                      |
-| 앱(Flutter 웹) | GitHub Pages(`.github/workflows/pages.yml`)              | https://ryushin01.github.io/R0/                   | `main`에서 `apps/mobile`이 바뀌면 데모 모드로 빌드해 배포                 |
-| Storybook      | 검색 웹 빌드에 포함                                      | https://r0-search-ryushin01.vercel.app/storybook/ | 검색 웹과 함께                                                            |
-| API 서버       | 공개 배포 없음(`apps/api`는 `node src/server.ts`로 실행) | —                                                 | 공개 데모는 브라우저 안 데모 백엔드를 씁니다                              |
+| 화면 축        | 위치                                                                                | 주소                                             | 배포 방식                                                 |
+| -------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------ | --------------------------------------------------------- |
+| 검색 웹        | Cloudflare Pages `r0-search-ryushin01`(`deploy.yml`, `apps/search/public/_headers`) | https://r0-search-ryushin01.pages.dev/           | `main` 푸시 때 배포, PR 미리보기 없음                     |
+| 어드민 웹      | Cloudflare Pages `r0-admin-ryushin01`(`deploy.yml`, `apps/admin/public/_headers`)   | https://r0-admin-ryushin01.pages.dev/            | 같음                                                      |
+| 앱(Flutter 웹) | GitHub Pages(`.github/workflows/pages.yml`)                                         | https://ryushin01.github.io/R0/                  | `main`에서 `apps/mobile`이 바뀌면 데모 모드로 빌드해 배포 |
+| Storybook      | 검색 웹 빌드에 포함                                                                 | https://r0-search-ryushin01.pages.dev/storybook/ | 검색 웹과 함께                                            |
+| API 서버       | 공개 배포 없음(`apps/api`는 `node src/server.ts`로 실행)                            | —                                                | 공개 데모는 브라우저 안 데모 백엔드를 씁니다              |
 
-Vercel은 Hobby 요금제로 계정 전체 하루 100회 배포 한도가 있습니다. 배포가 많은 날은 버전 단위로 묶고, 한도에 걸리면 병합·릴리스까지만 하고 다음 날 반영합니다.
+2026-12-06 Vercel(Hobby) 팀이 무료 사용량 초과로 멈춰 검색·어드민 웹을 Cloudflare Pages로 옮겼습니다. `main`에 푸시하면 `.github/workflows/deploy.yml`이 `VITE_DEMO_MODE=1`로 두 앱을 빌드해 올립니다.
 
 ## 환경 변수
 
@@ -34,11 +34,11 @@ Vercel은 Hobby 요금제로 계정 전체 하루 100회 배포 한도가 있습
 
 1. 브랜치 → PR → CI 통과 → squash 병합
 2. 병합 커밋 전체 SHA를 대상으로 태그·GitHub 릴리스 `vX.Y.Z`(본문은 `CHANGELOG.md`의 해당 절)
-3. Vercel 배포가 병합 커밋에서 READY인지, 검색·어드민·앱·Storybook 주소가 200인지 확인
+3. `Deploy` 워크플로가 병합 커밋에서 성공했는지, 검색·어드민·앱·Storybook 주소가 200인지 확인
 4. `bash ~/Documents/Archive/Backup/backup.sh`로 버전 백업
 
 ## 롤백
 
-- Vercel: 대시보드 Deployments에서 직전 정상 배포의 **Instant Rollback**(또는 Promote to Production)
+- Cloudflare Pages: 대시보드(Workers & Pages → 프로젝트 → Deployments)에서 직전 정상 배포의 **Rollback**
 - 앱(GitHub Pages): 문제 커밋을 `git revert`한 PR을 병합하면 `pages.yml`이 다시 배포합니다
 - 코드 되돌리기: `git revert <병합 커밋>`을 새 브랜치에서 PR로 병합(`main`에 직접 푸시하지 않음)

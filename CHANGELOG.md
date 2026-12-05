@@ -4,6 +4,20 @@
 
 ## [Unreleased]
 
+## [1.3.11] - 2026-12-06
+
+### 변경
+
+- 검색·어드민 웹 운영 배포를 Vercel에서 Cloudflare Pages로 옮김. Vercel 팀이 무료 사용량을 넘겨 모든 프로젝트가 멈췄기 때문(2027-01-05까지). 화면과 기능은 그대로
+  - 새 주소: 검색 https://r0-search-ryushin01.pages.dev/ · 어드민 https://r0-admin-ryushin01.pages.dev/ · Storybook `/storybook/`(검색 웹). 앱(Flutter)의 기본 주소, 두 웹이 서로 가리키는 주소, OG·RSS 주소, 문서를 모두 바꿈
+  - 배포: `.github/workflows/deploy.yml`이 `main` 푸시 때 `VITE_DEMO_MODE=1`로 두 앱을 빌드해 `wrangler pages deploy`로 올림
+  - 보안 헤더(CSP·HSTS·Permissions-Policy 등)·`/feed.xml` RSS 형식·`/assets/` 캐시를 앱마다 `public/_headers`로 옮김. SPA 경로는 Pages 기본 동작(루트에 `404.html`이 없으면 `index.html`)이라 실제 파일이 먼저 나감
+  - E2E 정적 서버(`e2e/serve-static.mjs`)와 RSS 시험이 `vercel.json` 대신 `public/_headers`를 읽음
+
+### 제거
+
+- `apps/search/vercel.json`·`apps/admin/vercel.json`
+
 ## [1.3.10] - 2026-12-05
 
 ### 수정
