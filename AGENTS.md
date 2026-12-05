@@ -5,7 +5,7 @@ R0(Read Zero)는 도서관 장서 관리 서비스입니다. 자세한 내용은
 ## 1. 프로젝트 개요
 
 - 화면 축: 유저 앱(Flutter, `apps/mobile`) · 도서관 내부 검색 웹(`apps/search`) · 도서관 어드민 웹(`apps/admin`)
-- 공개 데모: 검색 https://r0-search-ryushin01.vercel.app/ · 어드민 https://r0-admin-ryushin01.vercel.app/ · 앱 https://ryushin01.github.io/R0/ · Storybook `/storybook/`(검색 웹)
+- 공개 데모: 검색 https://r0-search-ryushin01.pages.dev/ · 어드민 https://r0-admin-ryushin01.pages.dev/ · 앱 https://ryushin01.github.io/R0/ · Storybook `/storybook/`(검색 웹)
 - 실제 서지 정보는 Open Library(도서)·MusicBrainz(음반, 모두 CC0) 스냅숏과 YES24 큐레이션, YES24 Open API 키(`YES24_API_KEY`)가 있으면 서버가 YES24 검색을 씁니다(알라딘 Open API는 2026-10-30 종료). 키가 없거나 닿지 않으면 스냅숏입니다. 이용자 데이터는 모두 가상입니다.
 
 ## 2. 기술 스택과 구조
@@ -14,7 +14,7 @@ R0(Read Zero)는 도서관 장서 관리 서비스입니다. 자세한 내용은
 - `packages/domain`: zod/mini 계약(API·토큰·실시간 메시지), KDC·청구기호, 이용 규칙(`RULES`), 서지 스냅숏(`pnpm snapshot:books`, 장서 확대 `snapshot:expansion`: 도서 Open Library→YES24, 음반 MusicBrainz CC0). 검색 조건에 분야(장르) `category`와 패싯 `facets.categories`
 - `packages/core`: PostgreSQL·PGlite 공통 SQL 업무 로직과 경로 표(`createRouter`). 서버와 브라우저 데모가 같은 코드를 쓰므로 Node 전용 API 금지(Web Crypto, jose)
 - `apps/api`: Fastify 5(core 라우터 + 업로드 sharp·S3 호환/로컬, WebSocket `ws`, 앱 로그인 `/oauth/authorize` PKCE, nodemailer, YES24 호출 ky). `node src/server.ts`로 빌드 없이 실행
-- RSS: 검색 웹 `/feed.xml`은 빌드할 때 `apps/search/feed-plugin.ts`가 만드는 정적 파일입니다(서버 없음). 소식 원본 `demoNotices`와 `buildRss`·`libraryFeedItems`는 `packages/domain/src/feed.ts`에 있고 시드와 공유합니다. `vercel.json`의 SPA 경로 예외(점이 있는 경로는 index.html로 보내지 않음)와 `/feed.xml`의 `application/rss+xml` 헤더를 바꾸면 `apps/search/feed-plugin.test.ts`가 알려 줍니다
+- RSS: 검색 웹 `/feed.xml`은 빌드할 때 `apps/search/feed-plugin.ts`가 만드는 정적 파일입니다(서버 없음). 소식 원본 `demoNotices`와 `buildRss`·`libraryFeedItems`는 `packages/domain/src/feed.ts`에 있고 시드와 공유합니다. `apps/search/public/_headers`의 `/feed.xml` `application/rss+xml` 헤더와 SPA 경로(Pages 기본 동작, `public/404.html`·`_redirects`를 두지 않음)를 바꾸면 `apps/search/feed-plugin.test.ts`가 알려 줍니다
 - 스트리밍: 어드민 대화의 데모 이용자 답은 `streamText`(`packages/web-kit/src/stream-text.ts`, `async function*`)로 조금씩 나타납니다. `useStreamedText`는 "동작 줄이기"면 전체를 바로 보이고, 스크린리더에는 전체 글을 한 번만 읽히게(`aria-hidden` + 화면 밖 글) 합니다
 - `packages/demo`: 브라우저 데모 백엔드(PGlite를 Web Worker에서, MSW가 HTTP·WebSocket을 가로챔). `packages/web-kit`: API 클라이언트(ky)·서버 확인과 데모 대체·세션·실시간·Sentry/web-vitals. `packages/ui`: vanilla-extract 토큰·공통 컴포넌트·브랜드 자산·Storybook
 - 웹 앱은 React 19 + Vite 8 + TanStack Query + React Router, FSD(`app → pages → widgets → features → entities → shared`). 한 페이지에서만 쓰는 UI는 그 페이지 슬라이스에 둡니다. 경계는 `packages/config/eslint-fsd.mjs`와 Steiger가 `pnpm lint`에서 검사
@@ -69,7 +69,7 @@ R0(Read Zero)는 도서관 장서 관리 서비스입니다. 자세한 내용은
 
 ## 7. 배포·릴리스
 
-- Vercel 프로젝트 `r0-search`(`apps/search`)·`r0-admin`(`apps/admin`), GitHub 연결, `vercel.json`으로 main만 배포·보안 헤더(CSP)·SPA 경로. 데모 배포에는 `VITE_DEMO_MODE=1`만 둡니다
+- Cloudflare Pages 프로젝트 `r0-search-ryushin01`(`apps/search`)·`r0-admin-ryushin01`(`apps/admin`), 2026-12-06 Vercel에서 옮김. `.github/workflows/deploy.yml`이 main 푸시 때 `VITE_DEMO_MODE=1`로 두 앱을 빌드해 `wrangler pages deploy`로 올립니다(시크릿 `CLOUDFLARE_API_TOKEN`·`CLOUDFLARE_ACCOUNT_ID`). 보안 헤더는 앱마다 `public/_headers`, SPA 경로는 Pages 기본 동작입니다
 - 앱 웹 빌드는 `.github/workflows/pages.yml`이 main에서 `apps/mobile`이 바뀌면 GitHub Pages(https://ryushin01.github.io/R0/)로 올립니다(데모 모드, CanvasKit 포함)
 - 릴리스: 병합 뒤 태그·GitHub 릴리스 `vX.Y.Z`(대상은 병합 커밋 전체 SHA, 본문은 CHANGELOG 해당 절) → `bash ~/Documents/Archive/Backup/backup.sh` → 보관함 `R0 v1.0.0 고도화 계획.md`에 기록
 
@@ -78,7 +78,7 @@ R0(Read Zero)는 도서관 장서 관리 서비스입니다. 자세한 내용은
 - 비밀값·`.env`를 커밋하지 않고 `VITE_*`에 비밀값을 넣지 않습니다. 데모 토큰 비밀값(`packages/demo`)은 브라우저 안에서만 쓰는 공개 값이라 서버에 쓰지 않습니다
 - `R0_DEMO`는 데모 계정(공개 비밀번호)으로 로그인하게 하므로 운영 서버에 켜지 않습니다. 시드는 PGlite이거나 `R0_DEMO`일 때만 넣습니다
 - 표지 그림은 저장소에 넣지 않습니다(재배포가 허락된 표지가 없음, `docs/offline.md`). YES24 표지는 출처 표기·상품 링크와 함께 링크만 하고, 없거나 받지 못하면 책마다 다른 생성 표지(`coverDesign`, 웹·앱 같은 계산)
-- 먼저 묻기: 새 런타임 의존성, 빌드·배포 설정(`vercel.json`, 워크플로), DB 스키마 마이그레이션
+- 먼저 묻기: 새 런타임 의존성, 빌드·배포 설정(`public/_headers`, 워크플로), DB 스키마 마이그레이션
 
 ## 9. 공통 규칙
 
@@ -87,6 +87,6 @@ R0(Read Zero)는 도서관 장서 관리 서비스입니다. 자세한 내용은
 - 답변·커밋·PR·문서는 한국어로 씁니다. 허락을 묻지 않고 끝까지 진행한 뒤 결과를 한 번에 보고합니다(비용·새 비밀값·디자인 결정·되돌리기 어려운 일은 먼저 보고)
 - 사용자의 진행 중인 작업을 보호합니다(커밋하지 않은 변경이 있으면 `git worktree add`)
 - 기여자는 ryushin01만 남깁니다(6절)
-- Vercel은 Hobby로 계정 전체 하루 100회 배포 한도가 있습니다. 많은 날은 버전 단위로 묶고, 한도에 걸리면 병합·릴리스까지만 하고 다음 날 반영합니다
+- Actions가 막히면 이 Mac에서 `VITE_DEMO_MODE=1 pnpm --filter @r0/search build` 뒤 `npx wrangler pages deploy apps/search/dist --project-name r0-search-ryushin01 --branch main`(어드민도 같은 방식)으로 올립니다
 - 공개 데모에 실제 DB 접속 정보·유료 키·`.env` 값을 넣지 않고, 데모 모드가 꺼지면 원래 동작이 그대로여야 합니다
 - CI·배포·릴리스 상태는 명령 결과로 확인한 것만 말합니다. 다른 세션 공지는 ryushin01 그룹에만 보냅니다

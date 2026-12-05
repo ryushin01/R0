@@ -4,18 +4,18 @@
 
 pnpm workspaces + Turborepo 모노레포입니다(Node.js 24 이상, TypeScript strict).
 
-| 위치               | 역할                                                                                      |
-| ------------------ | ----------------------------------------------------------------------------------------- |
-| `apps/search`      | 도서관 내부 검색 웹(React 19·Vite 8·TanStack Query·React Router). Vercel `r0-search`      |
-| `apps/admin`       | 어드민 웹(antd 6 다크 테마·vanilla-extract, 경로별 지연 로딩). Vercel `r0-admin`          |
-| `apps/mobile`      | 이용자 앱(Flutter 3.47·GetX, pnpm 워크스페이스 밖). 웹 빌드는 GitHub Pages                |
-| `apps/api`         | Fastify 5 서버: core 라우터, 업로드(sharp), WebSocket(`ws`), OAuth PKCE, 메일, YES24 호출 |
-| `packages/domain`  | zod/mini 계약(API·토큰·실시간 메시지), KDC·청구기호, 이용 규칙, 서지 스냅숏               |
-| `packages/core`    | PostgreSQL·PGlite 공통 SQL 업무 로직과 경로 표. Node 전용 API 금지(브라우저에서도 돎)     |
-| `packages/demo`    | 브라우저 데모 백엔드(PGlite Web Worker + MSW)                                             |
-| `packages/web-kit` | API 클라이언트(ky)·서버 확인과 데모 대체·세션·실시간·Sentry·web-vitals                    |
-| `packages/ui`      | vanilla-extract 토큰·공통 컴포넌트·브랜드 자산·Storybook 10                               |
-| `e2e`              | Playwright(웹·좁은 화면·오프라인·시각 회귀·CSP·앱)                                        |
+| 위치               | 역할                                                                                                     |
+| ------------------ | -------------------------------------------------------------------------------------------------------- |
+| `apps/search`      | 도서관 내부 검색 웹(React 19·Vite 8·TanStack Query·React Router). Cloudflare Pages `r0-search-ryushin01` |
+| `apps/admin`       | 어드민 웹(antd 6 다크 테마·vanilla-extract, 경로별 지연 로딩). Cloudflare Pages `r0-admin-ryushin01`     |
+| `apps/mobile`      | 이용자 앱(Flutter 3.47·GetX, pnpm 워크스페이스 밖). 웹 빌드는 GitHub Pages                               |
+| `apps/api`         | Fastify 5 서버: core 라우터, 업로드(sharp), WebSocket(`ws`), OAuth PKCE, 메일, YES24 호출                |
+| `packages/domain`  | zod/mini 계약(API·토큰·실시간 메시지), KDC·청구기호, 이용 규칙, 서지 스냅숏                              |
+| `packages/core`    | PostgreSQL·PGlite 공통 SQL 업무 로직과 경로 표. Node 전용 API 금지(브라우저에서도 돎)                    |
+| `packages/demo`    | 브라우저 데모 백엔드(PGlite Web Worker + MSW)                                                            |
+| `packages/web-kit` | API 클라이언트(ky)·서버 확인과 데모 대체·세션·실시간·Sentry·web-vitals                                   |
+| `packages/ui`      | vanilla-extract 토큰·공통 컴포넌트·브랜드 자산·Storybook 10                                              |
+| `e2e`              | Playwright(웹·좁은 화면·오프라인·시각 회귀·CSP·앱)                                                       |
 
 ## 요청 흐름
 

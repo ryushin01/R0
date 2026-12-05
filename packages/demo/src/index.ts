@@ -18,7 +18,7 @@ import { setupWorker } from "msw/browser";
 /** IndexedDB 이름. 앱마다 따로 두어 검색 웹과 어드민 웹의 데모 데이터가 섞이지 않게 한다. */
 export interface DemoOptions {
   dbName: string;
-  /** API 기준 주소(예: https://r0-search-ryushin01.vercel.app/api) */
+  /** API 기준 주소(예: https://r0-search-ryushin01.pages.dev/api) */
   apiBase: string;
   /** WebSocket 주소(예: wss://…/ws) */
   wsUrl: string;

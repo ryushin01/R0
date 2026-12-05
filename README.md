@@ -1,7 +1,7 @@
 # R0 (Read Zero)
 
 [![CI](https://github.com/ryushin01/R0/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ryushin01/R0/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.3.10-c6f5ff?labelColor=05080b)
+![version](https://img.shields.io/badge/version-1.3.11-c6f5ff?labelColor=05080b)
 
 도서관 장서 관리 서비스입니다. 이용자는 **앱**으로 소식을 보고 책을 찾고 빌린 책·예약을 챙기며 사서에게 묻고, 도서관 안에서는 **검색 웹**으로 장서를 찾고, 사서는 **어드민 웹**에서 대출·반납·예약·장서·이용자·대화를 관리합니다. 실제 서지 정보(도서 Open Library·음반 MusicBrainz, 모두 CC0 스냅숏과 YES24 큐레이션)로 **장서 467종(도서 393권·음반 74장)**을 갖췄습니다. 추리·판타지·SF·라이트노벨부터 한국·일본·영미·유럽 문학, 무협·호러·만화·인문·과학·컴퓨터, 가요·록·팝·재즈·클래식 음반까지 분야(장르)로 찾을 수 있습니다. YES24 Open API 키가 있으면 장서 들이기에서 YES24를 검색합니다(알라딘 Open API는 2026-10-30 종료). 이용자 정보는 모두 가상입니다.
 
@@ -9,12 +9,12 @@
 
 ## 공개 데모
 
-| 화면 축                 | 주소                                              | 들어가는 방법                       |
-| ----------------------- | ------------------------------------------------- | ----------------------------------- |
-| 도서관 내부 검색 웹     | https://r0-search-ryushin01.vercel.app/           | 로그인 화면의 **이용자로 둘러보기** |
-| 도서관 어드민 웹        | https://r0-admin-ryushin01.vercel.app/            | 로그인 화면의 **사서로 둘러보기**   |
-| 이용자 앱(Flutter 웹)   | https://ryushin01.github.io/R0/                   | 첫 화면의 **이용자로 둘러보기**     |
-| Storybook(공통 UI, axe) | https://r0-search-ryushin01.vercel.app/storybook/ | —                                   |
+| 화면 축                 | 주소                                             | 들어가는 방법                       |
+| ----------------------- | ------------------------------------------------ | ----------------------------------- |
+| 도서관 내부 검색 웹     | https://r0-search-ryushin01.pages.dev/           | 로그인 화면의 **이용자로 둘러보기** |
+| 도서관 어드민 웹        | https://r0-admin-ryushin01.pages.dev/            | 로그인 화면의 **사서로 둘러보기**   |
+| 이용자 앱(Flutter 웹)   | https://ryushin01.github.io/R0/                  | 첫 화면의 **이용자로 둘러보기**     |
+| Storybook(공통 UI, axe) | https://r0-search-ryushin01.pages.dev/storybook/ | —                                   |
 
 - 데모 계정: 이용자 `이하늘`(이용증 `20260001`, 비밀번호 `1234`), 사서 `librarian@r0.example`(비밀번호 `read-zero-demo`). 공개 데모 전용 가상 계정입니다.
 - 데모 데이터는 브라우저 안(PGlite, IndexedDB)이나 앱 안에만 있어 서로 섞이지 않고, 화면 위 **데이터 초기화**(웹)나 앱 다시 열기로 처음 상태가 됩니다. 검색 웹과 어드민 웹은 주소가 달라 데이터도 따로입니다.

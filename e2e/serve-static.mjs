@@ -3,15 +3,24 @@ import { createReadStream, existsSync, readFileSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import path from "node:path";
 
-const [, , rawDir = ".", port = "4175", vercelJson] = process.argv;
+const [, , rawDir = ".", port = "4175", headersFile] = process.argv;
 const dir = path.resolve(rawDir);
-// vercel.json의 headers를 그대로 붙여 보안 헤더(CSP 등)를 운영과 같게 검사한다.
-const extraHeaders = vercelJson
+// Cloudflare Pages _headers의 `/*` 규칙을 그대로 붙여 보안 헤더(CSP 등)를 운영과 같게 검사한다.
+const extraHeaders = headersFile
   ? Object.fromEntries(
-      (JSON.parse(readFileSync(vercelJson, "utf8")).headers?.[0]?.headers ?? []).map((h) => [
-        h.key,
-        h.value,
-      ]),
+      (
+        readFileSync(headersFile, "utf8")
+          .split(/\n(?=\S)/)
+          .find((block) => block.startsWith("/*\n")) ?? ""
+      )
+        .split("\n")
+        .slice(1)
+        .map((line) => line.trim())
+        .filter((line) => line && !line.startsWith("!"))
+        .map((line) => [
+          line.slice(0, line.indexOf(":")).trim(),
+          line.slice(line.indexOf(":") + 1).trim(),
+        ]),
     )
   : {};
 const types = {
