@@ -8,7 +8,7 @@
         "http://localhost:4173/search?q=%ED%95%9C%EA%B0%95",
         "http://localhost:4173/books/9788936433598"
       ],
-      "numberOfRuns": 1,
+      "numberOfRuns": 3,
       "settings": { "preset": "desktop", "chromeFlags": "--no-sandbox --headless=new" }
     },
     "assert": {
