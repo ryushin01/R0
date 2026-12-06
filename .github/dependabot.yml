@@ -7,7 +7,7 @@ updates:
     schedule:
       interval: weekly
       day: monday
-      time: '09:00'
+      time: "09:00"
       timezone: Asia/Seoul
     cooldown:
       default-days: 3
@@ -16,11 +16,11 @@ updates:
     labels:
       - dependencies
     commit-message:
-      prefix: 'build(deps)'
-      prefix-development: 'build(deps-dev)'
+      prefix: "build(deps)"
+      prefix-development: "build(deps-dev)"
     groups:
       minor-and-patch:
-        update-types: ['minor', 'patch']
+        update-types: ["minor", "patch"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
@@ -28,4 +28,4 @@ updates:
     labels:
       - dependencies
     commit-message:
-      prefix: 'ci(deps)'
+      prefix: "ci(deps)"
