@@ -1,7 +1,7 @@
 name: r0
 description: "R0(Read Zero) 도서관 이용자 앱 — 피드·검색·내 서재·사서와의 대화"
 publish_to: "none"
-version: 1.3.1+4
+version: 1.3.2+5
 
 environment:
   sdk: ^3.13.7
@@ -31,16 +31,13 @@ flutter:
   assets:
     - assets/brand/
     - assets/demo/
-    - assets/fonts/OFL-Exo2-Cabin.txt
     - assets/fonts/OFL-Pretendard.txt
+    - assets/fonts/OFL-VarelaRound.txt
   # 글꼴은 모두 앱에 넣어 네트워크 없이도 한글이 보이게 한다(SIL OFL 1.1).
   fonts:
-    - family: Exo2
+    - family: VarelaRound
       fonts:
-        - asset: assets/fonts/Exo2-Variable.ttf
-    - family: Cabin
-      fonts:
-        - asset: assets/fonts/Cabin-Variable.ttf
+        - asset: assets/fonts/VarelaRound-Regular.ttf
     - family: Pretendard
       fonts:
         - asset: assets/fonts/Pretendard-Regular.otf

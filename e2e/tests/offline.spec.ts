@@ -27,7 +27,9 @@ test.afterEach(() => {
 async function expectFilled(page: Page) {
   await expect(page.locator("main h1").first()).toBeVisible();
   await expect(page.getByText(/불러오는 중/)).toHaveCount(0, { timeout: 20_000 });
-  expect(await page.evaluate(() => document.fonts.check('16px "Exo 2"'))).toBe(true);
+  // 검색 웹은 Signika, 어드민은 Overpass가 실려야 한다.
+  const family = page.url().startsWith(ADMIN) ? "Overpass Variable" : "Signika Variable";
+  expect(await page.evaluate((f) => document.fonts.check(`16px "${f}"`), family)).toBe(true);
 }
 
 /** 화면에 보이는 표지 그림이 모두 생성 표지로 바뀌었는지(오프라인이라 YES24 그림은 받지 못함) */

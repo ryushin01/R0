@@ -20,8 +20,9 @@ export const vars = createGlobalTheme(":root", {
     warn: "#ffd88a",
   },
   font: {
-    display: '"Cabin", "Pretendard Variable", Pretendard, system-ui, sans-serif',
-    body: '"Exo 2", "Pretendard Variable", Pretendard, system-ui, sans-serif',
+    // 화면(검색·어드민)마다 `@r0/ui/fonts/*`가 `--r0-font-*`를 정한다.
+    display: "var(--r0-font-display)",
+    body: "var(--r0-font-body)",
     mono: 'ui-monospace, "SFMono-Regular", Menlo, monospace',
   },
   shadow: {

@@ -17,7 +17,7 @@ abstract final class R0Colors {
   static const danger = Color(0xFFFFB4A8);
 }
 
-const _body = 'Exo2';
+const _body = 'VarelaRound';
 const _fallback = ['Pretendard'];
 
 /// 글자 빛 번짐(웹의 log 그림자를 단순화)
@@ -54,7 +54,7 @@ ThemeData buildTheme() {
       elevation: 0,
       centerTitle: false,
       titleTextStyle: TextStyle(
-        fontFamily: 'Cabin',
+        fontFamily: _body,
         fontFamilyFallback: _fallback,
         fontSize: 16,
         letterSpacing: 5,

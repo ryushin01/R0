@@ -1,4 +1,4 @@
-import "@r0/ui/fonts";
+import "@r0/ui/fonts/admin";
 
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
