@@ -22,7 +22,7 @@ export const antdTheme: ThemeConfig = {
     colorTextTertiary: "rgba(235, 220, 215, 0.72)",
     colorTextPlaceholder: "rgba(198, 245, 255, 0.6)",
     borderRadius: 0,
-    fontFamily: '"Exo 2", "Pretendard Variable", Pretendard, system-ui, sans-serif',
+    fontFamily: "var(--r0-font-body)",
     fontSize: 15,
     controlHeight: 40,
   },

@@ -598,12 +598,15 @@ importers:
 
   packages/ui:
     dependencies:
-      '@fontsource/cabin':
+      '@fontsource-variable/overpass':
         specifier: ^5.3.0
         version: 5.3.0
-      '@fontsource/exo-2':
+      '@fontsource-variable/signika':
         specifier: ^5.3.0
         version: 5.3.0
+      '@fontsource/stylish':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@r0/domain':
         specifier: workspace:*
         version: link:../domain
@@ -620,6 +623,12 @@ importers:
         specifier: ^1.3.9
         version: 1.3.9
     devDependencies:
+      '@fontsource/cabin':
+        specifier: ^5.3.0
+        version: 5.3.0
+      '@fontsource/exo-2':
+        specifier: ^5.3.0
+        version: 5.3.0
       '@r0/config':
         specifier: workspace:*
         version: link:../config
@@ -1281,11 +1290,20 @@ packages:
   '@feature-sliced/steiger-plugin@0.8.2':
     resolution: {integrity: sha512-Gmc6b2GhjAT+Y+cQfHaCT+R1PnSuoOFcS6qsYtCnY8WjVH1FyT18FWJnhUjMyw4jN1Oqg0jSj5xeDDLs2InWoA==}
 
+  '@fontsource-variable/overpass@5.3.0':
+    resolution: {integrity: sha512-HviVvVvKCwhXjxM61GjnCW2cKoeEWFkoBANaArzIHliC+7mV4lmKKIBAa0O7E5ISHnkV3sihgOHXxzpnsbP3Xg==}
+
+  '@fontsource-variable/signika@5.3.0':
+    resolution: {integrity: sha512-veHanqsZJ8LvNqqeyxH2Fp1UQY9HEGfLdpClpi5cQyWMTwZ9d+FuWWLGUZRkXeLmC/gG9FOnnuMLzsaPzhQAlw==}
+
   '@fontsource/cabin@5.3.0':
     resolution: {integrity: sha512-c2NSbpO6XSqaq6E6ztHqgdNxzCPJCxkNvnSEjkQRidlL3Ycac00sS9XTRT6RfMFeB3+C7V3vgN1S40nM6lthuw==}
 
   '@fontsource/exo-2@5.3.0':
     resolution: {integrity: sha512-jVI6qXPPuV1Fne7m2Hpyc9rTt4O7ZIo+wsUZZzAW+u/iHem4CyWXXCGUoSw3utZUW82/bsGVQO9yO+hDsjZH8A==}
+
+  '@fontsource/stylish@5.3.1':
+    resolution: {integrity: sha512-pBOwKe5jwbbQ4VfG1orOHtOflD0OYxSZ5O7nQJWRXCrc6fRt0yhS9b6oCrRGA979nynLpjIFAlqKZpRjkjafLA==}
 
   '@formatjs/ecma402-abstract@2.3.6':
     resolution: {integrity: sha512-HJnTFeRM2kVFVr5gr5kH1XP6K0JcJtE7Lzvtr3FS/so5f1kpsqqqxy5JF+FRaO6H2qmcMfAUIox7AJteieRtVw==}
@@ -6543,9 +6561,15 @@ snapshots:
     transitivePeerDependencies:
       - typescript
 
+  '@fontsource-variable/overpass@5.3.0': {}
+
+  '@fontsource-variable/signika@5.3.0': {}
+
   '@fontsource/cabin@5.3.0': {}
 
   '@fontsource/exo-2@5.3.0': {}
+
+  '@fontsource/stylish@5.3.1': {}
 
   '@formatjs/ecma402-abstract@2.3.6':
     dependencies:

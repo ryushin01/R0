@@ -241,7 +241,7 @@ class WideTitle extends StatelessWidget {
         text.toUpperCase(),
         textAlign: TextAlign.center,
         style: TextStyle(
-          fontFamily: 'Cabin',
+          fontFamily: 'VarelaRound',
           fontFamilyFallback: const ['Pretendard'],
           fontSize: size,
           letterSpacing: size * 0.42,

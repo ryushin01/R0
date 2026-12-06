@@ -1,4 +1,4 @@
-import "../src/fonts.ts";
+import "../src/fonts/search.ts";
 import "../src/theme.css.ts";
 
 import type { Preview } from "@storybook/react-vite";

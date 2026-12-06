@@ -18,9 +18,9 @@ R0(Read Zero)는 도서관 장서 관리 서비스입니다. 자세한 내용은
 - 스트리밍: 어드민 대화의 데모 이용자 답은 `streamText`(`packages/web-kit/src/stream-text.ts`, `async function*`)로 조금씩 나타납니다. `useStreamedText`는 "동작 줄이기"면 전체를 바로 보이고, 스크린리더에는 전체 글을 한 번만 읽히게(`aria-hidden` + 화면 밖 글) 합니다
 - `packages/demo`: 브라우저 데모 백엔드(PGlite를 Web Worker에서, MSW가 HTTP·WebSocket을 가로챔). `packages/web-kit`: API 클라이언트(ky)·서버 확인과 데모 대체·세션·실시간·Sentry/web-vitals. `packages/ui`: vanilla-extract 토큰·공통 컴포넌트·브랜드 자산·Storybook
 - 웹 앱은 React 19 + Vite 8 + TanStack Query + React Router, FSD(`app → pages → widgets → features → entities → shared`). 한 페이지에서만 쓰는 UI는 그 페이지 슬라이스에 둡니다. 경계는 `packages/config/eslint-fsd.mjs`와 Steiger가 `pnpm lint`에서 검사
-- `apps/mobile`: Flutter 3.47(pnpm 워크스페이스 밖). GetX(상태·이동), dio·web_socket_channel(서버), 앱에 든 데모 시드(`assets/demo/seed.json`, `pnpm --filter @r0/core export:mobile-seed`로 다시 만듦)로 도는 `DemoLibraryApi`, 로그인은 flutter_web_auth_2 + PKCE(서버 `/oauth/authorize`), 토큰은 flutter_secure_storage, 푸시는 `--dart-define R0_FIREBASE_*`가 모두 있을 때만. 글꼴은 `assets/fonts`(OFL), 웹 빌드는 대체 글꼴을 바깥에서 받지 않게 `web/flutter_bootstrap.js`에서 막습니다
+- `apps/mobile`: Flutter 3.47(pnpm 워크스페이스 밖). GetX(상태·이동), dio·web_socket_channel(서버), 앱에 든 데모 시드(`assets/demo/seed.json`, `pnpm --filter @r0/core export:mobile-seed`로 다시 만듦)로 도는 `DemoLibraryApi`, 로그인은 flutter_web_auth_2 + PKCE(서버 `/oauth/authorize`), 토큰은 flutter_secure_storage, 푸시는 `--dart-define R0_FIREBASE_*`가 모두 있을 때만. 글꼴은 `assets/fonts`, 웹 빌드는 대체 글꼴을 바깥에서 받지 않게 `web/flutter_bootstrap.js`에서 막습니다
 - 어드민은 antd 6(다크 테마, `app/shell/theme.ts`)과 vanilla-extract를 함께 쓰고 페이지를 경로별 지연 로딩합니다. antd `List`는 지원 종료 예정이라 `shared/ui/SimpleList`를 씁니다
-- 디자인은 stanza27.com(사용 허락 받음)의 연출을 따릅니다: 별 배경·행성 지평선, 넓은 자간 대문자 제목과 CRT 번짐(SVG 필터), LOG 머리글·빗금 막대, 모서리 꺾쇠 HUD 버튼. 글꼴은 Exo 2·Cabin·Pretendard(모두 OFL, npm에서 함께 빌드). 자세히는 `docs/design.md`
+- 디자인은 stanza27.com(사용 허락 받음)의 연출을 따릅니다: 별 배경·행성 지평선, 넓은 자간 대문자 제목과 CRT 번짐(SVG 필터), LOG 머리글·빗금 막대, 모서리 꺾쇠 HUD 버튼. 글꼴은 검색 웹 Signika+Pretendard, 어드민 Overpass+Stylish(+Pretendard), 앱 Varela Round+Pretendard(저장소에 포함, 오프라인 가능). 자세히는 `docs/design.md`
 - 로고는 `packages/ui/brand/logo-original.jpg`(Magnific/Freepik 무료 벡터, 저작자 표기 필요). 파생 자산은 `pnpm brand`로 다시 만듭니다
 
 ## 3. 설치·개발 명령

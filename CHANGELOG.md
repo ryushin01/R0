@@ -4,6 +4,18 @@
 
 ## [Unreleased]
 
+## [1.3.13] - 2026-12-06
+
+### 변경
+
+- 화면별 글꼴 적용(모두 저장소에 들어 있어 오프라인에서도 보임)
+  - 검색 웹: 영문·숫자 Signika(`@fontsource-variable/signika`), 한글은 Pretendard 그대로
+  - 어드민: 영문·숫자 Overpass(`@fontsource-variable/overpass`), 한글 Stylish(`@fontsource/stylish`, 그 밖 글자는 Pretendard)
+  - 앱(Flutter, 1.3.2+5): 영문·숫자 Varela Round(OFL), 한글은 Pretendard 그대로
+  - `@r0/ui`의 `fonts`를 `fonts/search`·`fonts/admin`으로 나누고, 글꼴 토큰(`vars.font.*`)은 화면이 정하는 `--r0-font-body`·`--r0-font-display`를 가리킴. 평창체·마포금빛나루(눈누, 복제·배포 금지 표기)는 라이선스상 적용하지 않고 보류함
+  - E2E 오프라인 글꼴 검사를 화면별 영문 글꼴로 바꿈
+  - Exo 2·Cabin은 화면에서 빼고, OG 이미지 생성(`pnpm --filter @r0/ui og`)이 로고 글자에 쓰므로 (Pretendard도 함께) 개발 의존성으로 남김. 앱의 옛 Exo 2·Cabin 파일은 지움
+
 ## [1.3.12] - 2026-12-06
 
 ### 변경
