@@ -90,8 +90,8 @@ class HttpLibraryApi implements LibraryApi {
         options: Options(method: method, headers: _token == null ? null : {'authorization': 'Bearer $_token'}),
       );
       return res.data;
-    // dio는 4xx·5xx를 예외로 던집니다. 서버가 보낸 한국어 오류 문구가 있으면 그것을, 없으면 연결 문제로 안내합니다.
     } on DioException catch (e) {
+      // dio는 4xx·5xx를 예외로 던집니다. 서버가 보낸 한국어 오류 문구가 있으면 그것을, 없으면 연결 문제로 안내합니다.
       final body = e.response?.data;
       if (body is Map && body['error'] is Map && (body['error'] as Map)['message'] is String) {
         throw ApiException('${(body['error'] as Map)['message']}', status: e.response?.statusCode ?? 0);

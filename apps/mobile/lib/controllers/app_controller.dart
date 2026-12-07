@@ -42,8 +42,8 @@ class AppController extends GetxController {
       session.value = await login();
       // 로그인한 뒤 푸시를 준비합니다(기기 토큰을 서버에 등록하려면 로그인이 필요).
       await push.init(api);
-    // on ApiException: 서버가 보낸 업무 오류는 그 문구를, 그 밖의 오류는 일반 문구를 보입니다.
     } on ApiException catch (e) {
+      // on ApiException: 서버가 보낸 업무 오류는 그 문구를, 그 밖의 오류는 일반 문구를 보입니다.
       error.value = e.message;
     } catch (_) {
       error.value = '로그인을 마치지 못했습니다. 다시 시도해 주세요.';
