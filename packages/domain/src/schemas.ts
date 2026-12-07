@@ -2,6 +2,7 @@
 // 번들 크기를 줄이려고 zod/mini를 쓴다.
 import * as z from "zod/mini";
 
+// 날짜는 DB가 Date로, JSON은 글자로 주므로 둘 다 받아 ISO 글자로 맞춥니다.
 const isoDateTime = z.pipe(
   z.union([z.date(), z.string()]),
   z.transform((v) => new Date(v).toISOString()),
@@ -10,6 +11,7 @@ const nullableIso = z.pipe(
   z.nullable(z.union([z.date(), z.string()])),
   z.transform((v) => (v === null ? null : new Date(v).toISOString())),
 );
+// PostgreSQL은 count 같은 큰 정수를 글자나 bigint로 돌려주므로 숫자로 바꿉니다.
 const intLike = z.pipe(
   z.union([z.number(), z.string(), z.bigint()]),
   z.transform((v) => Number(v)),
@@ -69,6 +71,7 @@ export const bookSchema = z.object({
 });
 export type Book = z.infer<typeof bookSchema>;
 
+// z.extend: 앞 스키마에 칸을 더한 새 스키마(목록용 요약 = 책 + 복본·예약·대출 수)
 export const bookSummarySchema = z.extend(bookSchema, {
   totalCopies: intLike,
   availableCopies: intLike,
@@ -223,9 +226,11 @@ export type Candidate = z.infer<typeof candidateSchema>;
 export const SORTS = ["relevance", "newest", "oldest", "title", "popular"] as const;
 export type Sort = (typeof SORTS)[number];
 
+// 연도는 쿼리 글자로 오므로 coerce로 숫자로 바꿔 범위를 확인합니다.
 const yearParam = z.optional(z.coerce.number().check(z.int(), z.minimum(1000), z.maximum(2100)));
 
 export const searchQuerySchema = z.object({
+  // 검색어는 앞뒤 공백을 자르고 100자까지
   q: z.optional(z.string().check(z.trim(), z.maxLength(100))),
   /** 자료 유형(없으면 도서·음반 모두) */
   kind: z.optional(kindSchema),
@@ -237,10 +242,12 @@ export const searchQuerySchema = z.object({
   yearTo: yearParam,
   available: z.optional(z.boolean()),
   sort: z._default(z.enum(SORTS), "relevance"),
+  // 쪽 번호·쪽 크기는 너무 큰 값으로 DB를 괴롭히지 못하게 상한을 둡니다.
   page: z._default(z.coerce.number().check(z.int(), z.minimum(1), z.maximum(1000)), 1),
   size: z._default(z.coerce.number().check(z.int(), z.minimum(1), z.maximum(100)), 20),
 });
 export type SearchQuery = z.infer<typeof searchQuerySchema>;
+// z.input: 기본값이 있는 칸을 비워 보낼 수 있는 "넣는 쪽" 타입(z.infer는 기본값이 채워진 "나오는 쪽" 타입)
 export type SearchInput = z.input<typeof searchQuerySchema>;
 
 export const searchResultSchema = z.object({
@@ -258,6 +265,7 @@ export const searchResultSchema = z.object({
 export type SearchResult = z.infer<typeof searchResultSchema>;
 
 export const patronLoginSchema = z.object({
+  // 오류 문구를 스키마에 함께 두어 서버 응답과 화면 안내가 같은 문구를 씁니다.
   cardNo: z.string().check(z.trim(), z.regex(/^\d{8}$/, "이용증 번호는 숫자 8자리입니다.")),
   pin: z.string().check(z.regex(/^\d{4,6}$/, "비밀번호는 숫자 4~6자리입니다.")),
 });
@@ -304,6 +312,7 @@ export const updateCopySchema = z.object({
 
 export const sendMessageSchema = z.object({
   body: z.string().check(z.trim(), z.maxLength(1000)),
+  // 대화 사진 주소. 데모는 그림을 data: 주소로 보내므로 길이 상한을 넉넉히 둡니다.
   imageUrl: z._default(z.nullable(z.string().check(z.maxLength(2_000_000))), null),
 });
 
@@ -342,6 +351,7 @@ export type ApiErrorBody = z.infer<typeof apiErrorSchema>;
 
 // ── 실시간(WebSocket) 메시지 ──────────────────────────────
 
+// discriminatedUnion: type 값으로 어떤 모양인지 가려내는 유니언. switch(event.type) 안에서 TypeScript가 나머지 칸의 타입을 알아서 좁혀 줍니다.
 export const clientEventSchema = z.discriminatedUnion("type", [
   z.object({
     type: z.literal("message.send"),
@@ -366,6 +376,7 @@ export type ServerEvent = z.infer<typeof serverEventSchema>;
 
 /** JSON 문자열을 받아 스키마로 검증한다. 형식이 틀리면 null. */
 export function parseJson<T>(schema: z.ZodMiniType<T>, raw: string): T | null {
+  // JSON.parse는 글자가 JSON이 아니면 예외를 던지므로 잡아서 null로 돌려줍니다.
   try {
     const result = schema.safeParse(JSON.parse(raw));
     return result.success ? result.data : null;

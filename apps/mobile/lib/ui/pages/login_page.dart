@@ -1,3 +1,4 @@
+// [파일 설명] 첫 화면(로그인 전): 오프닝 제목, 데모 안내, 로그인·둘러보기 버튼, 로고 출처
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -23,6 +24,7 @@ class LoginPage extends StatelessWidget {
               if (app.modeNotice != null) StatusBanner(app.modeNotice!),
               Expanded(
                 child: Center(
+                  // 작은 화면이나 큰 글자 설정에서도 넘치지 않게 스크롤을 둡니다.
                   child: SingleChildScrollView(
                     padding: const EdgeInsets.all(24),
                     child: ConstrainedBox(
@@ -45,12 +47,14 @@ class LoginPage extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(height: 36),
+                          // Obx: 진행 중·오류 상태가 바뀌면 버튼 묶음만 다시 그립니다.
                           Obx(() {
                             final busy = app.busy.value;
                             return Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
                                 if (app.error.value != null)
+                                  // liveRegion: 오류 문구가 나타나면 스크린리더가 바로 읽습니다(웹의 role="alert"와 비슷).
                                   Semantics(
                                     liveRegion: true,
                                     child: Padding(
@@ -58,10 +62,12 @@ class LoginPage extends StatelessWidget {
                                       child: Text(app.error.value!, style: const TextStyle(color: R0Colors.danger)),
                                     ),
                                   ),
+                                // 서버에 붙었으면 도서관 로그인, 데모·오프라인이면 둘러보기 입장
                                 if (!app.isDemo)
                                   HudButton(
                                     label: '도서관 계정으로 로그인',
                                     expand: true,
+                                    // 진행 중에는 null을 넘겨 버튼을 끕니다(두 번 누르기 방지).
                                     onPressed: busy ? null : app.loginWithLibrary,
                                   ),
                                 if (app.isDemo) ...[

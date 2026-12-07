@@ -16,6 +16,7 @@ import { many, one } from "./db.ts";
 import { DomainError } from "./errors.ts";
 import { parseInput } from "./validate.ts";
 
+// 공개 비밀번호라 운영 DB에는 시드를 넣지 않습니다(서버는 R0_DEMO일 때만).
 /** 시드에 들어 있는 데모 계정. 공개 데모와 로컬 개발에서만 쓴다. */
 export const DEMO_ACCOUNTS = {
   patron: { cardNo: "20260001", pin: "1234", name: "이하늘" },
@@ -30,6 +31,7 @@ const authRowSchema = z.object({
   passwordHash: z.string(),
 });
 
+// 이용자 열과 대출·연체 수. $1에 지금 시각을 넣어 연체를 셉니다.
 const PATRON_COLUMNS = `p.id, p.card_no as "cardNo", p.name, p.email, p.role, p.status,
   p.suspended_until as "suspendedUntil", p.created_at as "createdAt",
   (select count(*) from loans l where l.patron_id = p.id and l.returned_at is null) as "activeLoans",
@@ -38,6 +40,7 @@ const PATRON_COLUMNS = `p.id, p.card_no as "cardNo", p.name, p.email, p.role, p.
 export function createPeople(ctx: Ctx) {
   const { db } = ctx;
 
+  // 확인된 사용자로 토큰을 만들어 세션(토큰·만료·사용자)으로 돌려줍니다.
   async function session(user: z.infer<typeof authRowSchema>): Promise<Session> {
     const { token, expiresAt } = await ctx.tokens.sign({
       sub: user.id,
@@ -51,6 +54,7 @@ export function createPeople(ctx: Ctx) {
     };
   }
 
+  // column은 정해진 세 값만 받는 타입이라 SQL에 직접 넣어도 안전합니다(값은 늘 $1 자리표시자로 넘김 → SQL 주입 방지).
   async function findBy(column: "card_no" | "email" | "id", value: string, role?: Role) {
     return one(
       db,
@@ -61,6 +65,7 @@ export function createPeople(ctx: Ctx) {
     );
   }
 
+  // 이용증이 없는지 비밀번호가 틀렸는지 구별하지 않는 같은 문구(어느 이용증이 있는지 알려 주지 않기 위함)
   const WRONG = "이용증 번호나 비밀번호가 맞지 않습니다.";
 
   async function loginPatron(input: unknown): Promise<Session> {
@@ -73,6 +78,7 @@ export function createPeople(ctx: Ctx) {
 
   async function loginLibrarian(input: unknown): Promise<Session> {
     const { email, password } = parseInput(librarianLoginSchema, input);
+    // 이메일은 소문자로 저장해 대소문자와 관계없이 찾습니다.
     const user = await findBy("email", email.toLowerCase(), "librarian");
     if (!user || !(await verifyPassword(password, user.passwordHash))) {
       throw new DomainError("unauthorized", "이메일이나 비밀번호가 맞지 않습니다.");
@@ -82,6 +88,7 @@ export function createPeople(ctx: Ctx) {
 
   /** 공개 데모의 '사서로 둘러보기'·'이용자로 둘러보기'. 데모 모드에서만 열린다. */
   async function loginDemo(input: unknown): Promise<Session> {
+    // 데모 모드가 아니면 막습니다(운영 서버에서 공개 비밀번호로 들어오지 못하게).
     if (!ctx.demo)
       throw new DomainError("forbidden", "데모 입장은 데모 모드에서만 쓸 수 있습니다.");
     const { role } = parseInput(demoLoginSchema, input);
@@ -97,6 +104,7 @@ export function createPeople(ctx: Ctx) {
     return session(user);
   }
 
+  // 앱 로그인 1단계: 이용증·비밀번호를 확인하고, PKCE challenge와 함께 5분짜리 일회용 코드를 저장합니다.
   /** 앱 로그인(flutter_web_auth_2): 도서관 로그인 화면에서 확인한 뒤 일회용 코드를 돌려준다. */
   async function authorize(input: {
     cardNo: string;
@@ -115,6 +123,7 @@ export function createPeople(ctx: Ctx) {
       }),
       input,
     );
+    // 같은 입력을 이용자 로그인 스키마로 한 번 더 확인합니다(이용증 8자리·비밀번호 4~6자리).
     const { cardNo, pin } = parseInput(patronLoginSchema, parsed);
     const user = await findBy("card_no", cardNo, "patron");
     if (!user || !(await verifyPassword(pin, user.passwordHash)))
@@ -133,6 +142,7 @@ export function createPeople(ctx: Ctx) {
     return { code };
   }
 
+  // 앱 로그인 2단계: 코드와 원래 비밀값(verifier)을 받아 토큰으로 바꿉니다.
   async function exchange(input: unknown): Promise<Session> {
     const { code, verifier, redirectUri } = parseInput(
       z.object({
@@ -142,6 +152,7 @@ export function createPeople(ctx: Ctx) {
       }),
       input,
     );
+    // delete … returning: 코드를 읽는 동시에 지워 한 번만 쓰이게 합니다(같은 코드로 두 번 바꾸기 방지).
     const row = await one(
       db,
       z.object({
@@ -154,12 +165,14 @@ export function createPeople(ctx: Ctx) {
        returning patron_id as "patronId", challenge, redirect_uri as "redirectUri", expires_at as "expiresAt"`,
       [code],
     );
+    // 만료됐거나, 처음과 다른 주소로 바꾸려 하면 거절
     if (!row || row.expiresAt < ctx.now() || row.redirectUri !== redirectUri) {
       throw new DomainError(
         "unauthorized",
         "로그인 코드가 만료되었거나 맞지 않습니다. 다시 로그인하세요.",
       );
     }
+    // verifier의 해시가 저장한 challenge와 같아야 처음 로그인을 시작한 그 앱입니다.
     if ((await pkceChallenge(verifier)) !== row.challenge) {
       throw new DomainError("unauthorized", "로그인 확인 값(PKCE)이 맞지 않습니다.");
     }
@@ -172,6 +185,7 @@ export function createPeople(ctx: Ctx) {
     const p = await one(
       db,
       patronSchema,
+      // $1은 연체 계산용 지금 시각, $2는 사용자 id
       `select ${PATRON_COLUMNS} from patrons p where p.id = $2`,
       [ctx.now(), actor.id],
     );
@@ -183,6 +197,7 @@ export function createPeople(ctx: Ctx) {
     const params: unknown[] = [ctx.now()];
     let where = "where p.role = 'patron'";
     if (q?.trim()) {
+      // 이름·이용증·이메일의 일부로 찾습니다(ilike: 대소문자 무시). 검색어도 자리표시자로 넘깁니다.
       params.push(`%${q.trim()}%`);
       where += ` and (p.name ilike $2 or p.card_no ilike $2 or p.email ilike $2)`;
     }
@@ -214,6 +229,7 @@ export function createPeople(ctx: Ctx) {
     return getPatron(id);
   }
 
+  // 푸시 알림용 기기 토큰 등록. 같은 토큰이 오면(on conflict) 새로 넣지 않고 주인·플랫폼만 바꿉니다.
   async function registerDevice(actor: Actor, input: unknown): Promise<{ ok: true }> {
     const { token, platform } = parseInput(
       z.object({

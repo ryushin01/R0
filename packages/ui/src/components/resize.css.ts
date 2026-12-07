@@ -1,3 +1,4 @@
+// [파일 설명] 창 나누기 손잡이(ResizeHandle)의 스타일
 import { style } from "@vanilla-extract/css";
 
 import { vars } from "../theme.css.ts";
@@ -9,9 +10,11 @@ export const handle = style({
   minHeight: "24px",
   flex: "none",
   cursor: "col-resize",
+  // 터치로 끌 때 화면이 스크롤되지 않게 합니다.
   touchAction: "none",
   userSelect: "none",
   background: "transparent",
+  // 기본 외곽선은 지우고 아래 :focus-visible에서 안쪽 외곽선과 강조 선으로 초점을 보입니다.
   outline: "none",
   selectors: {
     "&::before": {
@@ -45,6 +48,7 @@ export const handle = style({
     "&:hover::after, &:focus-visible::after": { opacity: 1 },
     "&:focus-visible": {
       outline: `1px solid ${vars.color.accent}`,
+      // 손잡이가 화면 가장자리에 붙어 있어 외곽선을 안쪽(-3px)에 그립니다.
       outlineOffset: "-3px",
     },
     "&:focus-visible::before": { width: "2px", background: vars.color.accent },

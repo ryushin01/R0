@@ -3,12 +3,14 @@
 // YES24 키가 없거나 YES24에 닿지 않을 때 검색·장서 들이기가 이 데이터로 동작한다.
 import * as z from "zod/mini";
 
+// with { type: "json" }: JSON 파일을 모듈로 가져오는 표준 문법(import 속성)
 import rawAlbums from "./albums.json" with { type: "json" };
 import raw from "./books.json" with { type: "json" };
 import rawCovers from "./covers.json" with { type: "json" };
 import rawExpansion from "./expansion-books.json" with { type: "json" };
 import rawYes24 from "./yes24-books.json" with { type: "json" };
 
+// 저장소의 JSON도 스크립트가 만든 바깥 데이터라 불러올 때 스키마로 한 번 확인합니다.
 const openLibrarySchema = z.object({
   title: z.string(),
   author: z.string(),
@@ -97,6 +99,7 @@ const yes24: SnapshotBook[] = z
   .filter((b) => !openLibrary.some((o) => o.isbn13 === b.isbn13)) // 같은 ISBN은 Open Library 쪽을 쓴다
   .map((b) => ({ ...b, source: "yes24" }));
 
+// 이미 나온 ISBN은 확대 자료에서 빼 같은 책이 두 번 들어가지 않게 합니다.
 const known = new Set([...openLibrary, ...yes24].map((b) => b.isbn13));
 const expansionBooks: SnapshotBook[] = z
   .array(expansionSchema)

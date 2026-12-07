@@ -1,13 +1,16 @@
 // API 응답 모델. 서버·데모 응답은 외부 입력이므로 칸마다 형식을 확인하고, 틀리면 FormatException을 던진다.
 
+// typedef: JSON 객체 타입에 짧은 이름을 붙입니다.
 typedef Json = Map<String, dynamic>;
 
+// 꼭 있어야 하는 칸을 원하는 타입(T)으로 꺼냅니다. 타입이 다르면 FormatException(웹의 zod 검증과 같은 역할)
 T _req<T>(Json json, String key) {
   final value = json[key];
   if (value is T) return value;
   throw FormatException('응답 형식이 맞지 않습니다: $key');
 }
 
+// 없어도 되는 칸: null이면 null, 있으면 타입을 확인합니다.
 T? _opt<T>(Json json, String key) {
   final value = json[key];
   if (value == null) return null;
@@ -15,6 +18,7 @@ T? _opt<T>(Json json, String key) {
   throw FormatException('응답 형식이 맞지 않습니다: $key');
 }
 
+// 숫자 칸: 서버(PostgreSQL)가 큰 수를 글자로 줄 때도 받아 정수로 바꿉니다.
 int _int(Json json, String key) {
   final value = json[key];
   if (value is int) return value;
@@ -31,6 +35,7 @@ DateTime? _optDate(Json json, String key) {
 
 List<Json> jsonList(Object? value) {
   if (value is! List) throw const FormatException('목록 형식이 아닙니다.');
+  // 목록 안 항목도 모두 객체인지 확인합니다.
   return value.map((e) => e is Json ? e : throw const FormatException('목록 항목 형식이 아닙니다.')).toList();
 }
 
@@ -74,8 +79,10 @@ class BookSummary {
     this.kind = 'book',
   });
 
+  // factory fromJson: JSON 하나를 받아 칸마다 확인하며 객체를 만듭니다(틀리면 여기서 예외).
   factory BookSummary.fromJson(Json j) => BookSummary(
     id: _req<String>(j, 'id'),
+    // 모르는 값은 도서로 봅니다.
     kind: j['kind'] == 'music' ? 'music' : 'book',
     isbn13: _req<String>(j, 'isbn13'),
     title: _req<String>(j, 'title'),
@@ -142,6 +149,7 @@ class Copy {
   final String status;
   final DateTime? dueAt;
 
+  // Dart 3 switch 식으로 상태 값을 화면 문구로 바꿉니다(_는 모르는 값).
   String get statusLabel => switch (status) {
     'available' => '서가에 있음',
     'on_loan' => '대출 중',
@@ -171,6 +179,7 @@ class SearchPage {
       items: jsonList(j['items']).map(BookSummary.fromJson).toList(),
       total: _int(j, 'total'),
       page: _int(j, 'page'),
+      // is Map<String, dynamic>: 타입 확인과 동시에 좁혀, 아래에서 facets를 Map으로 씁니다.
       // 분야(장르)별 권수. 예전 서버는 보내지 않으므로 없으면 빈 목록
       categories: facets is Map<String, dynamic>
           ? jsonList(facets['categories']).map(CategoryCount.fromJson).toList()
@@ -237,6 +246,7 @@ class Loan {
 
   bool get active => returnedAt == null;
 
+  // 웹·서버의 renewBlockReason(@r0/domain)과 같은 순서·문구로 옮긴 것입니다.
   /// 연장할 수 없는 까닭(없으면 null)
   String? get renewBlockReason {
     if (overdueDays > 0) return '연체 중인 책은 연장할 수 없습니다.';
@@ -339,6 +349,7 @@ class ChatMessage {
   final DateTime createdAt;
   final DateTime? readAt;
 
+  // 앱은 이용자만 쓰므로 이용자가 보낸 글이 "내 글"입니다.
   bool get mine => sender == 'patron';
 }
 
@@ -384,6 +395,7 @@ class Session {
   final String cardNo;
   final DateTime expiresAt;
 
+  // 기기 저장소에 넣을 모양(Session.fromJson이 다시 읽을 수 있는 모양)
   Json toJson() => {
     'token': token,
     'expiresAt': expiresAt.toIso8601String(),
@@ -391,6 +403,7 @@ class Session {
   };
 }
 
+// 불변(const) 조건 객체. 바꿀 때는 copyWith로 새 객체를 만들어 GetX가 바뀐 것을 알아채게 합니다.
 /// 검색 조건
 class SearchQuery {
   const SearchQuery({
@@ -419,6 +432,7 @@ class SearchQuery {
     String? q,
     Set<String>? kdc,
     String? category,
+    // 함수로 받는 까닭: 인자를 안 주면(null) 그대로 두고, () => null을 주면 연도를 지울 수 있게 구별합니다.
     int? Function()? yearFrom,
     int? Function()? yearTo,
     bool? available,

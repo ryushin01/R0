@@ -10,6 +10,7 @@ export interface KdcClass {
   room: string;
 }
 
+// KDC 주류 열 개(000~900). readonly 배열이라 실수로 바꾸지 못합니다.
 export const KDC_CLASSES: readonly KdcClass[] = [
   { code: "000", name: "총류", label: "GENERALITIES", room: "2층 인문 자료실" },
   { code: "100", name: "철학", label: "PHILOSOPHY", room: "2층 인문 자료실" },
@@ -26,17 +27,20 @@ export const KDC_CLASSES: readonly KdcClass[] = [
 export const KDC_CODES = KDC_CLASSES.map((k) => k.code);
 
 export function kdcClass(code: string): KdcClass {
+  // 모르는 번호면 000(총류)로 대신합니다.
   return KDC_CLASSES.find((k) => k.code === code) ?? at(KDC_CLASSES, 0);
 }
 
 /** 청구기호 만들기: 분류기호 + 저자 두 글자 + 제목 첫소리. 예) 813.7-한강ㅊ */
 export function callNumber(kdc: string, category: string, author: string, title: string): string {
   const base = CATEGORY_CLASS[category] ?? kdc;
+  // 저자 이름에서 공백을 빼고 앞 두 글자(저자 기호)
   const authorMark = author.replace(/\s/g, "").slice(0, 2);
   const first = title.trim().charAt(0);
   return `${base}-${authorMark}${initialConsonant(first)}`;
 }
 
+// 세부 분류마다 대표 분류기호. 스냅숏·YES24 분야 이름에 맞춰 고른 값입니다.
 /** 세부 분류별 KDC 분류기호(대표값). 없으면 주류 번호를 쓴다. */
 const CATEGORY_CLASS: Record<string, string> = {
   한국소설: "813.7",
@@ -88,11 +92,14 @@ const CATEGORY_CLASS: Record<string, string> = {
   만화: "650",
 };
 
+// 한글 첫소리 19개를 유니코드 순서대로 늘어놓은 글자
 const CHOSEONG = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
 
 /** 한글 음절의 첫소리. 한글이 아니면 그 글자를 그대로 돌려준다. */
 export function initialConsonant(char: string): string {
+  // 한글 음절은 U+AC00(가)부터 11,172자가 첫소리×가운뎃소리×끝소리 순서로 놓여 있습니다.
   const code = char.charCodeAt(0) - 0xac00;
   if (code < 0 || code > 11171) return char;
+  // 첫소리 하나에 588자(가운뎃소리 21 × 끝소리 28)씩이라 588로 나눈 몫이 첫소리 번호입니다.
   return CHOSEONG.charAt(Math.floor(code / 588));
 }

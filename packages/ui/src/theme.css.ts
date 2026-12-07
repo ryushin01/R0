@@ -1,6 +1,7 @@
 // R0 색·글꼴·간격 토큰과 전역 스타일. 깊은 우주의 검은 바탕, 얼음빛 글자, 빛 번짐(글로)을 쓴다.
 import { createGlobalTheme, globalStyle } from "@vanilla-extract/css";
 
+// createGlobalTheme: :root에 CSS 변수(--color-bg 같은 이름이 해시로 붙음)를 만들고, vars.color.bg처럼 타입 있는 이름으로 가리킵니다.
 export const vars = createGlobalTheme(":root", {
   color: {
     bg: "#05080b",
@@ -35,15 +36,19 @@ export const vars = createGlobalTheme(":root", {
     out: "cubic-bezier(0.2, 0.7, 0.3, 1)",
   },
   size: {
+    // 조작 크기 기준 44px(WCAG 권장)
     tap: "44px",
     content: "1120px",
   },
 });
 
+// 너비·높이에 테두리·안쪽 여백을 포함해 계산합니다(크기 맞추기가 쉬움).
 globalStyle("*, *::before, *::after", { boxSizing: "border-box" });
 
 globalStyle("html", {
+  // 브라우저 기본 요소(스크롤바·폼)도 어두운 테마로 그립니다.
   colorScheme: "dark",
+  // 휴대폰을 가로로 돌렸을 때 글자가 멋대로 커지지 않게 합니다.
   WebkitTextSizeAdjust: "100%",
   scrollBehavior: "smooth",
   "@media": { "(prefers-reduced-motion: reduce)": { scrollBehavior: "auto" } },
@@ -58,12 +63,14 @@ globalStyle("body", {
   fontSize: "16px",
   lineHeight: 1.6,
   WebkitFontSmoothing: "antialiased",
+  // 한국어는 낱말(어절) 중간에서 줄을 바꾸지 않고, 아주 긴 주소 같은 글자는 어디서든 줄을 바꿔 넘치지 않게 합니다.
   wordBreak: "keep-all",
   overflowWrap: "anywhere",
 });
 
 globalStyle("a", { color: "inherit" });
 
+// 키보드 초점에만 외곽선을 보입니다(WCAG 2.4.7). 마우스 클릭에는 보이지 않습니다.
 globalStyle(":focus-visible", {
   outline: `1px solid ${vars.color.accent}`,
   outlineOffset: "3px",
@@ -74,8 +81,10 @@ globalStyle("::selection", {
   color: vars.color.textBright,
 });
 
+// 폼 요소는 기본 글꼴 대신 페이지 글꼴·색을 이어받습니다.
 globalStyle("button, input, select, textarea", { font: "inherit", color: "inherit" });
 
+// "동작 줄이기"를 켠 사용자에게는 모든 애니메이션·전환을 사실상 즉시 끝냅니다(0이면 animationend가 오지 않는 브라우저가 있어 0.01ms).
 globalStyle("*", {
   "@media": {
     "(prefers-reduced-motion: reduce)": {

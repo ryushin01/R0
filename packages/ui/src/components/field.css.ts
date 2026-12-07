@@ -1,3 +1,4 @@
+// [파일 설명] 공통 입력 필드(Field.tsx)의 스타일: 레이블, 입력칸, 도움말·오류, 직접 그린 체크박스
 import { style } from "@vanilla-extract/css";
 
 import { vars } from "../theme.css.ts";
@@ -18,6 +19,7 @@ export const input = style({
   border: `1px solid ${vars.color.line}`,
   background: "rgba(5, 8, 11, 0.7)",
   color: vars.color.textBright,
+  // 16px 미만이면 iOS Safari가 입력할 때 화면을 확대합니다.
   fontSize: "16px",
   letterSpacing: "0.02em",
   borderRadius: 0,
@@ -31,6 +33,7 @@ export const input = style({
       borderColor: vars.color.text,
       boxShadow: "0 0 0 3px rgba(46,160,210,0.25)",
     },
+    // aria-invalid가 붙은 칸은 테두리를 위험 색으로(상태를 접근성 속성으로 꾸며 둘이 어긋나지 않게)
     "&[aria-invalid='true']": { borderColor: vars.color.danger },
   },
 });
@@ -48,6 +51,7 @@ export const check = style({
 });
 
 export const checkbox = style({
+  // 브라우저 기본 체크박스 모양을 지우고 직접 그립니다(input은 그대로라 키보드·스크린리더 동작은 같음).
   appearance: "none",
   flex: "0 0 auto",
   width: "20px",
@@ -60,6 +64,7 @@ export const checkbox = style({
   cursor: "pointer",
   selectors: {
     "&:checked": { background: vars.color.text, boxShadow: `0 0 8px ${vars.color.glow}` },
+    // 체크되면 ::after로 회전한 ㄴ자 선을 그려 체크 표시를 만듭니다.
     "&:checked::after": {
       content: '""',
       width: "10px",

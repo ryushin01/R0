@@ -8,8 +8,10 @@ import 'models.dart';
 /// 앱에 든 시드(assets/demo/seed.json)로 도는 데모·오프라인 백엔드.
 /// 서버와 같은 규칙(대출 14일, 연장 1번 7일, 예약 3권, 서가에 있으면 예약 대신 대출)을 따른다. 바꾼 내용은 앱을 다시 켜면 처음으로 돌아간다.
 class DemoLibraryApi implements LibraryApi {
+  // ._: 이름 붙은 비공개 생성자. 바깥에서는 아래 fromJson으로만 만듭니다.
   DemoLibraryApi._(this._seed, this.mode, this._clock);
 
+  // factory: 새 객체를 만들기 전에 계산(시드 날짜 옮기기)을 먼저 하는 생성자. clock은 테스트에서 시각을 고정하려고 받습니다.
   /// [raw]는 seed.json 내용, [mode]는 'demo'(공개 데모) 또는 'fallback'(서버에 닿지 않아 대신함)
   factory DemoLibraryApi.fromJson(String raw, {String mode = 'demo', DateTime Function()? clock}) {
     final now = clock ?? DateTime.now;
@@ -27,13 +29,16 @@ class DemoLibraryApi implements LibraryApi {
   final _incoming = StreamController<ChatMessage>.broadcast();
   int _seq = 0;
 
+  // late final: 처음 쓸 때 한 번만 시드에서 꺼내 목록으로 둡니다(이후 바꾼 내용은 이 목록에 남음).
   late final List<Json> _books = jsonList(_seed['books']);
   late final List<Json> _loans = jsonList(_seed['loans']);
   late final List<Json> _reservations = jsonList(_seed['reservations']);
   late final List<Json> _messages = jsonList(_seed['messages']);
 
   static Json _shiftDates(Json json, Duration shift) {
+    // ISO 날짜 꼴인 글자만 골라 옮깁니다.
     final iso = RegExp(r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}');
+    // JSON 전체를 재귀로 돌며 날짜 글자를 옮긴 새 값으로 바꿉니다.
     Object? walk(Object? v) {
       if (v is String && iso.hasMatch(v)) return DateTime.parse(v).add(shift).toUtc().toIso8601String();
       if (v is Map) return v.map((k, value) => MapEntry('$k', walk(value)));
@@ -47,9 +52,11 @@ class DemoLibraryApi implements LibraryApi {
   static final _chosung = RegExp(r'^[ㄱ-ㅎ]+$');
   static String _compact(String s) => s.replaceAll(RegExp(r'\s'), '').toLowerCase();
 
+  // 진짜 서버처럼 약간 늦게 답해, 로딩 표시가 잠깐 보이는 흐름까지 같게 합니다.
   Future<T> _later<T>(T value) => Future<T>.delayed(const Duration(milliseconds: 120), () => value);
 
   @override
+  // 데모는 토큰이 필요 없어 무시합니다.
   set token(String? value) {}
 
   @override
@@ -57,9 +64,11 @@ class DemoLibraryApi implements LibraryApi {
     final q = query.q.trim();
     var hits = _books.where((b) {
       if (q.isNotEmpty) {
+        // 첫소리만 입력하면 저장된 제목 첫소리(initials)에서 찾습니다.
         if (_chosung.hasMatch(q)) {
           if (!'${b['initials']}'.contains(q)) return false;
         } else {
+          // 공백을 빼고 소문자로 비교해 띄어쓰기·대소문자와 관계없이 찾습니다.
           final c = _compact(q);
           final match =
               [b['title'], b['author'], b['publisher'], b['category']].any((f) => _compact('$f').contains(c)) ||
@@ -79,11 +88,14 @@ class DemoLibraryApi implements LibraryApi {
     // 분야(장르)별 권수는 분야 조건을 빼고 센다(서버와 같음). 많은 순, 같으면 이름순
     final counts = <String, int>{};
     for (final b in hits) {
+      // update(…, ifAbsent:): 있으면 1을 더하고, 없으면 1로 넣습니다.
       counts.update('${b['category']}', (n) => n + 1, ifAbsent: () => 1);
     }
     final categories = [for (final e in counts.entries) CategoryCount(e.key, e.value)]
       ..sort((a, b) => b.count != a.count ? b.count - a.count : a.name.compareTo(b.name));
+    // 분야 조건은 건수를 센 뒤에 걸어, 다른 분야로 바꿀 때 고를 수 있는 목록이 사라지지 않게 합니다.
     if (query.category.isNotEmpty) hits = hits.where((b) => b['category'] == query.category).toList();
+    // 숫자 칸으로 내림차순 비교(없으면 0)
     int byNum(Json a, Json b, String k) => ((b[k] as num? ?? 0) - (a[k] as num? ?? 0)).toInt();
     int byTitle(Json a, Json b) => '${a['title']}'.compareTo('${b['title']}');
     switch (query.sort) {
@@ -94,6 +106,7 @@ class DemoLibraryApi implements LibraryApi {
       case 'title':
         hits.sort(byTitle);
       default:
+        // 정확도: 제목이 같으면 100, 앞부분이 같으면 60, 들어 있으면 40, 저자에 있으면 25(서버와 같은 점수)
         int score(Json b) {
           if (q.isEmpty || _chosung.hasMatch(q)) return 0;
           final t = '${b['title']}';
@@ -115,6 +128,7 @@ class DemoLibraryApi implements LibraryApi {
     }
     const size = 20;
     final total = hits.length;
+    // 쪽 나누기: 앞 쪽들을 건너뛰고 20권만
     hits = hits.skip((query.page - 1) * size).take(size).toList();
     return _later(
       SearchPage(
@@ -127,6 +141,7 @@ class DemoLibraryApi implements LibraryApi {
   }
 
   Json _book(String id) =>
+      // 못 찾으면 서버와 같은 404 오류를 던집니다.
       _books.firstWhere((b) => b['id'] == id, orElse: () => throw ApiException('찾는 책이 없습니다.', status: 404));
 
   @override
@@ -170,6 +185,7 @@ class DemoLibraryApi implements LibraryApi {
   @override
   Future<Loan> renew(String loanId) {
     final j = _loans.firstWhere((l) => l['id'] == loanId, orElse: () => throw ApiException('연장할 대출을 찾지 못했습니다.'));
+    // 연장 불가 까닭은 서버·웹과 같은 규칙(모델의 renewBlockReason)
     final reason = Loan.fromJson(j).renewBlockReason;
     if (reason != null) return Future.error(ApiException(reason));
     j['dueAt'] = DateTime.parse('${j['dueAt']}').add(const Duration(days: 7)).toUtc().toIso8601String();
@@ -186,6 +202,7 @@ class DemoLibraryApi implements LibraryApi {
   @override
   Future<Reservation> reserve(String bookId) {
     final b = _book(bookId);
+    // 서버와 같은 예약 규칙: 서가에 있으면 예약 대신 대출, 이미 빌렸거나 예약했으면 거절, 한 사람 3권까지
     if ((b['availableCopies'] as num? ?? 0) > 0) {
       return Future.error(ApiException('서가에 대출 가능한 책이 있습니다. 예약 대신 자료실에서 바로 빌리세요.'));
     }
@@ -196,6 +213,7 @@ class DemoLibraryApi implements LibraryApi {
     if (_activeReservations.length >= 3) return Future.error(ApiException('예약은 한 사람이 3권까지 할 수 있습니다.'));
     final waiting = (b['waitingReservations'] as num? ?? 0).toInt() + 1;
     b['waitingReservations'] = waiting;
+    // 새 예약을 시드 목록에 더해, 내 서재에 바로 보이게 합니다.
     final r = <String, dynamic>{
       'id': 'demo-res-${++_seq}',
       'bookId': bookId,
@@ -224,6 +242,7 @@ class DemoLibraryApi implements LibraryApi {
     if (body.trim().isEmpty && imageUrl == null) return Future.error(ApiException('보낼 내용을 입력하세요.'));
     final p = jsonObject(_seed['patron']);
     final mine = _addMessage('patron', '${p['name']}', body.trim(), imageUrl);
+    // 2초 뒤 가상 사서가 답하고, incoming 스트림으로 화면에 실시간처럼 붙입니다.
     // 데모: 사서가 잠시 뒤 답한다(실시간 대화처럼)
     Timer(const Duration(seconds: 2), () {
       _incoming.add(_addMessage('librarian', '서윤 사서', '확인했습니다. 곧 도와 드릴게요. (데모 자동 응답)', null));
@@ -251,6 +270,7 @@ class DemoLibraryApi implements LibraryApi {
 
   @override
   Future<String> uploadImage(Uint8List bytes, String filename) {
+    // 데모는 사진을 data: 주소로 메모리에 두므로 3MB까지만 받습니다.
     if (bytes.length > 3 * 1024 * 1024) return Future.error(ApiException('사진은 3MB까지 보낼 수 있습니다.'));
     final type = filename.toLowerCase().endsWith('.png') ? 'png' : 'jpeg';
     return _later('data:image/$type;base64,${base64Encode(bytes)}');

@@ -1,3 +1,4 @@
+// [파일 설명] 책 상세 화면: 표지·서지·소장 위치, 예약, 복본 목록, 같은 저자·분류의 책, 검색 웹에서 보기
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -24,6 +25,7 @@ class BookPage extends StatefulWidget {
 }
 
 class _BookPageState extends State<BookPage> {
+  // 상세와 관련 책을 함께 받는 Future(레코드 두 칸). 예약한 뒤 새 Future로 바꿔 다시 불러옵니다.
   late Future<(BookDetail, List<BookSummary>)> _future = _load();
   String? _message;
 
@@ -33,6 +35,7 @@ class _BookPageState extends State<BookPage> {
   }
 
   Future<void> _openWeb() async {
+    // 웹은 새 탭으로, 앱은 앱 안 WebView로 검색 웹의 같은 책을 엽니다.
     final url = '${Get.find<AppController>().config.searchUrl}books/${widget.bookId}';
     if (kIsWeb) {
       await launchUrl(Uri.parse(url), webOnlyWindowName: '_blank');
@@ -45,6 +48,7 @@ class _BookPageState extends State<BookPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('BOOK')),
+      // FutureBuilder: Future의 상태(대기·오류·완료)에 따라 다른 화면을 그립니다.
       body: FutureBuilder(
         future: _future,
         builder: (context, snap) {
@@ -53,8 +57,10 @@ class _BookPageState extends State<BookPage> {
           }
           final data = snap.data;
           if (data == null) return Center(child: Semantics(liveRegion: true, child: const Text('불러오는 중')));
+          // 레코드 구조 분해로 상세와 관련 책을 꺼냅니다.
           final (detail, related) = data;
           final b = detail.summary;
+          // 서가에 있는 첫 복본(없으면 null). 있으면 위치를 안내하고, 없으면 예약 버튼을 보입니다.
           final onShelf = detail.copies.where((c) => c.status == 'available').firstOrNull;
           return ListView(
             padding: const EdgeInsets.all(20),
@@ -119,6 +125,7 @@ class _BookPageState extends State<BookPage> {
                   expand: true,
                   onPressed: () async {
                     final text = await Get.find<ShelfController>().reserve(b.id);
+                    // 안내 문구를 보이고 상세를 다시 불러와 예약 대기 수를 갱신합니다.
                     setState(() {
                       _message = text;
                       _future = _load();
@@ -126,6 +133,7 @@ class _BookPageState extends State<BookPage> {
                   },
                 ),
               if (_message != null)
+                // 예약 결과 안내를 스크린리더가 읽게 합니다.
                 Semantics(
                   liveRegion: true,
                   child: Padding(padding: const EdgeInsets.only(top: 10), child: Text(_message!)),
@@ -155,11 +163,13 @@ class _BookPageState extends State<BookPage> {
                     separatorBuilder: (_, _) => const SizedBox(width: 14),
                     itemBuilder: (context, i) {
                       final r = related[i];
+                      // 표지·제목을 하나의 버튼으로 묶어 제목만 읽게 합니다(excludeSemantics: 안쪽 요소는 따로 읽지 않음).
                       return Semantics(
                         button: true,
                         label: r.title,
                         excludeSemantics: true,
                         child: InkWell(
+                          // Get.off: 지금 상세를 다른 책 상세로 바꿔(쌓지 않음) 뒤로 가기가 길어지지 않게 합니다.
                           onTap: () => Get.off<void>(() => BookPage(bookId: r.id), preventDuplicates: false),
                           child: SizedBox(
                             width: 96,

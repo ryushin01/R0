@@ -1,3 +1,4 @@
+// [파일 설명] 정보 화면: 내 이용증, 이용 규칙, 푸시 상태, 다른 화면 링크, 출처, 로그아웃
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -15,10 +16,12 @@ class InfoPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final app = Get.find<AppController>();
+    // 바깥 링크 한 줄을 만드는 지역 함수. 아이콘에 "새 창" 의미를 붙여 스크린리더가 알게 합니다.
     Widget link(String label, String url) => ListTile(
       contentPadding: EdgeInsets.zero,
       title: Text(label, style: const TextStyle(decoration: TextDecoration.underline)),
       trailing: const Icon(Icons.open_in_new, semanticLabel: '새 창'),
+      // 기기의 브라우저(웹은 새 탭)로 엽니다.
       onTap: () => launchUrl(Uri.parse(url)),
     );
     return Starfield(

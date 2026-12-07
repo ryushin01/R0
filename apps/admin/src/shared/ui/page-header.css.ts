@@ -1,6 +1,8 @@
+// [파일 설명] 화면 머리(PageHeader)의 스타일
 import { vars } from "@r0/ui/theme";
 import { style } from "@vanilla-extract/css";
 
+// 제목과 오른쪽 버튼을 양 끝에 두고, 좁으면 다음 줄로 내립니다.
 export const head = style({
   display: "flex",
   flexWrap: "wrap",
@@ -18,6 +20,7 @@ export const label = style({
   letterSpacing: "0.32em",
   textTransform: "uppercase",
   color: vars.color.text,
+  // 머리글 앞의 빛나는 작은 네모(LOG 머리글 연출)
   selectors: {
     "&::before": {
       content: '""',
@@ -33,6 +36,7 @@ export const title = style({
   fontSize: "clamp(24px, 2.6vw, 32px)",
   fontWeight: 700,
   color: vars.color.textBright,
+  // 제목의 은은한 빛 번짐(CRT 느낌)
   textShadow: vars.shadow.log,
 });
 export const description = style({

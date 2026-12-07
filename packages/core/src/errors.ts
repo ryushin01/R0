@@ -11,6 +11,7 @@ const STATUS: Record<ErrorCode, number> = {
   unavailable: 503,
 };
 
+// Error를 상속해 throw·catch와 스택 추적을 그대로 쓰면서 오류 종류(code)·칸별 오류(fields)를 더합니다.
 export class DomainError extends Error {
   readonly code: ErrorCode;
   readonly status: number;
@@ -18,6 +19,7 @@ export class DomainError extends Error {
 
   constructor(code: ErrorCode, message: string, fields?: Record<string, string>) {
     super(message);
+    // 로그에서 일반 Error와 구별되게 이름을 붙입니다.
     this.name = "DomainError";
     this.code = code;
     this.status = STATUS[code];

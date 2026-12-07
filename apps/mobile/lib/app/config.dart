@@ -19,12 +19,15 @@ class AppConfig {
   /// Firebase 푸시 설정. 값이 모두 있어야 켜진다.
   final FirebaseConfig? firebase;
 
+  // static: 객체 없이 AppConfig.fromEnvironment()로 부르는 함수
   static AppConfig fromEnvironment() {
+    // String.fromEnvironment: 빌드할 때 --dart-define으로 넘긴 값을 상수로 읽습니다(실행 중에는 바뀌지 않음).
     const apiKey = String.fromEnvironment('R0_FIREBASE_API_KEY');
     const appId = String.fromEnvironment('R0_FIREBASE_APP_ID');
     const senderId = String.fromEnvironment('R0_FIREBASE_SENDER_ID');
     const projectId = String.fromEnvironment('R0_FIREBASE_PROJECT_ID');
     const vapidKey = String.fromEnvironment('R0_FIREBASE_VAPID_KEY');
+    // 푸시 설정 네 개가 모두 있어야 켭니다(하나라도 비면 null).
     final complete = [apiKey, appId, senderId, projectId].every((v) => v.isNotEmpty);
     return AppConfig(
       apiUrl: const String.fromEnvironment('R0_API_URL'),

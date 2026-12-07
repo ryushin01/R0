@@ -9,6 +9,7 @@ import { migrate } from "./migrations.ts";
 import { createRouter } from "./router.ts";
 import { seed } from "./seed.ts";
 
+// PGlite를 core의 Db 인터페이스로 감쌉니다.
 export function pgliteDb(pg: PGliteInterface): Db {
   return {
     query: (sql, params) => pg.query(sql, params),
@@ -18,6 +19,7 @@ export function pgliteDb(pg: PGliteInterface): Db {
   };
 }
 
+// 테스트용 도서관: 메모리 PGlite에 표를 만들고 시드를 넣습니다. 시각은 clock.now를 바꿔 앞으로 돌릴 수 있습니다.
 export async function createTestLibrary(
   options: { now?: Date; hooks?: Hooks; seed?: boolean } = {},
 ) {
@@ -25,6 +27,7 @@ export async function createTestLibrary(
   const pg = new PGlite();
   const db = pgliteDb(pg);
   await migrate(db);
+  // 비밀번호 해시 반복 횟수를 줄여 테스트를 빠르게 합니다(운영 기본값보다 훨씬 적음).
   if (options.seed !== false) await seed(db, { now: clock.now, hashIterations: 1000 });
   const lib = createLibrary({
     db,

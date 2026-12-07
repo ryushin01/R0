@@ -1,3 +1,4 @@
+// [파일 설명] 피드 화면: 도서관 소식(공지·행사·신착)을 로그 카드로 보이고, 신착 카드는 책 상세로 이어집니다.
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -16,10 +17,12 @@ class FeedPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = Get.find<FeedController>();
     return Starfield(
+      // 아래로 당기면 새로 불러옵니다.
       child: RefreshIndicator(
         onRefresh: c.load,
         child: Obx(() {
           if (c.loading.value && c.items.isEmpty) {
+            // 불러오는 중 안내를 스크린리더가 읽게 합니다.
             return Center(child: Semantics(liveRegion: true, child: const Text('소식을 불러오는 중')));
           }
           return ListView(
@@ -34,6 +37,7 @@ class FeedPage extends StatelessWidget {
               ),
               const SizedBox(height: 24),
               if (c.error.value != null) Text(c.error.value!, style: const TextStyle(color: R0Colors.danger)),
+              // indexed: (순번, 항목) 레코드로 돌며 순번을 "Log 01/04" 머리글에 씁니다. ...[]는 목록 펼치기입니다.
               for (final (i, item) in c.items.indexed) ...[
                 _FeedCard(
                   index: i,
@@ -89,6 +93,7 @@ class _FeedCard extends StatelessWidget {
           const HatchRail(),
           const SizedBox(height: 12),
           Semantics(
+            // header: true로 스크린리더의 제목 탐색에 잡히게 합니다.
             header: true,
             child: Text(
               '[$kind] $title',
@@ -108,11 +113,14 @@ class _FeedCard extends StatelessWidget {
       ),
     );
     final id = bookId;
+    // 책과 이어진 소식(신착)만 누를 수 있게 합니다.
     if (id == null) return content;
+    // 카드 전체를 버튼으로 알리고, 무엇이 열리는지 hint로 알려 줍니다.
     return Semantics(
       button: true,
       hint: '책 정보 열기',
       child: InkWell(
+        // GetX로 책 상세 화면을 엽니다(뒤로 가기로 돌아옴).
         onTap: () => Get.to<void>(() => BookPage(bookId: id)),
         child: content,
       ),

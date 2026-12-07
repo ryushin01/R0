@@ -18,6 +18,7 @@ export function Opening({ status, error = null }: OpeningProps) {
       <Starfield />
       <main className={s.opening}>
         <h1 className={`${s.title} ${crtTitle}`}>R0: Read Zero</h1>
+        {/* 실패 안내는 바로 읽히게 alert, 준비 중 안내는 status */}
         <p className={s.status} role={error ? "alert" : "status"}>
           {error ?? status}
         </p>

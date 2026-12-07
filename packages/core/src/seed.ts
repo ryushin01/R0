@@ -17,6 +17,7 @@ import { titleInitials } from "./books.ts";
 import type { Db, Queryable } from "./db.ts";
 import { DEMO_ACCOUNTS } from "./people.ts";
 
+// mulberry32: 씨앗(seed)이 같으면 늘 같은 순서의 0~1 난수를 내는 작은 의사 난수 생성기. Math.random과 달리 결과를 되풀이할 수 있어 테스트·시각 회귀가 흔들리지 않습니다.
 function mulberry32(seed: number) {
   let a = seed;
   return () => {
@@ -80,6 +81,7 @@ function collector() {
   };
 }
 
+// 값을 SQL 글자로 바꿉니다. 작은따옴표는 두 번 써서('') 글이 SQL로 끊기지 않게 합니다.
 export function literal(value: unknown): string {
   if (value === null || value === undefined) return "null";
   if (typeof value === "number") {
@@ -92,21 +94,25 @@ export function literal(value: unknown): string {
   throw new TypeError("시드 값으로 쓸 수 없는 형식입니다.");
 }
 
+// 책이 하나라도 있으면 시드를 이미 넣은 것으로 봅니다.
 export async function isSeeded(db: Queryable): Promise<boolean> {
   const { rows } = await db.query("select exists (select 1 from books) as seeded");
   const row = rows[0];
+  // DB 행은 unknown이라 모양을 하나씩 확인한 뒤 읽습니다.
   return Boolean(row && typeof row === "object" && "seeded" in row && row.seeded);
 }
 
 export async function seed(db: Db, options: SeedOptions = {}): Promise<void> {
   const now = options.now ?? new Date();
   const rand = mulberry32(2027);
+  // 배열에서 난수로 하나 고르기
   const pick = <T>(items: readonly T[]): T => at(items, Math.floor(rand() * items.length));
   const iterations = options.hashIterations ?? 120_000;
   const patronHash = await hashPassword(DEMO_ACCOUNTS.patron.pin, iterations);
   const librarianHash = await hashPassword(DEMO_ACCOUNTS.librarian.password, iterations);
 
   const tx = collector();
+  // 블록({ })으로 묶어 시드용 지역 변수들이 바깥에 새지 않게 합니다.
   {
     // 이용자·사서
     const patrons = PATRON_NAMES.map((name, i) => ({
@@ -179,6 +185,7 @@ export async function seed(db: Db, options: SeedOptions = {}): Promise<void> {
         ],
       );
       const count =
+        // 앞의 12권은 복본 3권, 나머지는 35% 확률로 2권
         i < 12 ? 3 : (isExpansion ? randMore() : isExtra ? randExtra() : rand()) < 0.35 ? 2 : 1;
       const base = callNumber(b.kdc, b.category, b.author, b.title);
       for (let c = 0; c < count; c += 1) {
@@ -207,6 +214,7 @@ export async function seed(db: Db, options: SeedOptions = {}): Promise<void> {
         );
       }
     }
+    // 시드에서 직접 매긴 등록번호 다음부터 nextval이 이어지게 맞춥니다.
     await tx.query(`select setval('copy_no_seq', ${copyNo})`);
 
     // 지난 대출 기록(반납 완료): 40~130일 전에 빌려 3~14일 뒤 반납

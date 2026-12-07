@@ -70,6 +70,7 @@ export interface RssItem {
 // XML 1.0에서 쓸 수 없는 제어 문자(탭·줄바꿈·캐리지 리턴만 허용)를 지운다.
 function stripInvalidXml(value: string): string {
   let out = "";
+  // for…of는 글자를 코드 포인트 단위로 돌아, 이모지처럼 두 칸(서로게이트 쌍)인 글자도 쪼개지 않습니다.
   for (const ch of value) {
     const c = ch.codePointAt(0) ?? 0;
     const invalid =
@@ -79,6 +80,7 @@ function stripInvalidXml(value: string): string {
   return out;
 }
 
+// XML 특수 문자를 바꿔 글이 태그로 읽히지 않게 합니다. &를 가장 먼저 바꿔야 뒤에서 만든 &lt; 등이 다시 바뀌지 않습니다.
 export function xmlEscape(value: string): string {
   return stripInvalidXml(value)
     .replace(/&/g, "&amp;")
@@ -101,6 +103,7 @@ export function buildRss(channel: RssChannel, items: readonly RssItem[]): string
     `<description>${xmlEscape(channel.description)}</description>`,
     `<language>${xmlEscape(channel.language ?? "ko")}</language>`,
     `<lastBuildDate>${rfc822(channel.lastBuildDate)}</lastBuildDate>`,
+    // 피드 자신의 주소(atom:link rel="self"). RSS 검사기가 권장하는 항목입니다.
     `<atom:link href="${xmlEscape(channel.selfUrl)}" rel="self" type="application/rss+xml"/>`,
   ];
   const body = items.map((item) =>
@@ -110,6 +113,7 @@ export function buildRss(channel: RssChannel, items: readonly RssItem[]): string
       `      <link>${xmlEscape(item.link)}</link>`,
       `      <guid isPermaLink="false">${xmlEscape(item.guid)}</guid>`,
       `      <pubDate>${rfc822(item.pubDate)}</pubDate>`,
+      // 분류가 있을 때만 <category> 줄을 넣습니다(빈 배열을 펼치면 아무것도 안 들어감).
       ...(item.category ? [`      <category>${xmlEscape(item.category)}</category>`] : []),
       `      <description>${xmlEscape(item.description)}</description>`,
       "    </item>",
@@ -145,10 +149,12 @@ export function libraryFeedItems(options: {
   recent: readonly RecentArrival[];
 }): RssItem[] {
   const site = options.siteUrl.replace(/\/$/, "");
+  // map<RssItem>: 돌려줄 항목 타입을 적어 두면 칸을 빠뜨렸을 때 바로 알 수 있습니다.
   const notices = demoNotices.map<RssItem>((n, i) => ({
     title: n.title,
     link: `${site}/#news`,
     guid: `r0-notice-${i + 1}`,
+    // 소식마다 정해 둔 며칠 전 + 3시간 전(신착과 시각이 겹치지 않게)
     pubDate: new Date(options.now.getTime() - n.daysAgo * DAY - 3 * HOUR),
     description: n.body,
     category: n.kind === "event" ? "행사" : "공지",
@@ -157,9 +163,11 @@ export function libraryFeedItems(options: {
     title: `새로 들어온 책 · ${b.title}`,
     link: `${site}/books/${b.isbn13}`,
     guid: `r0-arrival-${b.isbn13}`,
+    // 신착은 오래된 것부터 2일 간격(시드와 같은 규칙)
     pubDate: new Date(options.now.getTime() - (options.recent.length - i) * 2 * DAY),
     description: `${b.author} · ${b.publisher} · ${b.pubYear}`,
     category: "신착 도서",
   }));
+  // 소식과 신착을 섞어 최신순으로
   return [...notices, ...arrivals].sort((a, b) => b.pubDate.getTime() - a.pubDate.getTime());
 }

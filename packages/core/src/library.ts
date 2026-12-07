@@ -21,8 +21,10 @@ export function createLibrary(options: LibraryOptions) {
   const people = createPeople(options);
   const messages = createMessages(options);
   const { stats } = createStats(options);
+  // 서지 검색의 첫 출처: YES24가 주어지면 YES24, 아니면 스냅숏
   const primary = options.catalog ?? snapshotCatalog;
 
+  // 서지 검색: 첫 출처가 실패하면 스냅숏으로 대신하고, 대신했다는 표시(fallback)를 함께 돌려줍니다.
   async function catalogSearch(query: string, kind: Kind = "book"): Promise<CatalogResult> {
     let source: CatalogSource = primary;
     let fallback = false;
@@ -35,6 +37,7 @@ export function createLibrary(options: LibraryOptions) {
       fallback = true;
       items = await snapshotCatalog.search(query, kind);
     }
+    // 이미 소장한 책인지 한 번에 확인해 "소장 중" 표시를 붙입니다.
     const owned = await books.ownedIsbns(items.map((i) => i.isbn13));
     return {
       source: source.name,
@@ -43,12 +46,14 @@ export function createLibrary(options: LibraryOptions) {
     };
   }
 
+  // looseObject: 적힌 칸만 확인하고 나머지 칸은 그대로 둡니다(입력 전체 검증은 addBook이 함).
   const enrichable = z.looseObject({
     isbn13: z.string(),
     source: z.optional(z.string()),
     authorBio: z.optional(z.nullable(z.string())),
   });
 
+  // 장서 모듈을 펼쳐 복사하고 addBook만 바꿔 끼운 새 객체(나머지 함수는 그대로)
   /** 장서로 들일 때 출처가 있으면 작가 소개를 한 번 더 받아 붙인다(실패해도 들이기는 계속). */
   const booksWithIntro: typeof books = {
     ...books,

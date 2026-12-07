@@ -1,12 +1,16 @@
+// [파일 설명] 앱 테마(Material 3 다크): 웹과 같은 색 토큰, 글꼴(Varela Round + Pretendard), 입력칸·메뉴·알림 모양
 import 'package:flutter/material.dart';
 
+// abstract final class: 객체를 만들 수도 상속할 수도 없는 상수 묶음
 /// R0 색: 깊은 우주의 검은 바탕, 얼음빛 글자, 빛 번짐(웹과 같은 토큰)
 abstract final class R0Colors {
   static const bg = Color(0xFF05080B);
   static const bgRaised = Color(0xFF0B0F14);
+  // 0xAARRGGBB: 앞 두 자리가 투명도입니다(0x14 ≈ 8%).
   static const panel = Color(0x14AEF4FB);
   static const text = Color(0xFFC6F5FF);
   static const textBright = Color(0xFFEFFDFF);
+  // 보조 글자도 바탕 대비 4.5:1 이상이 되게 웹보다 조금 밝게 둡니다.
   static const textDim = Color(0xFFD9CDCA);
   static const line = Color(0x38E9E6E2);
   static const lineStrong = Color(0x8CC6F5FF);
@@ -18,6 +22,7 @@ abstract final class R0Colors {
 }
 
 const _body = 'VarelaRound';
+// 영문 글꼴에 없는 한글은 Pretendard로 그립니다(둘 다 앱에 들어 있어 오프라인에서도 같음).
 const _fallback = ['Pretendard'];
 
 /// 글자 빛 번짐(웹의 log 그림자를 단순화)
@@ -41,6 +46,7 @@ ThemeData buildTheme() {
       onError: R0Colors.bg,
     ),
   );
+  // 기본 테마를 만든 뒤 copyWith로 필요한 부분만 바꿉니다.
   return base.copyWith(
     textTheme: base.textTheme.apply(
       fontFamily: _body,
@@ -65,6 +71,7 @@ ThemeData buildTheme() {
       backgroundColor: const Color(0xFF070A0E),
       indicatorColor: const Color(0x297FDCF0),
       height: 68,
+      // WidgetStateProperty.resolveWith: 선택·눌림 같은 상태마다 다른 값을 돌려줍니다.
       labelTextStyle: WidgetStateProperty.resolveWith(
         (states) => TextStyle(
           fontFamily: _body,
@@ -83,6 +90,7 @@ ThemeData buildTheme() {
       filled: true,
       fillColor: Color(0xB305080B),
       border: OutlineInputBorder(
+        // 모서리를 각지게(HUD 느낌)
         borderRadius: BorderRadius.zero,
         borderSide: BorderSide(color: R0Colors.line),
       ),

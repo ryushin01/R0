@@ -1,3 +1,4 @@
+// [파일 설명] 내 서재(빌린 책·예약·내 정보) 상태와 연장·취소·예약 동작(GetX 컨트롤러)
 import 'package:get/get.dart';
 
 import '../data/library_api.dart';
@@ -23,6 +24,7 @@ class ShelfController extends GetxController {
   Future<void> load() async {
     loading.value = true;
     try {
+      // Dart 3 레코드의 .wait: 세 요청을 동시에 보내고 모두 끝나면 각각의 타입 그대로 구조 분해해 받습니다(as 형 변환 없음).
       final (myLoans, myReservations, me) = await (api.myLoans(), api.myReservations(), api.me()).wait;
       loans.assignAll(myLoans);
       reservations.assignAll(myReservations);
@@ -38,6 +40,7 @@ class ShelfController extends GetxController {
     try {
       await api.renew(loan.id);
       message.value = '「${loan.title}」 반납 예정일을 7일 늘렸습니다.';
+      // 바뀐 반납일·예약 상태를 보이려고 다시 불러옵니다.
       await load();
     } on ApiException catch (e) {
       message.value = e.message;
@@ -54,6 +57,7 @@ class ShelfController extends GetxController {
     }
   }
 
+  // 예약 결과 문구를 돌려주어 책 상세 화면이 바로 안내합니다.
   Future<String> reserve(String bookId) async {
     try {
       final r = await api.reserve(bookId);

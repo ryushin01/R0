@@ -1,3 +1,4 @@
+// [파일 설명] 책 상세(BookPage)의 스타일: 경로 표시, 표지·서지·소장 상자, 소개 글, 복본 표, 관련 책
 import { vars } from "@r0/ui/theme";
 import { globalStyle, style } from "@vanilla-extract/css";
 
@@ -18,9 +19,10 @@ export const crumbList = style({
   listStyle: "none",
 });
 
+// 경로 표시(홈 › 검색 › 책)의 구분 기호를 CSS로 붙여, 스크린리더가 기호를 읽지 않게 합니다.
 globalStyle(`${crumbList} li + li::before`, { content: '"›"', marginRight: "8px" });
 
-// 교보문고처럼 표지 · 서지 · 구매(여기서는 소장) 상자 3단. 좁은 화면에서는 한 줄씩 쌓는다.
+// 표지 · 서지 · 소장 상자 3단. 760px 이상은 두 칸(소장 상자는 아래 한 줄), 1080px 이상은 세 칸, 더 좁으면 한 줄씩 쌓입니다.
 export const top = style({
   display: "grid",
   gap: "28px",
@@ -42,6 +44,7 @@ export const stage = style({
 
 export const coverWrap = style({ width: "min(200px, 100%)" });
 
+// 긴 제목·ISBN이 격자 칸을 밀어내지 않게 최소 너비를 0으로 둡니다(격자 항목의 기본 최소 너비는 내용 너비).
 export const info = style({ minWidth: 0 });
 
 export const title = style({
@@ -53,7 +56,7 @@ export const title = style({
   letterSpacing: "0.01em",
 });
 
-// 저자 · 출판사 · 출간 연도를 가는 세로 줄로 나눠 한 줄에 보여 준다.
+// 저자 · 출판사 · 출간 연도를 가는 세로 줄로 나눠 한 줄에 보여 줍니다. 첫 항목(저자)은 굵게 강조합니다.
 export const byline = style({
   display: "flex",
   flexWrap: "wrap",
@@ -71,6 +74,7 @@ globalStyle(`${byline} > span:first-child`, { color: vars.color.textBright, font
 
 export const dl = style({
   display: "grid",
+  // 정의 목록(dl)을 두 칸 격자로: 왼쪽 항목 이름은 가장 긴 이름만큼, 오른쪽 값은 나머지
   gridTemplateColumns: "max-content 1fr",
   gap: "10px 24px",
   margin: "24px 0 0",
@@ -88,6 +92,7 @@ export const tabs = style({ display: "flex", flexWrap: "wrap", gap: "8px", margi
 export const tab = style({
   display: "inline-flex",
   alignItems: "center",
+  // 탭 링크는 주요 조작이라 44px 높이
   minHeight: "44px",
   padding: "0 16px",
   border: `1px solid ${vars.color.lineStrong}`,
@@ -105,6 +110,7 @@ export const panel = style({
   border: `1px solid ${vars.color.lineStrong}`,
   background: "rgba(255, 255, 255, 0.03)",
   "@media": {
+    // 760~1080px에서는 소장 상자가 두 칸을 가로질러 한 줄을 차지하고(1 / -1: 첫 줄부터 마지막 줄까지), 1080px 이상에서는 오른쪽 칸에 붙어 스크롤을 따라옵니다.
     "(min-width: 760px)": { gridColumn: "1 / -1" },
     "(min-width: 1080px)": {
       gridColumn: "auto",
@@ -141,7 +147,7 @@ export const h2 = style({
   textTransform: "uppercase",
 });
 
-// 출처에서 받은 글의 줄바꿈을 그대로 보이고, 한 줄이 너무 길어지지 않게 한다.
+// 출처에서 받은 글의 줄바꿈을 그대로 보이고(pre-line), 한 줄을 72글자 안으로 둬 읽기 쉽게 합니다.
 export const prose = style({
   margin: 0,
   maxWidth: "72ch",
@@ -150,6 +156,7 @@ export const prose = style({
   fontSize: "15px",
 });
 
+// 좁은 화면에서 표가 넘치면 표만 가로로 스크롤합니다(페이지 전체가 밀리지 않게).
 export const tableWrap = style({ overflowX: "auto" });
 
 export const table = style({
@@ -176,6 +183,7 @@ export const related = style({
   margin: 0,
   padding: 0,
   display: "grid",
+  // auto-fill + minmax: 칸 너비를 140px 이상으로 두고 화면에 들어가는 만큼 칸 수를 자동으로 정합니다.
   gridTemplateColumns: "repeat(auto-fill, minmax(140px, 1fr))",
   gap: "24px",
 });

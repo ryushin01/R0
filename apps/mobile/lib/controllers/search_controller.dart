@@ -1,3 +1,4 @@
+// [파일 설명] 검색 화면 상태(조건·결과·분야 목록)와 검색·다음 쪽 불러오기(GetX 컨트롤러)
 import 'package:get/get.dart';
 
 import '../data/library_api.dart';
@@ -8,6 +9,7 @@ class BookSearchController extends GetxController {
   BookSearchController(this.api);
 
   final LibraryApi api;
+  // 조건 객체를 통째로 관찰 값으로 둡니다. 조건은 불변 객체라 바꿀 때 copyWith로 새로 만듭니다.
   final query = const SearchQuery().obs;
   final items = <BookSummary>[].obs;
   final total = 0.obs;
@@ -28,6 +30,7 @@ class BookSearchController extends GetxController {
 
   Future<void> run([SearchQuery? next]) async {
     if (next != null) query.value = next;
+    // 이번 검색의 번호표. 응답이 왔을 때 번호가 최신이 아니면 버려, 늦게 온 이전 결과가 덮어쓰지 않게 합니다.
     final ticket = ++_latest;
     final sent = query.value;
     loading.value = true;
@@ -35,6 +38,7 @@ class BookSearchController extends GetxController {
     try {
       final page = await api.search(sent);
       if (ticket != _latest) return;
+      // 첫 쪽이면 목록을 바꾸고, 다음 쪽이면 뒤에 붙입니다.
       if (sent.page == 1) {
         items.assignAll(page.items);
       } else {
@@ -61,6 +65,7 @@ class BookSearchController extends GetxController {
 
   void toggleKdc(String code) {
     final set = {...query.value.kdc};
+    // 고른 분류면 빼고, 아니면 더합니다(Set이라 중복 없음).
     set.contains(code) ? set.remove(code) : set.add(code);
     run(query.value.copyWith(kdc: set, page: 1));
   }
