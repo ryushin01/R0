@@ -1,23 +1,14 @@
-import { type Api, type SessionStore, useBackend, useSession } from "@r0/web-kit";
-
-export { ApiError, type Backend, BackendProvider, BackendStatus } from "@r0/web-kit";
-
-export function useBackendInfo() {
-  return useBackend().info;
-}
-
-export function useApi(): Api {
-  return useBackend().api;
-}
-
-export function useSessions(): SessionStore {
-  return useBackend().sessions;
-}
-
-/** 지금 로그인한 이용자(없으면 null) */
-export function useCurrentUser() {
-  return useSession(useBackend().sessions)?.user ?? null;
-}
+export {
+  ApiError,
+  type Backend,
+  BackendProvider,
+  BackendStatus,
+  errorMessage,
+  useApi,
+  useBackendInfo,
+  useCurrentUser,
+  useSessions,
+} from "@r0/web-kit";
 
 /** 쿼리 키. 대출·예약을 바꾸면 이 키들을 무효화한다. */
 export const keys = {

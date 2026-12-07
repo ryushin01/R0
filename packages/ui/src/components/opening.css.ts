@@ -1,5 +1,6 @@
-import { vars } from "@r0/ui/theme";
 import { keyframes, style } from "@vanilla-extract/css";
+
+import { vars } from "../theme.css.ts";
 
 const pulse = keyframes({ "0%, 100%": { opacity: 0.35 }, "50%": { opacity: 1 } });
 

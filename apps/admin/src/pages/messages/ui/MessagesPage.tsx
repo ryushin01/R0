@@ -1,10 +1,10 @@
-import type { Message } from "@r0/domain";
+import type { Message, ServerEvent } from "@r0/domain";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { App, Badge, Button, Card, Col, Empty, Input, Row, Tag, Upload } from "antd";
-import { type FormEvent, useEffect, useRef, useState } from "react";
+import { type FormEvent, useEffect, useEffectEvent, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 
-import { ApiError, keys, useApi, useRealtime } from "@/shared/api";
+import { errorMessage, keys, useApi, useRealtime } from "@/shared/api";
 import { formatDate, useDocumentTitle } from "@/shared/lib";
 import { CardTitle, PageHeader, SimpleList } from "@/shared/ui";
 
@@ -47,24 +47,22 @@ export function MessagesPage() {
   const current = threads.data?.find((t) => t.patronId === patronId);
 
   // 실시간: 지금 연 대화의 새 메시지를 바로 붙이고 읽음 표시
-  useEffect(
-    () =>
-      realtime.subscribe((event) => {
-        if (event.type !== "message.new" || event.message.patronId !== patronId) return;
-        const { id, sender } = event.message;
-        if (sender === "patron") {
-          setStreamed((prev) => ({
-            patronId,
-            ids: new Set(prev.patronId === patronId ? prev.ids : []).add(id),
-          }));
-        }
-        client.setQueryData<Message[]>(keys.messages(patronId), (old = []) =>
-          old.some((m) => m.id === event.message.id) ? old : [...old, event.message],
-        );
-        if (event.message.sender === "patron") void api.markThreadRead(patronId);
-      }),
-    [realtime, patronId, client, api],
-  );
+  const onServerEvent = useEffectEvent((event: ServerEvent) => {
+    if (event.type !== "message.new" || event.message.patronId !== patronId) return;
+    const { id, sender } = event.message;
+    if (sender === "patron") {
+      setStreamed((prev) => ({
+        patronId,
+        ids: new Set(prev.patronId === patronId ? prev.ids : []).add(id),
+      }));
+      void api.markThreadRead(patronId);
+    }
+    client.setQueryData<Message[]>(keys.messages(patronId), (old = []) =>
+      old.some((m) => m.id === id) ? old : [...old, event.message],
+    );
+  });
+  const { subscribe } = realtime;
+  useEffect(() => subscribe((event) => onServerEvent(event)), [subscribe]);
 
   useEffect(() => {
     if (!patronId) return;
@@ -89,7 +87,7 @@ export function MessagesPage() {
       setText("");
       if (m) await client.invalidateQueries({ queryKey: keys.messages(patronId ?? "") });
     },
-    onError: (e) => void toast.error(e instanceof ApiError ? e.message : "보내지 못했습니다."),
+    onError: (e) => void toast.error(errorMessage(e, "보내지 못했습니다.")),
   });
 
   function submit(e: FormEvent) {
@@ -202,9 +200,7 @@ export function MessagesPage() {
                         .then(() => onSuccess?.({}))
                         .catch(
                           (e: unknown) =>
-                            void toast.error(
-                              e instanceof ApiError ? e.message : "사진을 올리지 못했습니다.",
-                            ),
+                            void toast.error(errorMessage(e, "사진을 올리지 못했습니다.")),
                         );
                     }}
                   >

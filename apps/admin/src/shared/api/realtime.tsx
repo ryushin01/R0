@@ -1,7 +1,18 @@
 import type { ClientEvent, ServerEvent } from "@r0/domain";
 import { connectRealtime, type RealtimeConnection, useBackend } from "@r0/web-kit";
 import { useQueryClient } from "@tanstack/react-query";
-import { createContext, type ReactNode, useContext, useEffect, useRef, useState } from "react";
+import {
+  createContext,
+  type ReactNode,
+  useContext,
+  useEffect,
+  useEffectEvent,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+
+import { keys } from "./keys.ts";
 
 interface Realtime {
   connected: boolean;
@@ -25,34 +36,34 @@ export function RealtimeProvider({
   const connection = useRef<RealtimeConnection | null>(null);
   const listeners = useRef(new Set<(event: ServerEvent) => void>());
 
+  const onEvent = useEffectEvent((event: ServerEvent) => {
+    if (event.type === "message.new" || event.type === "thread.read") {
+      void client.invalidateQueries({ queryKey: keys.threads });
+    }
+    for (const listener of listeners.current) listener(event);
+  });
+
   useEffect(() => {
     if (!token) return;
-    const conn = connectRealtime(
-      info.wsUrl,
-      token,
-      (event) => {
-        if (event.type === "message.new" || event.type === "thread.read") {
-          void client.invalidateQueries({ queryKey: ["threads"] });
-        }
-        for (const l of listeners.current) l(event);
-      },
-      setConnected,
-    );
+    const conn = connectRealtime(info.wsUrl, token, (event) => onEvent(event), setConnected);
     connection.current = conn;
     return () => {
       conn.close();
       connection.current = null;
     };
-  }, [token, info.wsUrl, client]);
+  }, [token, info.wsUrl]);
 
-  const value: Realtime = {
-    connected,
-    send: (event) => connection.current?.send(event) ?? false,
-    subscribe(listener) {
-      listeners.current.add(listener);
-      return () => listeners.current.delete(listener);
-    },
-  };
+  const value = useMemo<Realtime>(
+    () => ({
+      connected,
+      send: (event) => connection.current?.send(event) ?? false,
+      subscribe(listener) {
+        listeners.current.add(listener);
+        return () => listeners.current.delete(listener);
+      },
+    }),
+    [connected],
+  );
   return <RealtimeContext value={value}>{children}</RealtimeContext>;
 }
 

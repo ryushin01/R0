@@ -1,8 +1,8 @@
 import { KDC_CLASSES, kindLabels, KINDS, type Sort, SORTS } from "@r0/domain";
 import { CheckboxField, HudButton, SelectField } from "@r0/ui";
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useRef, useState } from "react";
 
-import { type SearchState, SORT_LABELS } from "../model/state.ts";
+import { readState, type SearchState, SORT_LABELS } from "../model/state.ts";
 import * as s from "./filters.css.ts";
 
 export interface FilterPanelProps {
@@ -22,6 +22,8 @@ export function FilterPanel({ state, facets, onChange }: FilterPanelProps) {
   const [yearFrom, setYearFrom] = useState(state.yearFrom);
   const [yearTo, setYearTo] = useState(state.yearTo);
   const [yearError, setYearError] = useState<string | null>(null);
+  const fromRef = useRef<HTMLInputElement>(null);
+  const toRef = useRef<HTMLInputElement>(null);
   const count = (code: string) => facets?.kdc.find((k) => k.code === code)?.count ?? 0;
   const set = (patch: Partial<SearchState>) => onChange({ ...state, ...patch, page: 1 });
 
@@ -32,10 +34,12 @@ export function FilterPanel({ state, facets, onChange }: FilterPanelProps) {
     const valid = (v: string) => v === "" || /^\d{4}$/.test(v);
     if (!valid(from) || !valid(to)) {
       setYearError("연도는 네 자리 숫자로 적어 주세요.");
+      (valid(from) ? toRef : fromRef).current?.focus();
       return;
     }
     if (from && to && Number(from) > Number(to)) {
       setYearError("시작 연도가 끝 연도보다 늦습니다.");
+      fromRef.current?.focus();
       return;
     }
     setYearError(null);
@@ -106,6 +110,7 @@ export function FilterPanel({ state, facets, onChange }: FilterPanelProps) {
           <label className={s.yearLabel}>
             부터
             <input
+              ref={fromRef}
               className={s.yearInput}
               inputMode="numeric"
               maxLength={4}
@@ -119,6 +124,7 @@ export function FilterPanel({ state, facets, onChange }: FilterPanelProps) {
           <label className={s.yearLabel}>
             까지
             <input
+              ref={toRef}
               className={s.yearInput}
               inputMode="numeric"
               maxLength={4}
@@ -197,17 +203,7 @@ export function FilterPanel({ state, facets, onChange }: FilterPanelProps) {
           setYearFrom("");
           setYearTo("");
           setYearError(null);
-          onChange({
-            q: state.q,
-            kind: "",
-            kdc: [],
-            category: "",
-            yearFrom: "",
-            yearTo: "",
-            available: false,
-            sort: "relevance",
-            page: 1,
-          });
+          onChange({ ...readState(new URLSearchParams()), q: state.q });
         }}
       >
         필터 모두 지우기

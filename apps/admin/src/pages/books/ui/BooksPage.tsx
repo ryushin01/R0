@@ -1,12 +1,12 @@
 import type { BookSummary, Sort } from "@r0/domain";
 import { KDC_CLASSES, kdcClass, SORTS } from "@r0/domain";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { Button, Checkbox, Input, Select, Space, Table, Tag } from "antd";
+import { Checkbox, Input, Select, Space, Table, Tag } from "antd";
 import { Link, useSearchParams } from "react-router";
 
 import { keys, useApi } from "@/shared/api";
 import { useDocumentTitle } from "@/shared/lib";
-import { PageHeader } from "@/shared/ui";
+import { ButtonLink, PageHeader } from "@/shared/ui";
 
 const SORT_LABEL: Record<Sort, string> = {
   relevance: "정확도",
@@ -58,16 +58,13 @@ export function BooksPage() {
         label="Archive · Holdings"
         title="장서"
         description={`모두 ${books.data?.total ?? "…"}종. 제목·저자·출판사·ISBN·초성으로 찾습니다.`}
-        extra={
-          <Link to="/acquisitions">
-            <Button type="primary">도서 들이기</Button>
-          </Link>
-        }
+        extra={<ButtonLink to="/acquisitions">도서 들이기</ButtonLink>}
       />
       <Space wrap size={12} style={{ marginBottom: 16 }}>
         <Input.Search
           aria-label="장서 검색"
           placeholder="검색어"
+          key={q}
           defaultValue={q}
           allowClear
           onSearch={(v) => update({ q: v.trim() || null })}

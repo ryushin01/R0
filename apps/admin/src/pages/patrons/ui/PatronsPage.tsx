@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { App, Button, Input, Table, Tag } from "antd";
 import { useSearchParams } from "react-router";
 
-import { ApiError, keys, useApi } from "@/shared/api";
+import { errorMessage, keys, useApi } from "@/shared/api";
 import { formatDate, useDocumentTitle } from "@/shared/lib";
 import { LoanStatusTag, PageHeader } from "@/shared/ui";
 
@@ -41,7 +41,7 @@ export function PatronsPage() {
       void message.success(`${p.name}님의 대출 정지를 풀었습니다.`);
       await client.invalidateQueries({ queryKey: ["circulation"] });
     },
-    onError: (e) => void message.error(e instanceof ApiError ? e.message : "처리하지 못했습니다."),
+    onError: (e) => void message.error(errorMessage(e, "처리하지 못했습니다.")),
   });
 
   return (
@@ -54,6 +54,7 @@ export function PatronsPage() {
       <Input.Search
         aria-label="이용자 검색"
         placeholder="이름·이용증 번호·이메일"
+        key={q}
         defaultValue={q}
         allowClear
         onSearch={(v) => setParams(v.trim() ? { q: v.trim() } : {})}

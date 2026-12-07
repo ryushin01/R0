@@ -85,3 +85,8 @@ globalStyle("*", {
     },
   },
 });
+
+// 화면 전환(View Transitions)의 잔상 애니메이션도 "동작 줄이기"면 끈다(위 * 규칙은 의사 요소에 닿지 않음).
+globalStyle("::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*)", {
+  "@media": { "(prefers-reduced-motion: reduce)": { animation: "none !important" } },
+});

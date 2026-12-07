@@ -37,7 +37,7 @@ class DmController extends GetxController {
       messages.assignAll(await api.messages());
       await api.markRead();
     } catch (e) {
-      error.value = e is ApiException ? e.message : '대화를 불러오지 못했습니다.';
+      error.value = errorText(e, '대화를 불러오지 못했습니다.');
     }
   }
 

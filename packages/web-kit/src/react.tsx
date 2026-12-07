@@ -3,7 +3,7 @@ import { createContext, type ReactNode, useContext, useState } from "react";
 
 import type { Api } from "./api.ts";
 import type { BackendInfo } from "./backend.ts";
-import type { SessionStore } from "./session.ts";
+import { type SessionStore, useSession } from "./session.ts";
 
 export interface Backend {
   info: BackendInfo;
@@ -21,6 +21,29 @@ export function useBackend(): Backend {
   const value = useContext(BackendContext);
   if (!value) throw new Error("BackendProvider 안에서만 쓸 수 있습니다.");
   return value;
+}
+
+/** 서버 연결 정보(서버·데모·대체 중 무엇인지, 주소) */
+export function useBackendInfo() {
+  return useBackend().info;
+}
+
+export function useApi(): Api {
+  return useBackend().api;
+}
+
+export function useSessions(): SessionStore {
+  return useBackend().sessions;
+}
+
+/** 지금 로그인한 사람(없으면 null). 로그인·로그아웃하면 다시 그린다. */
+export function useCurrentUser() {
+  return useSession(useBackend().sessions)?.user ?? null;
+}
+
+/** 지금 로그인의 접근 토큰(없으면 null) */
+export function useToken(): string | null {
+  return useSession(useBackend().sessions)?.token ?? null;
 }
 
 /** 데모·오프라인 대체 안내 띠와 '데이터 초기화' 버튼 */

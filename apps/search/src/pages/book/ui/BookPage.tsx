@@ -1,11 +1,11 @@
 import type { CopyStatus } from "@r0/domain";
 import { kdcClass, kindLabels, sourceLabel, yes24ProductUrl } from "@r0/domain";
-import { BookCover, visuallyHidden } from "@r0/ui";
+import { visuallyHidden } from "@r0/ui";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "react-router";
 
-import { Availability } from "@/entities/book";
-import { ApiError, keys, useApi } from "@/shared/api";
+import { Availability, Cover } from "@/entities/book";
+import { errorMessage, keys, useApi } from "@/shared/api";
 import { formatDate, useDocumentTitle } from "@/shared/lib";
 
 import * as s from "./book.css.ts";
@@ -35,9 +35,7 @@ export function BookPage() {
     return (
       <div className={s.page}>
         <h1 className={s.title}>책을 찾지 못했습니다</h1>
-        <p role="alert">
-          {book.error instanceof ApiError ? book.error.message : "잠시 후 다시 시도해 주세요."}
-        </p>
+        <p role="alert">{errorMessage(book.error, "잠시 후 다시 시도해 주세요.")}</p>
         <Link to="/search">검색으로 돌아가기</Link>
       </div>
     );
@@ -72,17 +70,7 @@ export function BookPage() {
       <article className={s.top}>
         <div className={s.stage}>
           <div className={s.coverWrap}>
-            <BookCover
-              title={b.title}
-              author={b.author}
-              kdc={b.kdc}
-              category={b.category}
-              seed={b.isbn13}
-              kind={b.kind}
-              coverUrl={b.coverUrl}
-              coverCredit={b.coverCredit}
-              coverHref={yes24ProductUrl(b.coverUrl)}
-            />
+            <Cover book={b} coverHref={yes24ProductUrl(b.coverUrl)} />
           </div>
         </div>
         <div className={s.info}>
@@ -213,16 +201,7 @@ export function BookPage() {
             {related.data.map((r) => (
               <li key={r.id}>
                 <Link className={s.relatedLink} to={`/books/${r.id}`}>
-                  <BookCover
-                    title={r.title}
-                    author={r.author}
-                    kdc={r.kdc}
-                    category={r.category}
-                    seed={r.isbn13}
-                    kind={r.kind}
-                    coverUrl={r.coverUrl}
-                    decorative
-                  />
+                  <Cover book={r} decorative />
                   <span>{r.title}</span>
                 </Link>
               </li>

@@ -2,8 +2,9 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { createApi } from "./api.ts";
+import { ApiError, createApi, errorMessage } from "./api.ts";
 import { bootBackend } from "./backend.ts";
+import { createBoot } from "./boot.ts";
 import { collectedVitals, initMonitoring } from "./monitoring.ts";
 import { BackendProvider, BackendStatus, useBackend } from "./react.tsx";
 import { createSessionStore } from "./session.ts";
@@ -146,5 +147,42 @@ describe("모니터링", () => {
     vitalsHandlers[1]?.({ name: "LCP", value: 900 });
     expect(setMeasurement).toHaveBeenCalledWith("CLS", 0.01, "");
     expect(setMeasurement).toHaveBeenCalledWith("LCP", 900, "millisecond");
+  });
+});
+
+describe("앱 준비(createBoot)", () => {
+  const options = {
+    app: "search" as const,
+    sentryDsn: undefined,
+    demo: true,
+    apiUrl: undefined,
+    baseUrl: "/",
+    failText: "준비하지 못했습니다.",
+  };
+
+  it("여러 번 불러도 한 번만 준비하고 같은 결과를 돌려준다", async () => {
+    startDemo.mockClear();
+    const boot = createBoot(options);
+    expect(boot()).toBe(boot());
+    const result = await boot();
+    expect(result.error).toBeNull();
+    expect(result.backend?.info.mode).toBe("demo");
+    expect(startDemo).toHaveBeenCalledTimes(1);
+  });
+
+  it("준비에 실패하면 예외 대신 안내 문구를 돌려준다", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    startDemo.mockRejectedValueOnce(new Error("IndexedDB 막힘"));
+    const result = await createBoot(options)();
+    expect(result).toEqual({ backend: null, error: "준비하지 못했습니다." });
+  });
+});
+
+describe("오류 문구", () => {
+  it("서버가 보낸 메시지가 있으면 그것을, 아니면 대신할 문구를 쓴다", () => {
+    expect(errorMessage(new ApiError(409, "conflict", "이미 예약했습니다."), "실패")).toBe(
+      "이미 예약했습니다.",
+    );
+    expect(errorMessage(new TypeError("x"), "실패")).toBe("실패");
   });
 });

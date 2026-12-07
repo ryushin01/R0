@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { App, Button, Card, Col, Form, Input, Popconfirm, Radio, Row, Tag } from "antd";
 import { useState } from "react";
 
-import { ApiError, keys, useApi } from "@/shared/api";
+import { errorMessage, keys, useApi } from "@/shared/api";
 import { formatDate, useDocumentTitle } from "@/shared/lib";
 import { CardTitle, PageHeader, SimpleList } from "@/shared/ui";
 
@@ -30,7 +30,7 @@ export function NoticesPage() {
       form.resetFields();
       await client.invalidateQueries({ queryKey: keys.feed });
     },
-    onError: (e) => void message.error(e instanceof ApiError ? e.message : "올리지 못했습니다."),
+    onError: (e) => void message.error(errorMessage(e, "올리지 못했습니다.")),
   });
   const remove = useMutation({
     mutationFn: (id: string) => api.deleteNotice(id),
@@ -38,6 +38,7 @@ export function NoticesPage() {
       void message.success("소식을 지웠습니다.");
       await client.invalidateQueries({ queryKey: keys.feed });
     },
+    onError: (e) => void message.error(errorMessage(e, "지우지 못했습니다.")),
   });
 
   return (

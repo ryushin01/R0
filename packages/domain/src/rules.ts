@@ -50,6 +50,27 @@ export function suspensionUntil(returnedAt: Date, overdue: number): Date | null 
   return overdue > 0 ? addDays(returnedAt, overdue) : null;
 }
 
+/** 연장 여부를 판단하는 데 쓰는 대출 정보 */
+export interface RenewableLoan {
+  returnedAt: string | null;
+  overdueDays: number;
+  renewCount: number;
+  reserved: boolean;
+}
+
+/**
+ * 연장할 수 없는 까닭(연장할 수 있으면 null). 서버는 이 문구로 거절하고,
+ * 화면은 같은 문구를 버튼 옆에 미리 보여 준다.
+ */
+export function renewBlockReason(loan: RenewableLoan): string | null {
+  if (loan.returnedAt) return "이미 반납한 책입니다.";
+  if (loan.overdueDays > 0) return "연체 중인 책은 연장할 수 없습니다.";
+  if (loan.renewCount >= RULES.maxRenewals)
+    return `연장은 ${RULES.maxRenewals}번까지 할 수 있습니다.`;
+  if (loan.reserved) return "다른 이용자가 예약한 책이라 연장할 수 없습니다.";
+  return null;
+}
+
 /** 배열의 i번째 값. 없으면 오류(시드·고정 목록처럼 반드시 있어야 하는 값에 쓴다). */
 export function at<T>(items: readonly T[], index: number): T {
   const value = items[index];

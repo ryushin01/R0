@@ -1,10 +1,11 @@
 import type { Loan } from "@r0/domain";
+import { renewBlockReason } from "@r0/domain";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { App, Button, Input, Table, Tabs } from "antd";
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router";
 
-import { ApiError, keys, useApi } from "@/shared/api";
+import { errorMessage, keys, useApi } from "@/shared/api";
 import { formatDate, useDocumentTitle } from "@/shared/lib";
 import { LoanStatusTag, PageHeader } from "@/shared/ui";
 
@@ -33,7 +34,7 @@ export function LoansPage() {
       );
       await client.invalidateQueries({ queryKey: ["circulation"] });
     },
-    onError: (e) => void message.error(e instanceof ApiError ? e.message : "연장하지 못했습니다."),
+    onError: (e) => void message.error(errorMessage(e, "연장하지 못했습니다.")),
   });
 
   return (
@@ -96,7 +97,8 @@ export function LoansPage() {
                     <Button
                       size="small"
                       onClick={() => renew.mutate(l.id)}
-                      disabled={l.overdueDays > 0 || l.renewCount > 0 || l.reserved}
+                      disabled={renewBlockReason(l) !== null}
+                      title={renewBlockReason(l) ?? undefined}
                       aria-label={`「${l.title}」 연장`}
                     >
                       연장

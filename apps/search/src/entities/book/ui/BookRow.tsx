@@ -1,25 +1,26 @@
 import type { BookSummary } from "@r0/domain";
 import { kdcClass, kindLabels } from "@r0/domain";
-import { BookCover } from "@r0/ui";
+import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router";
+
+import { keys, useApi } from "@/shared/api";
 
 import { Availability } from "./Availability.tsx";
 import * as s from "./book.css.ts";
+import { Cover } from "./Cover.tsx";
 
-/** 검색 결과 한 줄. 제목 링크가 줄 전체를 덮어 어디를 눌러도 상세로 간다. */
+/**
+ * 검색 결과 한 줄. 제목 링크가 줄 전체를 덮어 어디를 눌러도 상세로 간다.
+ * 포인터가 올라가거나 초점이 오면 상세 정보를 미리 받아 두어, 누르면 바로 열리고 표지가 이어진다.
+ */
 export function BookRow({ book }: { book: BookSummary }) {
+  const api = useApi();
+  const client = useQueryClient();
+  const prefetch = () =>
+    void client.prefetchQuery({ queryKey: keys.book(book.id), queryFn: () => api.book(book.id) });
   return (
-    <article className={`${s.row} ${s.card}`}>
-      <BookCover
-        title={book.title}
-        author={book.author}
-        kdc={book.kdc}
-        category={book.category}
-        seed={book.isbn13}
-        kind={book.kind}
-        coverUrl={book.coverUrl}
-        decorative
-      />
+    <article className={`${s.row} ${s.card}`} onPointerEnter={prefetch} onFocus={prefetch}>
+      <Cover book={book} decorative />
       <div>
         <span className={s.kdcTag}>
           {book.kind === "music" ? `${kindLabels("music").item} · ` : ""}

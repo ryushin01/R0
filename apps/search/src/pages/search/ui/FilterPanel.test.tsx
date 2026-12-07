@@ -55,6 +55,13 @@ describe("검색 필터", () => {
     expect(onChange).not.toHaveBeenCalled();
   });
 
+  it("연도 오류가 나면 고칠 칸으로 초점을 옮긴다", async () => {
+    render(<FilterPanel state={state} facets={facets} onChange={vi.fn()} />);
+    await userEvent.type(screen.getByRole("textbox", { name: "까지" }), "20");
+    await userEvent.click(screen.getByRole("button", { name: "적용" }));
+    expect(screen.getByRole("textbox", { name: "까지" })).toHaveFocus();
+  });
+
   it("연대 버튼은 눌림 상태를 알린다", async () => {
     const onChange = vi.fn();
     render(

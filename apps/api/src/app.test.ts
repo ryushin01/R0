@@ -336,6 +336,26 @@ describe("API 서버", () => {
     expect(token.statusCode).toBe(200);
   });
 
+  it("앱 로그인 화면도 비밀번호를 1분에 20번까지만 받는다(무차별 대입 방지)", async () => {
+    const { app } = await start();
+    const payload = {
+      redirect_uri: "r0app://auth",
+      code_challenge: "a".repeat(43),
+      code_challenge_method: "S256",
+      state: "s",
+      cardNo: "20260001",
+      pin: "0000",
+    };
+    const codes: number[] = [];
+    for (let i = 0; i < 21; i += 1) {
+      codes.push(
+        (await app.inject({ method: "POST", url: "/oauth/authorize", payload })).statusCode,
+      );
+    }
+    expect(codes.slice(0, 20).every((c) => c === 401)).toBe(true);
+    expect(codes[20]).toBe(429);
+  });
+
   it("WebSocket: 이용자가 보낸 메시지가 사서에게 실시간으로 간다", async () => {
     const { app } = await start();
     await app.listen({ port: 0, host: "127.0.0.1" });

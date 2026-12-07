@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { BookCover } from "./components/BookCover.tsx";
 import { TextField } from "./components/Field.tsx";
+import { Opening } from "./components/Opening.tsx";
 import { ResizeHandle } from "./components/ResizeHandle.tsx";
 
 function Resizable({ onChange }: { onChange?: (w: number) => void }) {
@@ -241,5 +242,16 @@ describe("공통 화면 요소", () => {
     await userEvent.dblClick(handle);
     expect(handle).toHaveAttribute("aria-valuenow", "232");
     expect(onChange).toHaveBeenLastCalledWith(232);
+  });
+});
+
+describe("오프닝 화면", () => {
+  it("준비 중에는 상태로, 실패하면 경고로 안내한다", () => {
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
+    const { rerender } = render(<Opening status="서가를 불러오는 중" />);
+    expect(screen.getByRole("heading", { name: "R0: Read Zero" })).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("서가를 불러오는 중");
+    rerender(<Opening status="서가를 불러오는 중" error="준비하지 못했습니다." />);
+    expect(screen.getByRole("alert")).toHaveTextContent("준비하지 못했습니다.");
   });
 });

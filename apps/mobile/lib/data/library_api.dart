@@ -14,6 +14,9 @@ class ApiException implements Exception {
   String toString() => message;
 }
 
+/// 화면에 보일 오류 문구: 서버가 보낸 한국어 문구가 있으면 그것을, 없으면 [fallback]
+String errorText(Object? error, String fallback) => error is ApiException ? error.message : fallback;
+
 /// 앱이 쓰는 도서관 API. 서버(HTTP)와 앱에 든 데모 데이터가 같은 모양을 따른다.
 abstract interface class LibraryApi {
   /// 'server' | 'demo' | 'fallback'

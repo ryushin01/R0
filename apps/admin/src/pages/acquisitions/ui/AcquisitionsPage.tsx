@@ -17,7 +17,7 @@ import {
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 
-import { ApiError, keys, useApi } from "@/shared/api";
+import { ApiError, errorMessage, keys, useApi } from "@/shared/api";
 import { useDocumentTitle } from "@/shared/lib";
 import { PageHeader } from "@/shared/ui";
 
@@ -72,7 +72,7 @@ export function AcquisitionsPage() {
     },
     onError: (e) => {
       if (e instanceof ApiError) setFieldErrors(e.fields);
-      void message.error(e instanceof ApiError ? e.message : "등록하지 못했습니다.");
+      void message.error(errorMessage(e, "등록하지 못했습니다."));
     },
   });
 
