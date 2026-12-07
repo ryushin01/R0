@@ -42,7 +42,7 @@
     "@vitest/coverage-v8": "5.1.1",
     "autocannon": "^9.0.0",
     "eslint": "^9",
-    "typescript": "~6.0.3",
+    "typescript": "~7.0.2",
     "vitest": "^5.1.1"
   }
 }
