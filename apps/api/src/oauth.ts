@@ -55,7 +55,9 @@ export function registerOAuth(app: FastifyInstance, lib: Library) {
     return reply.type("text/html; charset=utf-8").send(page(parsed.data));
   });
 
-  app.post("/oauth/authorize", async (req, reply) => {
+  // 비밀번호(숫자 4~6자리)를 받는 곳이라 /api/auth와 같게 1분에 20번으로 묶는다.
+  const limited = { config: { rateLimit: { max: 20, timeWindow: "1 minute" } } };
+  app.post("/oauth/authorize", limited, async (req, reply) => {
     const body = z.object({ cardNo: z.string(), pin: z.string() }).safeParse(req.body);
     const fields = querySchema.safeParse(req.body);
     if (!fields.success || !body.success) {

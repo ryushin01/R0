@@ -1,7 +1,7 @@
 name: r0
 description: "R0(Read Zero) 도서관 이용자 앱 — 피드·검색·내 서재·사서와의 대화"
 publish_to: "none"
-version: 1.3.2+5
+version: 1.3.3+6
 
 environment:
   sdk: ^3.13.7

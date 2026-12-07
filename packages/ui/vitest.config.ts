@@ -21,7 +21,7 @@ export default defineConfig({
     ],
   },
   test: {
-    coverage: coverage({ lines: 46, statements: 44, functions: 48, branches: 44 }),
+    coverage: coverage({ lines: 52, statements: 51, functions: 57, branches: 51 }),
     projects: [
       // 단위 테스트(pnpm test)
       {

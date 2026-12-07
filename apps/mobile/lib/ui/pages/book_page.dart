@@ -49,8 +49,7 @@ class _BookPageState extends State<BookPage> {
         future: _future,
         builder: (context, snap) {
           if (snap.hasError) {
-            final e = snap.error;
-            return Center(child: Text(e is ApiException ? e.message : '책 정보를 불러오지 못했습니다.'));
+            return Center(child: Text(errorText(snap.error, '책 정보를 불러오지 못했습니다.')));
           }
           final data = snap.data;
           if (data == null) return Center(child: Semantics(liveRegion: true, child: const Text('불러오는 중')));

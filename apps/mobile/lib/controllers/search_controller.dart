@@ -23,13 +23,19 @@ class BookSearchController extends GetxController {
     run();
   }
 
+  /// 마지막으로 보낸 검색의 번호. 늦게 도착한 이전 응답을 버리는 데 쓴다.
+  int _latest = 0;
+
   Future<void> run([SearchQuery? next]) async {
     if (next != null) query.value = next;
+    final ticket = ++_latest;
+    final sent = query.value;
     loading.value = true;
     error.value = null;
     try {
-      final page = await api.search(query.value);
-      if (query.value.page == 1) {
+      final page = await api.search(sent);
+      if (ticket != _latest) return;
+      if (sent.page == 1) {
         items.assignAll(page.items);
       } else {
         items.addAll(page.items);
@@ -37,15 +43,19 @@ class BookSearchController extends GetxController {
       total.value = page.total;
       categories.assignAll(page.categories);
     } catch (e) {
-      error.value = e is ApiException ? e.message : '검색하지 못했습니다.';
+      if (ticket == _latest) error.value = errorText(e, '검색하지 못했습니다.');
     } finally {
-      loading.value = false;
+      if (ticket == _latest) loading.value = false;
     }
   }
 
   bool get hasMore => items.length < total.value;
 
-  Future<void> more() => run(query.value.copyWith(page: query.value.page + 1));
+  /// 다음 쪽. 받는 중에 또 부르면(스크롤 끝에서 여러 번) 같은 쪽을 두 번 붙이지 않게 건너뛴다.
+  Future<void> more() async {
+    if (loading.value) return;
+    await run(query.value.copyWith(page: query.value.page + 1));
+  }
 
   void setCategory(String category) => run(query.value.copyWith(category: category, page: 1));
 

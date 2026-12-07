@@ -8,7 +8,7 @@ import { formatDate, useDocumentTitle } from "@/shared/lib";
 import { CardTitle, PageHeader, SimpleList } from "@/shared/ui";
 
 interface LogLine {
-  id: number;
+  id: string;
   kind: "대출" | "반납";
   text: string;
   tone: "success" | "warning" | "error";
@@ -36,7 +36,7 @@ export function CirculationPage() {
   const found = patron.data?.find((p) => p.cardNo === cardNo);
 
   const push = (line: Omit<LogLine, "id">) =>
-    setLog((prev) => [{ ...line, id: Date.now() }, ...prev].slice(0, 12));
+    setLog((prev) => [{ ...line, id: crypto.randomUUID() }, ...prev].slice(0, 12));
   const refresh = () => client.invalidateQueries({ queryKey: ["circulation"] });
 
   const checkout = useMutation({

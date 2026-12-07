@@ -23,12 +23,12 @@ class ShelfController extends GetxController {
   Future<void> load() async {
     loading.value = true;
     try {
-      final results = await Future.wait([api.myLoans(), api.myReservations(), api.me()]);
-      loans.assignAll(results[0] as List<Loan>);
-      reservations.assignAll(results[1] as List<Reservation>);
-      patron.value = results[2] as Patron;
+      final (myLoans, myReservations, me) = await (api.myLoans(), api.myReservations(), api.me()).wait;
+      loans.assignAll(myLoans);
+      reservations.assignAll(myReservations);
+      patron.value = me;
     } catch (e) {
-      message.value = e is ApiException ? e.message : '내 서재를 불러오지 못했습니다.';
+      message.value = errorText(e, '내 서재를 불러오지 못했습니다.');
     } finally {
       loading.value = false;
     }

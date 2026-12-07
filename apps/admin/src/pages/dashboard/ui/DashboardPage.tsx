@@ -1,12 +1,12 @@
 import { kdcClass } from "@r0/domain";
 import { hudPanel } from "@r0/ui";
 import { useQuery } from "@tanstack/react-query";
-import { Alert, Button, Card, Col, Row, Skeleton, Statistic } from "antd";
+import { Alert, Card, Col, Row, Skeleton, Statistic } from "antd";
 import { Link } from "react-router";
 
 import { keys, useApi } from "@/shared/api";
 import { formatShortDate, useDocumentTitle } from "@/shared/lib";
-import { CardTitle, LoanStatusTag, PageHeader } from "@/shared/ui";
+import { ButtonLink, CardTitle, LoanStatusTag, PageHeader } from "@/shared/ui";
 
 import * as s from "./dashboard.css.ts";
 
@@ -44,11 +44,7 @@ export function DashboardPage() {
         label="Log 00 · Overview"
         title="오늘의 도서관"
         description="대출·반납·예약 흐름을 한눈에 봅니다. 숫자는 실시간 데이터입니다."
-        extra={
-          <Link to="/circulation">
-            <Button type="primary">대출·반납 데스크 열기</Button>
-          </Link>
-        }
+        extra={<ButtonLink to="/circulation">대출·반납 데스크 열기</ButtonLink>}
       />
       <Row gutter={[16, 16]}>
         {cards.map((c) => (

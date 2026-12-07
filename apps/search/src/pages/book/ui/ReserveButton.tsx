@@ -4,7 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link, useLocation } from "react-router";
 
-import { ApiError, keys, useApi, useCurrentUser } from "@/shared/api";
+import { errorMessage, keys, useApi, useCurrentUser } from "@/shared/api";
 
 /** 예약하기. 모두 대출 중일 때만 보이고, 로그인하지 않았으면 로그인으로 안내한다. */
 export function ReserveButton({ book }: { book: BookDetail }) {
@@ -18,9 +18,9 @@ export function ReserveButton({ book }: { book: BookDetail }) {
     onSuccess: async (r) => {
       setMessage(`예약했습니다. 대기 ${r.position ?? 1}번째입니다. 책이 돌아오면 알려 드려요.`);
       await client.invalidateQueries({ queryKey: keys.book(book.id) });
-      await client.invalidateQueries({ queryKey: ["me"] });
+      await client.invalidateQueries({ queryKey: keys.me });
     },
-    onError: (e) => setMessage(e instanceof ApiError ? e.message : "예약하지 못했습니다."),
+    onError: (e) => setMessage(errorMessage(e, "예약하지 못했습니다.")),
   });
 
   if (book.availableCopies > 0 || book.totalCopies === 0) return null;

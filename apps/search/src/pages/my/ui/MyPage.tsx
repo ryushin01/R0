@@ -1,4 +1,4 @@
-import { RULES } from "@r0/domain";
+import { renewBlockReason, RULES } from "@r0/domain";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link, Navigate } from "react-router";
@@ -6,7 +6,7 @@ import { Link, Navigate } from "react-router";
 import { keys, useApi, useCurrentUser } from "@/shared/api";
 import { dueLabel, formatDate, useDocumentTitle } from "@/shared/lib";
 
-import { CancelReservationButton, renewBlockReason, RenewButton } from "./LoanActions.tsx";
+import { CancelReservationButton, RenewButton } from "./LoanActions.tsx";
 import * as s from "./my.css.ts";
 
 /** 내 서재: 빌린 책(연장), 예약(취소), 지난 대출 */

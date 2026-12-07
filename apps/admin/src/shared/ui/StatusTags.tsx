@@ -1,7 +1,6 @@
 import type { Loan, Reservation } from "@r0/domain";
+import { dueLabel } from "@r0/web-kit";
 import { Tag } from "antd";
-
-import { dueLabel } from "../lib/format.ts";
 
 export function LoanStatusTag({ loan }: { loan: Loan }) {
   if (loan.returnedAt)

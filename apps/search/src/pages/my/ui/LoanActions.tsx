@@ -1,17 +1,9 @@
 import type { Loan, Reservation } from "@r0/domain";
-import { RULES } from "@r0/domain";
+import { renewBlockReason, RULES } from "@r0/domain";
 import { HudButton } from "@r0/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
-import { ApiError, useApi } from "@/shared/api";
-
-/** 연장할 수 없는 까닭(버튼을 막을 때 함께 보여 줌) */
-export function renewBlockReason(loan: Loan): string | null {
-  if (loan.overdueDays > 0) return "연체 중이라 연장할 수 없습니다.";
-  if (loan.renewCount >= RULES.maxRenewals) return "이미 연장했습니다.";
-  if (loan.reserved) return "예약한 사람이 있어 연장할 수 없습니다.";
-  return null;
-}
+import { errorMessage, keys, useApi } from "@/shared/api";
 
 export function RenewButton({
   loan,
@@ -27,9 +19,9 @@ export function RenewButton({
     mutationFn: () => api.renew(loan.id),
     onSuccess: async () => {
       onMessage(`「${loan.title}」 반납 예정일을 ${RULES.renewDays}일 늘렸습니다.`);
-      await client.invalidateQueries({ queryKey: ["me"] });
+      await client.invalidateQueries({ queryKey: keys.me });
     },
-    onError: (e) => onMessage(e instanceof ApiError ? e.message : "연장하지 못했습니다."),
+    onError: (e) => onMessage(errorMessage(e, "연장하지 못했습니다.")),
   });
   return (
     <HudButton
@@ -57,10 +49,10 @@ export function CancelReservationButton({
     mutationFn: () => api.cancelReservation(reservation.id),
     onSuccess: async () => {
       onMessage(`「${reservation.title}」 예약을 취소했습니다.`);
-      await client.invalidateQueries({ queryKey: ["me"] });
-      await client.invalidateQueries({ queryKey: ["book", reservation.bookId] });
+      await client.invalidateQueries({ queryKey: keys.me });
+      await client.invalidateQueries({ queryKey: keys.book(reservation.bookId) });
     },
-    onError: (e) => onMessage(e instanceof ApiError ? e.message : "취소하지 못했습니다."),
+    onError: (e) => onMessage(errorMessage(e, "취소하지 못했습니다.")),
   });
   return (
     <HudButton

@@ -4,6 +4,6 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   test: {
     environment: "jsdom",
-    coverage: coverage({ lines: 97, statements: 92, functions: 90, branches: 90 }),
+    coverage: coverage({ lines: 99, statements: 95, functions: 94, branches: 92 }),
   },
 });

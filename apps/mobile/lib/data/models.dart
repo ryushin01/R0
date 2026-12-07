@@ -239,9 +239,9 @@ class Loan {
 
   /// 연장할 수 없는 까닭(없으면 null)
   String? get renewBlockReason {
-    if (overdueDays > 0) return '연체 중이라 연장할 수 없습니다.';
-    if (renewCount >= 1) return '이미 연장했습니다.';
-    if (reserved) return '예약한 사람이 있어 연장할 수 없습니다.';
+    if (overdueDays > 0) return '연체 중인 책은 연장할 수 없습니다.';
+    if (renewCount >= 1) return '연장은 1번까지 할 수 있습니다.';
+    if (reserved) return '다른 이용자가 예약한 책이라 연장할 수 없습니다.';
     return null;
   }
 }

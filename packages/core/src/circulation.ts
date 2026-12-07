@@ -7,6 +7,7 @@ import {
   type Loan,
   loanSchema,
   overdueDays,
+  renewBlockReason,
   type Reservation,
   reservationSchema,
   reserveSchema,
@@ -274,14 +275,8 @@ export function createCirculation(ctx: Ctx) {
       if (!loan || (actor.role === "patron" && loan.patronId !== actor.id)) {
         throw new DomainError("not_found", "연장할 대출을 찾지 못했습니다.");
       }
-      if (loan.returnedAt) throw new DomainError("conflict", "이미 반납한 책입니다.");
-      if (loan.overdueDays > 0)
-        throw new DomainError("conflict", "연체 중인 책은 연장할 수 없습니다.");
-      if (loan.renewCount >= RULES.maxRenewals) {
-        throw new DomainError("conflict", `연장은 ${RULES.maxRenewals}번까지 할 수 있습니다.`);
-      }
-      if (loan.reserved)
-        throw new DomainError("conflict", "다른 이용자가 예약한 책이라 연장할 수 없습니다.");
+      const blocked = renewBlockReason(loan);
+      if (blocked) throw new DomainError("conflict", blocked);
       await tx.query("update loans set due_at = $2, renew_count = renew_count + 1 where id = $1", [
         loanId,
         addDays(new Date(loan.dueAt), RULES.renewDays),

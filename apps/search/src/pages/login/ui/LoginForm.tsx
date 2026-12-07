@@ -1,9 +1,9 @@
-import { patronLoginSchema } from "@r0/domain";
+import { patronLoginSchema, type Session } from "@r0/domain";
 import { HudButton, TextField } from "@r0/ui";
 import { useMutation } from "@tanstack/react-query";
 import { type FormEvent, useRef, useState } from "react";
 
-import { ApiError, useApi, useSessions } from "@/shared/api";
+import { errorMessage, useApi, useSessions } from "@/shared/api";
 
 import * as s from "./login-form.css.ts";
 
@@ -21,23 +21,20 @@ export function LoginForm({ onDone, showDemo }: LoginFormProps) {
   const cardRef = useRef<HTMLInputElement>(null);
   const pinRef = useRef<HTMLInputElement>(null);
 
+  // 로그인과 데모 입장은 성공하면 똑같이 세션을 저장하고 돌아간다.
+  const enter = (session: Session) => {
+    sessions.set(session);
+    onDone();
+  };
   const login = useMutation({
     mutationFn: (body: { cardNo: string; pin: string }) => api.loginPatron(body),
-    onSuccess: (session) => {
-      sessions.set(session);
-      onDone();
-    },
-    onError: (e) =>
-      setErrors({ form: e instanceof ApiError ? e.message : "로그인하지 못했습니다." }),
+    onSuccess: enter,
+    onError: (e) => setErrors({ form: errorMessage(e, "로그인하지 못했습니다.") }),
   });
   const demo = useMutation({
     mutationFn: () => api.loginDemo("patron"),
-    onSuccess: (session) => {
-      sessions.set(session);
-      onDone();
-    },
-    onError: (e) =>
-      setErrors({ form: e instanceof ApiError ? e.message : "데모 입장에 실패했습니다." }),
+    onSuccess: enter,
+    onError: (e) => setErrors({ form: errorMessage(e, "데모 입장에 실패했습니다.") }),
   });
 
   function submit(e: FormEvent<HTMLFormElement>) {

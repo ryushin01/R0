@@ -1,8 +1,9 @@
-import { type Backend, BackendProvider } from "@r0/web-kit";
+import { Opening } from "@r0/ui";
+import { BackendProvider } from "@r0/web-kit";
 import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { App as AntApp, ConfigProvider } from "antd";
 import koKR from "antd/locale/ko_KR";
-import { useEffect, useState } from "react";
+import { Suspense, use } from "react";
 import {
   createBrowserRouter,
   Navigate,
@@ -16,7 +17,6 @@ import { keys, RealtimeProvider, useApi, useCurrentUser, useToken } from "@/shar
 import { AdminLayout } from "@/widgets/admin-layout";
 
 import { boot } from "../model/boot.ts";
-import { Opening } from "./Opening.tsx";
 import { antdTheme } from "./theme.ts";
 
 /** 사서만 들어오게 막고, 실시간 연결과 메뉴의 읽지 않은 대화 수를 준비한다. */
@@ -25,7 +25,7 @@ function Protected() {
   const token = useToken();
   const location = useLocation();
   if (!user || user.role !== "librarian")
-    return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+    return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
   return (
     <RealtimeProvider token={token}>
       <ProtectedLayout />
@@ -106,16 +106,19 @@ const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 15_000, retry: 1, refetchOnWindowFocus: false } },
 });
 
+const STATUS = "사서 콘솔을 준비하는 중";
+
 export function App() {
-  const [backend, setBackend] = useState<Backend | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  useEffect(() => {
-    boot().then(setBackend, (e: unknown) => {
-      console.error(e);
-      setError("사서 콘솔을 준비하지 못했습니다. 새로 고침해 주세요.");
-    });
-  }, []);
-  if (!backend) return <Opening error={error} />;
+  return (
+    <Suspense fallback={<Opening status={STATUS} />}>
+      <Booted />
+    </Suspense>
+  );
+}
+
+function Booted() {
+  const { backend, error } = use(boot());
+  if (!backend) return <Opening status={STATUS} error={error} />;
   return (
     <ConfigProvider theme={antdTheme} locale={koKR}>
       <AntApp>

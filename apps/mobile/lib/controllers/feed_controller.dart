@@ -24,7 +24,7 @@ class FeedController extends GetxController {
     try {
       items.assignAll(await api.feed());
     } catch (e) {
-      error.value = e is ApiException ? e.message : '소식을 불러오지 못했습니다.';
+      error.value = errorText(e, '소식을 불러오지 못했습니다.');
     } finally {
       loading.value = false;
     }

@@ -39,6 +39,11 @@ export class ApiError extends Error {
   }
 }
 
+/** 화면에 보일 오류 문구: 서버가 보낸 한국어 메시지가 있으면 그것을, 없으면 fallback */
+export function errorMessage(error: unknown, fallback: string): string {
+  return error instanceof ApiError ? error.message : fallback;
+}
+
 export function searchParams(input: SearchInput): URLSearchParams {
   const params = new URLSearchParams();
   if (input.q) params.set("q", input.q);

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { yes24ProductUrl } from "./cover.ts";
 import { callNumber, initialConsonant, KDC_CLASSES, kdcClass } from "./kdc.ts";
 import { kindLabels } from "./kind.ts";
-import { daysLeft, dueDate, overdueDays } from "./rules.ts";
+import { daysLeft, dueDate, overdueDays, renewBlockReason, RULES } from "./rules.ts";
 import { clientEventSchema, parseJson, serverEventSchema, sourceLabel } from "./schemas.ts";
 import { holdingBooks, snapshotBooks } from "./snapshot/index.ts";
 
@@ -128,5 +128,16 @@ describe("스냅숏", () => {
     expect(new Set(isbns).size).toBe(isbns.length);
     expect(snapshotBooks.length).toBeGreaterThan(80);
     for (const b of snapshotBooks) expect(Object.keys(b)).not.toContain("description");
+  });
+});
+
+describe("연장할 수 없는 까닭", () => {
+  const loan = { returnedAt: null, overdueDays: 0, renewCount: 0, reserved: false };
+  it("반납·연체·연장 횟수·예약 순서로 까닭을 알려 주고, 없으면 null", () => {
+    expect(renewBlockReason(loan)).toBeNull();
+    expect(renewBlockReason({ ...loan, returnedAt: "2026-11-01T00:00:00Z" })).toMatch(/반납/);
+    expect(renewBlockReason({ ...loan, overdueDays: 2 })).toMatch(/연체/);
+    expect(renewBlockReason({ ...loan, renewCount: RULES.maxRenewals })).toMatch(/번까지/);
+    expect(renewBlockReason({ ...loan, reserved: true })).toMatch(/예약/);
   });
 });

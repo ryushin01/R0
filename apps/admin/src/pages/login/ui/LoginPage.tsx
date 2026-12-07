@@ -1,12 +1,12 @@
-import { librarianLoginSchema } from "@r0/domain";
+import { librarianLoginSchema, type Session } from "@r0/domain";
 import { CrtFilters, crtTitle, HudButton, Logo, LOGO_CREDIT, Starfield, TextField } from "@r0/ui";
 import { useMutation } from "@tanstack/react-query";
 import { type FormEvent, useRef, useState } from "react";
-import { Navigate, useNavigate } from "react-router";
+import { Navigate, useLocation, useNavigate } from "react-router";
 
 import {
-  ApiError,
   BackendStatus,
+  errorMessage,
   useApi,
   useBackendInfo,
   useCurrentUser,
@@ -14,6 +14,7 @@ import {
 } from "@/shared/api";
 import { useDocumentTitle } from "@/shared/lib";
 
+import { loginTarget } from "../model/target.ts";
 import * as s from "./login.css.ts";
 
 /** 사서 로그인. 공개 데모에서는 '사서로 둘러보기'로 바로 들어간다. */
@@ -24,28 +25,27 @@ export function LoginPage() {
   const info = useBackendInfo();
   const user = useCurrentUser();
   const navigate = useNavigate();
+  const target = loginTarget(useLocation().state);
   const [errors, setErrors] = useState<{ email?: string; password?: string; form?: string }>({});
   const emailRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
 
-  const done = (session: Awaited<ReturnType<typeof api.loginLibrarian>>) => {
+  const done = (session: Session) => {
     sessions.set(session);
-    void navigate("/", { replace: true });
+    void navigate(target, { replace: true });
   };
   const login = useMutation({
     mutationFn: (body: { email: string; password: string }) => api.loginLibrarian(body),
     onSuccess: done,
-    onError: (e) =>
-      setErrors({ form: e instanceof ApiError ? e.message : "로그인하지 못했습니다." }),
+    onError: (e) => setErrors({ form: errorMessage(e, "로그인하지 못했습니다.") }),
   });
   const demo = useMutation({
     mutationFn: () => api.loginDemo("librarian"),
     onSuccess: done,
-    onError: (e) =>
-      setErrors({ form: e instanceof ApiError ? e.message : "데모 입장에 실패했습니다." }),
+    onError: (e) => setErrors({ form: errorMessage(e, "데모 입장에 실패했습니다.") }),
   });
 
-  if (user?.role === "librarian") return <Navigate to="/" replace />;
+  if (user?.role === "librarian") return <Navigate to={target} replace />;
 
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();

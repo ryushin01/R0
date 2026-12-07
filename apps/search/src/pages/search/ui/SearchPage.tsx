@@ -4,7 +4,7 @@ import { Link, useSearchParams } from "react-router";
 
 import { BookRow } from "@/entities/book";
 import { SearchBox } from "@/features/search-box";
-import { ApiError, keys, useApi } from "@/shared/api";
+import { errorMessage, keys, useApi } from "@/shared/api";
 import { useDocumentTitle } from "@/shared/lib";
 
 import { pageWindow, readState, type SearchState, writeState } from "../model/state.ts";
@@ -70,7 +70,7 @@ export function SearchPage() {
           </div>
           {query.error ? (
             <p className={s.empty} role="alert">
-              {query.error instanceof ApiError ? query.error.message : "검색하지 못했습니다."}
+              {errorMessage(query.error, "검색하지 못했습니다.")}
             </p>
           ) : null}
           {query.data && query.data.items.length === 0 ? (

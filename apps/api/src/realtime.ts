@@ -59,7 +59,11 @@ export function createHub() {
           });
         }
       });
-      socket.on("close", () => bucket.delete(socket));
+      socket.on("close", () => {
+        bucket.delete(socket);
+        // 마지막 연결이 끊긴 이용자의 빈 묶음은 지워 Map이 계속 커지지 않게 한다.
+        if (actor.role === "patron" && bucket.size === 0) patrons.delete(actor.id);
+      });
     },
   };
 }

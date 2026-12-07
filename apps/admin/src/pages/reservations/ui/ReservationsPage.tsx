@@ -4,7 +4,7 @@ import { App, Button, Popconfirm, Table, Tabs } from "antd";
 import { useState } from "react";
 import { Link } from "react-router";
 
-import { ApiError, keys, useApi } from "@/shared/api";
+import { errorMessage, keys, useApi } from "@/shared/api";
 import { formatDate, useDocumentTitle } from "@/shared/lib";
 import { PageHeader, ReservationStatusTag } from "@/shared/ui";
 
@@ -31,7 +31,7 @@ export function ReservationsPage() {
       void message.success(`${r.patronName}님의 「${r.title}」 예약을 취소했습니다.`);
       await client.invalidateQueries({ queryKey: ["circulation"] });
     },
-    onError: (e) => void message.error(e instanceof ApiError ? e.message : "취소하지 못했습니다."),
+    onError: (e) => void message.error(errorMessage(e, "취소하지 못했습니다.")),
   });
 
   return (

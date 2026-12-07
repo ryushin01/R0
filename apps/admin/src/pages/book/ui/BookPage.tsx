@@ -20,7 +20,7 @@ import {
 import { useState } from "react";
 import { Link, useParams } from "react-router";
 
-import { ApiError, keys, useApi } from "@/shared/api";
+import { errorMessage, keys, useApi } from "@/shared/api";
 import { formatDate, useDocumentTitle } from "@/shared/lib";
 import { CardTitle, PageHeader } from "@/shared/ui";
 
@@ -47,8 +47,7 @@ export function BookPage() {
     await client.invalidateQueries({ queryKey: keys.book(id) });
     await client.invalidateQueries({ queryKey: ["books"] });
   };
-  const onError = (e: unknown) =>
-    void message.error(e instanceof ApiError ? e.message : "저장하지 못했습니다.");
+  const onError = (e: unknown) => void message.error(errorMessage(e, "저장하지 못했습니다."));
 
   const addCopies = useMutation({
     mutationFn: () => api.addCopies(id, count),
@@ -72,11 +71,7 @@ export function BookPage() {
 
   if (book.error)
     return (
-      <Alert
-        type="error"
-        showIcon
-        title={book.error instanceof ApiError ? book.error.message : "책을 불러오지 못했습니다."}
-      />
+      <Alert type="error" showIcon title={errorMessage(book.error, "책을 불러오지 못했습니다.")} />
     );
   if (!book.data) return <Skeleton active />;
   const b = book.data;
