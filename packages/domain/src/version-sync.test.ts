@@ -43,4 +43,14 @@ describe("워크스페이스 버전", () => {
     const badge = /badge\/version-([0-9.]+)-/.exec(readme);
     expect(badge?.[1]).toBe(readVersion("."));
   });
+
+  // 앱은 웹과 따로 버전을 매긴다(앱이 바뀔 때만 pubspec.yaml을 올림). 정보 화면 글자가 pubspec과 같아야 한다.
+  it("앱 정보 화면의 버전이 pubspec.yaml 버전과 같다", () => {
+    const pubspec = readFileSync(resolve(root, "apps/mobile/pubspec.yaml"), "utf8");
+    const appVersion = /^version:\s*([0-9.]+)\+/m.exec(pubspec)?.[1];
+    const info = readFileSync(resolve(root, "apps/mobile/lib/ui/pages/info_page.dart"), "utf8");
+    const shown = /'R0 v([0-9.]+)'/.exec(info)?.[1];
+    expect(appVersion).toBeDefined();
+    expect(shown).toBe(appVersion);
+  });
 });

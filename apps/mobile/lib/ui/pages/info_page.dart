@@ -64,7 +64,7 @@ class InfoPage extends StatelessWidget {
           HudButton(label: '로그아웃', expand: true, onPressed: app.logout),
           const SizedBox(height: 12),
           Text(
-            'R0 v1.3.2',
+            'R0 v1.3.3',
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 12, color: R0Colors.textDim.withValues(alpha: 0.9)),
           ),
