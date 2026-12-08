@@ -21,8 +21,10 @@ import { countRow, many, newId, one, type Queryable } from "./db.ts";
 import { DomainError } from "./errors.ts";
 import { parseInput } from "./validate.ts";
 
+// 연체 일수는 DB가 아니라 지금 시각으로 계산해 붙이므로, DB 행 스키마에서는 그 칸을 뺍니다(z.omit).
 const loanRowSchema = z.omit(loanSchema, { overdueDays: true });
 
+// 대출 목록 질의. reserved는 이 책을 기다리는 예약이 있는지(있으면 연장 불가)입니다.
 const LOAN_SELECT = `select l.id, l.copy_id as "copyId", c.book_id as "bookId", b.title, b.author,
     l.patron_id as "patronId", p.name as "patronName", p.card_no as "cardNo",
     l.loaned_at as "loanedAt", l.due_at as "dueAt", l.returned_at as "returnedAt",
@@ -33,6 +35,7 @@ const LOAN_SELECT = `select l.id, l.copy_id as "copyId", c.book_id as "bookId", 
   join books b on b.id = c.book_id
   join patrons p on p.id = l.patron_id`;
 
+// 예약 목록 질의. 대기 순번(position) = 같은 책의 대기 예약 중 나보다 먼저(또는 같은 때) 건 예약 수
 const RESERVATION_SELECT = `select r.id, r.book_id as "bookId", b.title, b.author, r.patron_id as "patronId",
     p.name as "patronName", p.card_no as "cardNo", r.status,
     case when r.status = 'waiting' then (
@@ -59,6 +62,7 @@ export type ReservationFilter = "active" | "waiting" | "ready" | "closed" | "all
 export function createCirculation(ctx: Ctx) {
   const { db } = ctx;
 
+  // 대출 목록을 읽고 연체 일수를 붙입니다. tx를 받아 트랜잭션 안에서도 밖에서도 씁니다.
   async function loans(
     tx: Queryable,
     where: string,
@@ -70,6 +74,7 @@ export function createCirculation(ctx: Ctx) {
     return rows.map((r) =>
       loanSchema.parse({
         ...r,
+        // 반납했으면 반납일, 아니면 지금 기준으로 연체를 셉니다.
         overdueDays: overdueDays(new Date(r.dueAt), r.returnedAt ? new Date(r.returnedAt) : now),
       }),
     );
@@ -92,6 +97,7 @@ export function createCirculation(ctx: Ctx) {
   async function maintenance(): Promise<void> {
     const now = ctx.now();
     await db.transaction(async (tx) => {
+      // update … returning: 만료로 바꾸는 동시에 바뀐 행을 돌려받아, 그 책들을 다음 사람에게 넘깁니다.
       const expired = await many(
         tx,
         z.object({ id: z.string(), copyId: z.nullable(z.string()), bookId: z.string() }),
@@ -110,8 +116,10 @@ export function createCirculation(ctx: Ctx) {
     });
   }
 
+  // 반납되거나 보관이 풀린 복본의 다음 행선지를 정합니다. 돌려주는 값은 보관하게 된 예약 id(없으면 null)
   /** 돌아온 책: 기다리는 예약이 있으면 보관(held)하고 알림, 없으면 서가로 */
   async function releaseCopy(tx: Queryable, copyId: string, bookId: string, now: Date) {
+    // 가장 먼저 건 대기 예약 하나
     const next = await one(
       tx,
       z.object({ id: z.string(), patronName: z.string(), email: z.string(), title: z.string() }),
@@ -130,6 +138,7 @@ export function createCirculation(ctx: Ctx) {
       [next.id, copyId, readyUntil],
     );
     await tx.query("update copies set status = 'held' where id = $1", [copyId]);
+    // 알림(메일 등)은 기다리지 않습니다(void). 알림이 늦거나 실패해도 반납 처리는 끝납니다.
     void ctx.hooks.onReservationReady?.({
       patronName: next.patronName,
       email: next.email,
@@ -139,10 +148,12 @@ export function createCirculation(ctx: Ctx) {
     return next.id;
   }
 
+  // 대출할 수 있는 이용자인지 확인합니다(없으면 404, 정지 중이면 403과 정지 기한).
   async function activePatron(tx: Queryable, where: string, value: string) {
     const patron = await one(
       tx,
       patronRowSchema,
+      // where에는 이 파일 안에서 정한 열 이름만 넣고, 값은 $1로 넘깁니다.
       `select id, name, email, role, status, suspended_until as "suspendedUntil" from patrons where ${where} = $1`,
       [value],
     );
@@ -159,8 +170,10 @@ export function createCirculation(ctx: Ctx) {
     return patron;
   }
 
+  // 대출: 이용자 확인 → 권수 한도 → 연체 확인 → 복본 상태 확인 → 대출 기록과 복본 상태를 한 트랜잭션으로 바꿉니다.
   async function checkout(input: unknown): Promise<Loan> {
     const { cardNo, copyId } = parseInput(checkoutSchema, input);
+    // 먼저 지난 보관·정지를 정리해, 기한이 지난 보관 책도 바로 빌릴 수 있게 합니다.
     await maintenance();
     const now = ctx.now();
     const loanId = await db.transaction(async (tx) => {
@@ -195,6 +208,7 @@ export function createCirculation(ctx: Ctx) {
         throw new DomainError("not_found", "등록번호에 맞는 책이 없습니다.", {
           copyId: "등록되지 않은 등록번호입니다.",
         });
+      // 예약 보관 중인 책은 그 예약자만 빌릴 수 있고, 빌리면 예약은 "대출 완료"
       if (copy.status === "held") {
         const hold = await one(
           tx,
@@ -214,6 +228,7 @@ export function createCirculation(ctx: Ctx) {
         };
         throw new DomainError("conflict", reason[copy.status] ?? "빌릴 수 없는 책입니다.");
       } else {
+        // 같은 책을 예약해 둔 이용자가 서가의 다른 복본을 빌리면 그 예약을 마칩니다.
         // 같은 책을 예약해 둔 이용자가 서가의 다른 복본을 빌리면 그 예약을 마친다.
         await tx.query(
           "update reservations set status = 'fulfilled' where book_id = $1 and patron_id = $2 and status = 'waiting'",
@@ -228,11 +243,13 @@ export function createCirculation(ctx: Ctx) {
       await tx.query("update copies set status = 'on_loan' where id = $1", [copyId]);
       return id;
     });
+    // 트랜잭션이 끝난 뒤 화면에 줄 모양(책·이용자 이름 포함)으로 다시 읽습니다. [loan]은 배열의 첫 값만 꺼내는 구조 분해입니다.
     const [loan] = await loans(db, "where l.id = $1", [loanId]);
     if (!loan) throw new DomainError("unavailable", "대출 기록을 읽지 못했습니다.");
     return loan;
   }
 
+  // 반납: 대출을 닫고, 연체였으면 대출 정지, 기다리는 예약이 있으면 그 사람에게 보관합니다.
   async function checkin(input: unknown): Promise<{ loan: Loan; heldFor: Reservation | null }> {
     const { copyId } = parseInput(checkinSchema, input);
     const now = ctx.now();
@@ -249,9 +266,11 @@ export function createCirculation(ctx: Ctx) {
           copyId: "대출 중이 아닌 등록번호입니다.",
         });
       await tx.query("update loans set returned_at = $2 where id = $1", [open.id, now]);
+      // 늦은 일수만큼 정지 기한을 정합니다.
       const late = overdueDays(open.dueAt, now);
       const until = suspensionUntil(now, late);
       if (until) {
+        // 이미 더 긴 정지가 걸려 있으면 그대로 둡니다(greatest: 둘 중 늦은 날).
         await tx.query(
           `update patrons set status = 'suspended',
              suspended_until = greatest(coalesce(suspended_until, $2), $2) where id = $1`,
@@ -269,9 +288,11 @@ export function createCirculation(ctx: Ctx) {
     return { loan, heldFor };
   }
 
+  // 연장: 이용자는 자기 대출만, 사서는 누구 것이든 연장할 수 있습니다. 거절 까닭은 화면과 같은 renewBlockReason
   async function renew(actor: Actor, loanId: string): Promise<Loan> {
     await db.transaction(async (tx) => {
       const [loan] = await loans(tx, "where l.id = $1", [loanId]);
+      // 남의 대출이면 "없음"으로 답해 다른 사람의 대출이 있는지조차 알리지 않습니다.
       if (!loan || (actor.role === "patron" && loan.patronId !== actor.id)) {
         throw new DomainError("not_found", "연장할 대출을 찾지 못했습니다.");
       }
@@ -287,6 +308,7 @@ export function createCirculation(ctx: Ctx) {
     return loan;
   }
 
+  // 예약: 빌릴 수 있는 책이 서가에 없을 때만, 한 사람 예약 수 한도 안에서
   async function reserve(actor: Actor, input: unknown): Promise<Reservation> {
     const { bookId } = parseInput(reserveSchema, input);
     await maintenance();
@@ -296,6 +318,7 @@ export function createCirculation(ctx: Ctx) {
       const book = await one(
         tx,
         z.object({ total: countRow.shape.n, available: countRow.shape.n }),
+        // 분실을 뺀 전체 복본 수와 지금 빌릴 수 있는 복본 수를 한 번에
         `select (select count(*) from copies where book_id = $1 and status <> 'lost') as total,
                 (select count(*) from copies where book_id = $1 and status = 'available') as available`,
         [bookId],
@@ -342,6 +365,7 @@ export function createCirculation(ctx: Ctx) {
     return reservation;
   }
 
+  // 예약 취소. 보관 중이던 예약이면 그 복본을 다음 사람(또는 서가)에게 넘깁니다.
   async function cancelReservation(actor: Actor, id: string): Promise<Reservation> {
     const now = ctx.now();
     await db.transaction(async (tx) => {
@@ -374,6 +398,7 @@ export function createCirculation(ctx: Ctx) {
     q?: string,
     patronId?: string,
   ): Promise<Loan[]> {
+    // 조건을 배열에 모으고 자리표시자 번호($1, $2…)를 넣은 순서대로 매깁니다.
     const params: unknown[] = [];
     const where: string[] = [];
     if (filter === "active") where.push("l.returned_at is null");
@@ -394,6 +419,7 @@ export function createCirculation(ctx: Ctx) {
     }
     const order = filter === "returned" || filter === "all" ? "l.loaned_at desc" : "l.due_at asc";
     const rows = await loans(db, where.length ? `where ${where.join(" and ")}` : "", params, order);
+    // 반납 기록·전체는 최근 200건까지만
     return filter === "returned" || filter === "all" ? rows.slice(0, 200) : rows;
   }
 
@@ -402,6 +428,7 @@ export function createCirculation(ctx: Ctx) {
     patronId?: string,
   ): Promise<Reservation[]> {
     await maintenance();
+    // 화면의 탭 이름 → 예약 상태 목록
     const statuses: Record<ReservationFilter, string[]> = {
       active: ["waiting", "ready"],
       waiting: ["waiting"],
@@ -410,6 +437,7 @@ export function createCirculation(ctx: Ctx) {
       all: ["waiting", "ready", "fulfilled", "cancelled", "expired"],
     };
     const params: unknown[] = [statuses[filter]];
+    // = any($1::text[]): 배열 하나를 넘겨 "이 중 하나"를 찾습니다(상태 수만큼 자리표시자를 만들지 않아도 됨).
     let where = "where r.status = any($1::text[])";
     if (patronId) {
       params.push(patronId);

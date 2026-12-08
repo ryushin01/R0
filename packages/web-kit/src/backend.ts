@@ -2,6 +2,7 @@
 // 브라우저 안 데모 백엔드(PGlite + MSW)로 바꾼다. 화면은 어느 쪽이든 같은 API를 부른다.
 import ky from "ky";
 
+// server: 진짜 서버, demo: 공개 데모(처음부터 브라우저 안), fallback: 서버가 있어야 하는데 닿지 않아 브라우저 안으로 대신함
 export type BackendMode = "server" | "demo" | "fallback";
 
 export interface BackendInfo {
@@ -28,6 +29,7 @@ export interface BootOptions {
   fetcher?: typeof fetch;
 }
 
+// 서버의 /api/health가 제한 시간 안에 답하는지 봅니다. 재시도 없이 한 번만 묻습니다.
 export async function probeServer(
   apiUrl: string,
   timeoutMs: number,
@@ -46,6 +48,7 @@ export async function probeServer(
   }
 }
 
+// http→ws, https→wss
 function wsFrom(httpUrl: string): string {
   return httpUrl.replace(/^http/, "ws");
 }
@@ -55,20 +58,24 @@ export async function bootBackend(options: BootOptions): Promise<BackendInfo> {
   if (
     apiUrl &&
     !demoFlag &&
+    // 서버 주소가 있고 데모 플래그가 꺼져 있으며 서버가 답할 때만 서버 모드
     (await probeServer(apiUrl, options.timeoutMs ?? 2500, options.fetcher))
   ) {
     const root = apiUrl.replace(/\/$/, "");
     return { mode: "server", apiBase: `${root}/api`, wsUrl: `${wsFrom(root)}/ws` };
   }
+  // 데모·대체: 이 페이지와 같은 주소 아래 /api·/ws를 MSW가 가로챕니다.
   const origin = window.location.origin;
   const base = options.baseUrl.replace(/\/$/, "");
   const apiBase = `${origin}${base}/api`;
   const wsUrl = `${wsFrom(origin)}${base}/ws`;
+  // 데모 코드(PGlite·MSW)는 동적 import로 이때만 내려받아, 서버 모드에서는 받지 않습니다.
   const { startDemo } = await import("@r0/demo");
   const demo = await startDemo({
     dbName: options.demoDbName,
     apiBase,
     wsUrl,
+    // MSW 서비스 워커 파일(앱이 하위 경로에 올라가도 찾게 기준 경로를 붙임)
     workerUrl: `${base}/mockServiceWorker.js`,
     autoReply: options.autoReply ?? false,
   });

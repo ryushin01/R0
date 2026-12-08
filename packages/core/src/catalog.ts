@@ -2,6 +2,7 @@
 import type { Candidate, Kind } from "@r0/domain";
 import { snapshotBooks } from "@r0/domain/snapshot";
 
+// 후보에서 "소장 중"(owned)만 뺀 모양. 소장 여부는 도서관 DB를 보고 나중에 붙입니다.
 export type CatalogItem = Omit<Candidate, "owned">;
 
 export interface CatalogSource {
@@ -18,6 +19,7 @@ export interface CatalogResult {
   items: Candidate[];
 }
 
+// 공백·하이픈을 빼고 소문자로(ISBN을 "978-89-…"로 적어도 찾히게)
 const compact = (s: string) => s.replace(/[\s-]/g, "").toLowerCase();
 
 /** 저장소에 든 Open Library 스냅숏에서 찾는다(네트워크 없이 동작). */
@@ -32,6 +34,7 @@ export const snapshotCatalog: CatalogSource = {
         )
       : // 검색어가 없으면 아직 들이지 않은 후보(스냅숏 끝부분)부터 보여 준다.
         [...ofKind].reverse();
+    // 최대 30권만 돌려줍니다.
     return hits.slice(0, 30).map((b) => ({
       kind: b.kind,
       isbn13: b.isbn13,

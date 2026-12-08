@@ -22,7 +22,9 @@ export function addDays(date: Date, days: number): Date {
 
 /** 반납 예정일: 대출일로부터 loanDays 뒤, 그날 23:59:59(KST)까지 */
 export function dueDate(loanedAt: Date, days: number = RULES.loanDays): Date {
+  // UTC 시각에 9시간을 더해 한국 날짜를 구합니다(서버가 어느 시간대에 있든 같은 결과).
   const kst = new Date(loanedAt.getTime() + 9 * 60 * 60 * 1000);
+  // 한국 날짜로 days일 뒤 23:59:59를 만든 다음, 다시 9시간을 빼 실제 UTC 시각으로 돌립니다. Date.UTC는 날짜가 넘치면(32일 등) 알아서 다음 달로 넘깁니다.
   const endOfDayKst = Date.UTC(
     kst.getUTCFullYear(),
     kst.getUTCMonth(),
@@ -37,6 +39,7 @@ export function dueDate(loanedAt: Date, days: number = RULES.loanDays): Date {
 /** 연체 일수. 예정일을 넘긴 날마다 하루(반납했으면 반납일 기준) */
 export function overdueDays(dueAt: Date, now: Date): number {
   const diff = now.getTime() - dueAt.getTime();
+  // 하루를 조금이라도 넘기면 하루로 셉니다(올림).
   return diff <= 0 ? 0 : Math.ceil(diff / DAY);
 }
 
@@ -71,6 +74,7 @@ export function renewBlockReason(loan: RenewableLoan): string | null {
   return null;
 }
 
+// 제네릭 <T>: 어떤 배열이든 받고, 돌려주는 값의 타입도 같은 T입니다. noUncheckedIndexedAccess 설정 때문에 items[i]는 undefined일 수 있어 여기서 확인합니다.
 /** 배열의 i번째 값. 없으면 오류(시드·고정 목록처럼 반드시 있어야 하는 값에 쓴다). */
 export function at<T>(items: readonly T[], index: number): T {
   const value = items[index];

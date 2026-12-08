@@ -43,6 +43,7 @@ class CoverDesign {
 int coverHash(String text) {
   var h = 0x811c9dc5;
   for (final unit in text.codeUnits) {
+    // Dart 정수는 64비트라 & 0xffffffff로 32비트만 남겨 웹(>>> 0)과 같은 값을 만듭니다.
     h = (h ^ unit) & 0xffffffff;
     h = (((h << 24) & 0xffffffff) + h * 403) % 0x100000000;
   }

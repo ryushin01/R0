@@ -1,3 +1,4 @@
+// [파일 설명] 자료 유형(도서·음반)에 따라 화면 용어를 바꿔 주는 표
 import type { Kind } from "./schemas.ts";
 
 export interface KindLabels {
@@ -13,6 +14,7 @@ export interface KindLabels {
   year: string;
 }
 
+// Record<Kind, …>라 자료 유형이 늘면 용어도 채우라고 TypeScript가 알려 줍니다.
 const LABELS: Record<Kind, KindLabels> = {
   book: { item: "도서", creator: "저자", maker: "출판사", code: "ISBN", year: "출판 연도" },
   music: { item: "음반", creator: "아티스트", maker: "발매사", code: "바코드", year: "발매 연도" },

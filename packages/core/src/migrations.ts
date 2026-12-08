@@ -154,9 +154,11 @@ create index books_category_idx on books (category)
 ];
 
 export async function migrate(db: Db): Promise<number[]> {
+  // 적용 기록 표가 없으면 만듭니다(첫 실행).
   await db.exec(
     "create table if not exists schema_migrations (id int primary key, name text not null, applied_at timestamptz not null default now())",
   );
+  // 이미 적용한 번호들
   const done = new Set(
     (await many(db, z.object({ id: z.number() }), "select id from schema_migrations")).map(
       (r) => r.id,
@@ -165,7 +167,9 @@ export async function migrate(db: Db): Promise<number[]> {
   const applied: number[] = [];
   for (const m of MIGRATIONS) {
     if (done.has(m.id)) continue;
+    // 마이그레이션 하나를 트랜잭션으로: 중간에 실패하면 그 번호 전체가 되돌려져 반쯤 적용된 상태가 남지 않습니다.
     await db.transaction(async (tx) => {
+      // SQL 묶음을 ;+줄바꿈으로 나눠 한 문장씩 실행합니다(자리표시자를 쓰는 query는 한 번에 한 문장만 받음).
       for (const statement of m.sql
         .split(/;\s*\n/)
         .map((s) => s.trim())

@@ -1,3 +1,4 @@
+// [파일 설명] 내 서재 화면: 빌린 책(연장)·예약(취소)·지난 대출. 줄을 누르면 책 상세로 갑니다.
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -20,6 +21,7 @@ class ShelfPage extends StatelessWidget {
       child: RefreshIndicator(
         onRefresh: c.load,
         child: Obx(() {
+          // 반납 전 대출과 지난 대출로 나눕니다.
           final active = c.loans.where((l) => l.active).toList();
           final history = c.loans.where((l) => !l.active).toList();
           return ListView(
@@ -33,6 +35,7 @@ class ShelfPage extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: const TextStyle(color: R0Colors.textDim),
                 ),
+              // 연장·취소 결과 안내를 스크린리더가 읽게 합니다.
               Semantics(
                 liveRegion: true,
                 child: Padding(
@@ -48,12 +51,15 @@ class ShelfPage extends StatelessWidget {
                 _Row(
                   title: l.title,
                   subtitle:
+                      // 연장할 수 없으면 까닭(웹·서버와 같은 문구)을 함께 보입니다.
                       '${formatDate(l.dueAt)}까지 · ${dueLabel(l.dueAt)}${l.renewBlockReason != null ? ' · ${l.renewBlockReason}' : ''}',
                   late: l.overdueDays > 0,
                   onTap: () => Get.to<void>(() => BookPage(bookId: l.bookId)),
                   action: HudButton(
                     label: '연장',
+                    // 버튼 글자는 "연장"뿐이라 어느 책인지 스크린리더용 이름을 따로 붙입니다.
                     semanticLabel: '연장: 「${l.title}」',
+                    // 연장할 수 없으면 null을 넘겨 버튼을 끕니다.
                     onPressed: l.renewBlockReason == null ? () => c.renew(l) : null,
                   ),
                 ),
@@ -74,6 +80,7 @@ class ShelfPage extends StatelessWidget {
                 ),
               const SizedBox(height: 24),
               const LogHeader('History · 지난 대출', heading: '지난 대출'),
+              // 지난 대출은 최근 10권만
               for (final l in history.take(10))
                 _Row(
                   title: l.title,
@@ -119,6 +126,7 @@ class _Row extends StatelessWidget {
             child: InkWell(
               onTap: onTap,
               child: ConstrainedBox(
+                // 누르는 영역을 48px 이상으로(조작 크기 기준)
                 constraints: const BoxConstraints(minHeight: 48),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -133,6 +141,7 @@ class _Row extends StatelessWidget {
                       subtitle,
                       style: TextStyle(
                         fontSize: 13,
+                        // 연체면 위험 색, 찾아갈 예약이면 초록, 그 밖은 흐린 색
                         color: late
                             ? R0Colors.danger
                             : ready
@@ -145,6 +154,7 @@ class _Row extends StatelessWidget {
               ),
             ),
           ),
+          // 동작 버튼이 있을 때만 간격과 버튼을 넣습니다.
           if (action != null) ...[const SizedBox(width: 12), action!],
         ],
       ),

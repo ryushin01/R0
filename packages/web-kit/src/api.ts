@@ -25,6 +25,7 @@ import * as z from "zod/mini";
 
 import type { SessionStore } from "./session.ts";
 
+// 서버 오류를 화면이 다루기 쉬운 모양(상태·코드·칸별 오류)으로 담는 오류
 export class ApiError extends Error {
   readonly status: number;
   readonly code: string;
@@ -44,6 +45,7 @@ export function errorMessage(error: unknown, fallback: string): string {
   return error instanceof ApiError ? error.message : fallback;
 }
 
+// 검색 조건을 쿼리 글자로. 기본값과 같은 조건은 빼서 캐시 키·주소를 짧게 합니다.
 export function searchParams(input: SearchInput): URLSearchParams {
   const params = new URLSearchParams();
   if (input.q) params.set("q", input.q);
@@ -72,6 +74,7 @@ const uploadSchema = z.object({ url: z.string() });
 export function createApi(
   apiBase: string,
   sessions: SessionStore,
+  // 테스트에서 가짜 fetch를 넣을 수 있게 받습니다. 기본은 화살표 함수로 감싸 호출할 때의 전역 fetch(MSW가 바꿔 끼운 것 포함)를 씁니다.
   fetcher: typeof fetch = (...a) => fetch(...a),
 ) {
   // ky 인스턴스. 재시도·제한 시간·HTTP 오류 예외는 끄고 이전 fetch 호출과 같게 아래에서 직접 처리한다.
@@ -84,6 +87,7 @@ export function createApi(
     throwHttpErrors: false,
     hooks: {
       beforeRequest: [
+        // 저장된 로그인이 있으면 모든 요청에 Bearer 토큰을 붙입니다.
         ({ request }) => {
           const session = sessions.get();
           if (session) request.headers.set("authorization", `Bearer ${session.token}`);
@@ -98,6 +102,7 @@ export function createApi(
     },
   });
 
+  // 요청 하나: 보내고, 오류면 ApiError로, 성공이면 스키마로 확인한 값을 돌려줍니다. 화면은 검증된 타입만 받습니다.
   async function request<T>(
     schema: z.ZodMiniType<T>,
     path: string,
@@ -108,14 +113,18 @@ export function createApi(
     try {
       res = await http(`${apiBase}${path}${qs ? `?${qs}` : ""}`, {
         method: init.method ?? "GET",
+        // 파일이면 FormData 그대로, 값이면 JSON으로 보냅니다.
         ...(init.form ? { body: init.form } : init.body !== undefined ? { json: init.body } : {}),
       });
+      // 네트워크 자체가 끊긴 경우(상태 코드 0)
     } catch {
       throw new ApiError(0, "network", "서버에 닿지 않습니다. 잠시 후 다시 시도해 주세요.");
     }
+    // 본문이 JSON이 아니어도(빈 응답 등) 멈추지 않게 null로
     const data: unknown = await res.json().catch(() => null);
     if (!res.ok) {
       const parsed = apiErrorSchema.safeParse(data);
+      // 서버가 약속한 오류 모양이면 그 문구·칸별 오류를, 아니면 일반 문구를
       throw parsed.success
         ? new ApiError(
             res.status,
@@ -125,12 +134,14 @@ export function createApi(
           )
         : new ApiError(res.status, "unknown", "요청을 처리하지 못했습니다.");
     }
+    // 성공 응답도 계약과 다르면 화면에 넘기지 않고 오류로 다룹니다.
     const parsed = schema.safeParse(data);
     if (!parsed.success)
       throw new ApiError(res.status, "invalid_response", "서버 응답 형식이 맞지 않습니다.");
     return parsed.data;
   }
 
+  // POST 줄임 함수
   const post = <T>(schema: z.ZodMiniType<T>, path: string, body: unknown = {}) =>
     request(schema, path, { method: "POST", body });
 
@@ -139,6 +150,7 @@ export function createApi(
     search: (input: SearchInput) =>
       request(searchResultSchema, "/books", { query: searchParams(input) }),
     book: (id: string): Promise<BookDetail> =>
+      // 주소에 넣는 값은 encodeURIComponent로 /·? 같은 글자를 처리해 다른 경로로 바뀌지 않게 합니다.
       request(bookDetailSchema, `/books/${encodeURIComponent(id)}`),
     related: (id: string): Promise<BookSummary[]> =>
       request(z.array(bookSummarySchema), `/books/${encodeURIComponent(id)}/related`),
@@ -205,6 +217,7 @@ export function createApi(
       }),
     updateCopy: (
       copyId: string,
+      // 대출 중·예약 보관 상태는 대출 흐름이 정하므로 여기서는 고를 수 없게 타입에서 뺍니다(Exclude).
       body: { status: Exclude<Copy["status"], "on_loan" | "held">; location?: string },
     ) =>
       request(bookDetailSchema, `/admin/copies/${encodeURIComponent(copyId)}`, {

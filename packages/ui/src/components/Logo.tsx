@@ -1,3 +1,4 @@
+// 그림 파일을 import하면 Vite가 해시 붙은 주소로 바꿔 줍니다.
 import mark from "../../brand/logo-mark-256.webp";
 
 export interface LogoProps {
@@ -16,7 +17,9 @@ export function Logo({ size = 56, title }: LogoProps) {
       src={mark}
       width={size}
       height={size}
+      // 이름이 없으면 alt=""로 장식 처리해 스크린리더가 건너뜁니다.
       alt={title ?? ""}
+      // 그림 풀기를 화면 그리기와 따로 해 첫 화면을 막지 않습니다.
       decoding="async"
       style={{ display: "block", filter: "drop-shadow(0 0 6px rgba(46,160,210,0.55))" }}
     />

@@ -1,3 +1,4 @@
+// [파일 설명] 검색 화면: 검색어(초성 가능)·분야·분류·출판 연도·대출 가능·정렬 조건과 결과 목록(더 보기)
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -8,6 +9,7 @@ import '../widgets/book_cover.dart';
 import '../widgets/hud.dart';
 import 'book_page.dart';
 
+// 정렬 값과 화면 문구(웹과 같은 값)
 const _sorts = {'relevance': '정확도순', 'popular': '많이 빌린 순', 'newest': '최신 출판순', 'oldest': '오래된 출판순', 'title': '제목순'};
 
 /// 검색: 검색어(초성 가능)·분야(장르)·분류·연도·대출 가능·정렬
@@ -19,6 +21,7 @@ class SearchPage extends StatefulWidget {
 }
 
 class _SearchPageState extends State<SearchPage> {
+  // 검색어·연도 입력칸 컨트롤러(화면이 사라질 때 dispose로 정리)
   final _q = TextEditingController();
   final _from = TextEditingController();
   final _to = TextEditingController();
@@ -32,7 +35,9 @@ class _SearchPageState extends State<SearchPage> {
     super.dispose();
   }
 
+  // 검색 실행: 연도를 확인하고, 맞으면 조건을 바꿔 첫 쪽부터 다시 찾습니다.
   void _submit(BookSearchController c) {
+    // 빈칸이면 null, 숫자가 아니면 null(tryParse)
     int? parse(String v) => v.trim().isEmpty ? null : int.tryParse(v.trim());
     final from = parse(_from.text);
     final to = parse(_to.text);
@@ -45,6 +50,7 @@ class _SearchPageState extends State<SearchPage> {
           : null,
     );
     if (_yearError != null) return;
+    // yearFrom: () => from: copyWith에서 "null로 바꾸기"와 "그대로 두기"를 구별하려고 값을 함수로 넘깁니다.
     c.run(c.query.value.copyWith(q: _q.text.trim(), yearFrom: () => from, yearTo: () => to, page: 1));
   }
 
@@ -53,6 +59,7 @@ class _SearchPageState extends State<SearchPage> {
     final c = Get.find<BookSearchController>();
     return Obx(() {
       final q = c.query.value;
+      // CustomScrollView + Sliver: 조건 영역과 결과 목록을 하나의 스크롤로 잇고, 결과는 보이는 만큼만 그립니다.
       return CustomScrollView(
         slivers: [
           SliverPadding(
@@ -73,6 +80,7 @@ class _SearchPageState extends State<SearchPage> {
                 ),
                 const SizedBox(height: 14),
                 DropdownButtonFormField<String>(
+                  // 고른 분야가 바뀌면 key가 달라져 선택 상자를 새로 만들어 초기값을 맞춥니다.
                   key: ValueKey('category-${q.category}'),
                   initialValue: q.category,
                   isExpanded: true,
@@ -88,6 +96,7 @@ class _SearchPageState extends State<SearchPage> {
                   onChanged: (v) => c.setCategory(v ?? ''),
                 ),
                 const SizedBox(height: 14),
+                // 칩 묶음에 "분류(KDC)"라는 이름을 붙여 스크린리더가 묶음으로 읽게 합니다.
                 Semantics(
                   container: true,
                   label: '분류(KDC)',
@@ -111,6 +120,7 @@ class _SearchPageState extends State<SearchPage> {
                       child: TextField(
                         controller: _from,
                         keyboardType: TextInputType.number,
+                        // 연도 오류를 칸 아래에 보이고 스크린리더에도 오류로 알립니다.
                         decoration: InputDecoration(labelText: '출판 연도부터', errorText: _yearError),
                       ),
                     ),
@@ -140,6 +150,7 @@ class _SearchPageState extends State<SearchPage> {
                 const SizedBox(height: 12),
                 HudButton(label: '검색', expand: true, onPressed: () => _submit(c)),
                 const SizedBox(height: 18),
+                // 결과 수가 바뀌면 스크린리더가 읽어 줍니다.
                 Semantics(
                   liveRegion: true,
                   child: Text(
@@ -159,6 +170,7 @@ class _SearchPageState extends State<SearchPage> {
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.all(20),
+              // 더 받을 결과가 있을 때만 "더 보기". 받는 중에는 버튼을 꺼 같은 쪽을 두 번 받지 않습니다.
               child: c.hasMore
                   ? HudButton(label: '더 보기', expand: true, onPressed: c.loading.value ? null : c.more)
                   : const SizedBox.shrink(),
@@ -178,6 +190,7 @@ class _BookTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ok = book.availableCopies > 0;
+    // 한 줄 전체를 버튼 하나로 묶고, 제목·저자·출판·대출 가능 여부를 한 문장으로 읽게 합니다.
     return Semantics(
       button: true,
       label: '${book.title}, ${book.author}, ${book.publisher} ${book.pubYear}, ${book.availabilityLabel}',

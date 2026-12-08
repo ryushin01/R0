@@ -1,3 +1,4 @@
+// [파일 설명] 로그인한 뒤의 본 화면 틀: 위쪽 안내 띠와 아래 메뉴(NavigationBar)로 다섯 화면을 오갑니다.
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -35,14 +36,17 @@ class _ShellPageState extends State<ShellPage> {
   @override
   Widget build(BuildContext context) {
     final app = Get.find<AppController>();
+    // const 위젯 목록: 한 번만 만들어 다시 그릴 때 새로 만들지 않습니다.
     final pages = const [FeedPage(), SearchPage(), ShelfPage(), DmPage(), InfoPage()];
     return Scaffold(
       body: SafeArea(
         bottom: false,
         child: Column(
           children: [
+            // 데모·오프라인일 때만 안내 띠(collection if: 조건이 참일 때만 목록에 넣음)
             if (app.modeNotice != null) StatusBanner(app.modeNotice!),
             Expanded(
+              // IndexedStack: 다섯 화면을 모두 만들어 두고 고른 것만 보입니다. 탭을 바꿔도 스크롤 위치·입력이 남습니다.
               child: IndexedStack(index: _index, children: pages),
             ),
           ],

@@ -2,4 +2,5 @@
 import "@fontsource-variable/overpass/wght.css";
 import "@fontsource/stylish/400.css";
 import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
+// 어드민 전용 --r0-font-* 변수
 import "./admin.css";

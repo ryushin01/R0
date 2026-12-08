@@ -1,3 +1,4 @@
+// [파일 설명] 앱 안에서 도서관 검색 웹을 여는 화면(WebView)
 import 'package:flutter/material.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
@@ -13,6 +14,7 @@ class WebViewPage extends StatefulWidget {
 }
 
 class _WebViewPageState extends State<WebViewPage> {
+  // late final: 처음 쓸 때 한 번만 만듭니다. ..(캐스케이드)로 같은 객체에 설정을 이어 붙입니다.
   late final WebViewController _controller = WebViewController()
     ..setJavaScriptMode(JavaScriptMode.unrestricted)
     ..setNavigationDelegate(NavigationDelegate(onWebResourceError: (_) => setState(() => _failed = true)))
@@ -23,6 +25,7 @@ class _WebViewPageState extends State<WebViewPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text(widget.title)),
+      // 페이지를 받지 못하면(오프라인 등) 안내 글로 바꿉니다.
       body: _failed
           ? const Center(
               child: Padding(

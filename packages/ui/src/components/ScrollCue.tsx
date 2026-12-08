@@ -9,6 +9,7 @@ export interface ScrollCueProps {
 export function ScrollCue({ onClick, label = "다음 장면으로(스크롤해도 됩니다)" }: ScrollCueProps) {
   return (
     <button type="button" className={s.scrollCue} onClick={onClick} aria-label={label}>
+      {/* 마우스 모양 그림은 꾸밈이라 숨기고, 버튼 이름은 aria-label이 맡습니다. */}
       <svg width="22" height="42" viewBox="0 0 22 42" aria-hidden="true">
         <rect
           x="1"
@@ -21,6 +22,7 @@ export function ScrollCue({ onClick, label = "다음 장면으로(스크롤해�
           strokeWidth="1.4"
         />
         <line
+          // 마우스 휠 선(아래로 움직이는 애니메이션, misc.css.ts)
           className={s.wheel}
           x1="11"
           y1="8"

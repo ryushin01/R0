@@ -4,6 +4,7 @@ import type { Message, Role } from "@r0/domain";
 import type { TokenIssuer } from "./auth.ts";
 import type { Db } from "./db.ts";
 
+// 요청한 사람(토큰에서 읽은 id·역할·이름)
 export interface Actor {
   id: string;
   role: Role;
@@ -26,6 +27,7 @@ export interface Hooks {
 
 export interface Ctx {
   db: Db;
+  // 지금 시각을 함수로 받아, 테스트에서 시각을 원하는 날로 고정할 수 있습니다.
   now: () => Date;
   tokens: TokenIssuer;
   hooks: Hooks;

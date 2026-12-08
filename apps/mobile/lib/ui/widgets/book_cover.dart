@@ -17,6 +17,7 @@ class BookCover extends StatelessWidget {
   Widget build(BuildContext context) {
     final height = width * 1.5;
     final url = book.coverUrl;
+    // https 그림만 받습니다(http는 앱 보안 정책상 막힘).
     if (url != null && url.startsWith('https://')) {
       return Image.network(
         url,
@@ -24,7 +25,9 @@ class BookCover extends StatelessWidget {
         height: height,
         fit: BoxFit.cover,
         semanticLabel: decorative ? null : '「${book.title}」 표지',
+        // 옆에 제목이 있으면 장식으로 숨겨 같은 제목을 두 번 읽지 않게 합니다.
         excludeFromSemantics: decorative,
+        // 그림을 받지 못하면(오프라인·주소 만료) 생성 표지로 대신합니다.
         errorBuilder: (_, _, _) => _textCover(height),
       );
     }
@@ -32,9 +35,11 @@ class BookCover extends StatelessWidget {
   }
 
   Widget _textCover(double height) {
+    // 웹과 같은 입력(ISBN·분류·분야)으로 같은 표지 모양을 계산합니다.
     final design = coverDesign(seed: book.isbn13, kdc: book.kdc, category: book.category);
     final hue = design.hue.toDouble();
     final content = Padding(
+      // 글자·여백을 표지 너비에 비례하게 해 작은 썸네일에서도 비율이 맞습니다.
       padding: EdgeInsets.all(width * 0.1),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -82,6 +87,7 @@ class BookCover extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
+          // 같은 색상각에서 밝기만 다른 두 색의 대각선 그라데이션(웹 cover.css.ts와 같은 값)
           colors: [HSLColor.fromAHSL(1, hue, 0.45, 0.16).toColor(), HSLColor.fromAHSL(1, hue, 0.5, 0.06).toColor()],
         ),
       ),
@@ -104,6 +110,7 @@ class BookCover extends StatelessWidget {
         ],
       ),
     );
+    // 장식이면 통째로 숨기고, 아니면 안의 글자 대신 "○○ 생성 표지" 그림 하나로 읽게 합니다.
     return decorative
         ? ExcludeSemantics(child: cover)
         : Semantics(
@@ -122,9 +129,11 @@ class CoverPatternPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    // 넓이와 높이 중 더 많이 늘려야 하는 쪽에 맞춰 채우고 넘치는 부분은 잘립니다.
     // 웹의 preserveAspectRatio="xMidYMid slice"와 같게: 2:3 표지라 비율 그대로 늘인다.
     final scale = size.width / 200 > size.height / 300 ? size.width / 200 : size.height / 300;
     canvas.save();
+    // 가운데 정렬로 옮긴 뒤 200×300 좌표계로 늘입니다.
     canvas.translate((size.width - 200 * scale) / 2, (size.height - 300 * scale) / 2);
     canvas.scale(scale);
     final color = HSLColor.fromAHSL(1, design.accentHue.toDouble(), 0.7, 0.62).toColor();
@@ -133,12 +142,14 @@ class CoverPatternPainter extends CustomPainter {
       ..color = color
       ..style = PaintingStyle.stroke;
     final fill = Paint()..color = color;
+    // 표지 가운데(100, 150)를 중심으로 무늬를 기울입니다(웹 SVG의 rotate와 같음).
     void rotate() {
       canvas.translate(100, 150);
       canvas.rotate(design.angle * 3.141592653589793 / 180);
       canvas.translate(-100, -150);
     }
 
+    // Dart 3 switch 문은 case마다 break가 필요 없습니다.
     switch (design.pattern) {
       case CoverPattern.stripes:
         rotate();
@@ -185,6 +196,7 @@ class CoverPatternPainter extends CustomPainter {
           canvas.drawCircle(Offset(cx, cy), 2 + ((i + v) % 4).toDouble(), fill);
         }
     }
+    // save로 저장한 변환(이동·확대·회전)을 되돌립니다.
     canvas.restore();
   }
 

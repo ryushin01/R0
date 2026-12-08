@@ -1,7 +1,9 @@
+// [파일 설명] 작은 공통 요소의 스타일: 스크롤 안내 버튼, 본문 바로가기, 안내 띠
 import { keyframes, style } from "@vanilla-extract/css";
 
 import { vars } from "../theme.css.ts";
 
+// 마우스 휠 선이 아래로 내려가며 사라지는 움직임
 const roll = keyframes({
   "0%": { transform: "translateY(0)", opacity: 1 },
   "70%": { transform: "translateY(6px)", opacity: 0 },
@@ -32,6 +34,7 @@ export const skipLink = style({
   background: vars.color.bgRaised,
   border: `1px solid ${vars.color.lineStrong}`,
   color: vars.color.textBright,
+  // 평소에는 화면 위로 올려 숨기고, 키보드 초점을 받으면 제자리로 내려옵니다.
   transform: "translateY(-200%)",
   selectors: { "&:focus": { transform: "none" } },
 });

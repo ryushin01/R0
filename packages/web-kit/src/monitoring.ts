@@ -15,10 +15,12 @@ export function collectedVitals(): readonly Metric[] {
 }
 
 export async function initMonitoring(options: MonitoringOptions): Promise<void> {
+  // web-vitals는 동적 import로 따로 받아 첫 화면 JS에 넣지 않습니다.
   const { onCLS, onINP, onLCP, onFCP, onTTFB } = await import("web-vitals");
   let report = (metric: Metric) => {
     vitals.push(metric);
   };
+  // DSN이 있을 때만 Sentry를 내려받습니다(없으면 Sentry 코드는 아예 받지 않음).
   if (options.dsn) {
     try {
       const Sentry = await import("@sentry/react");
@@ -27,8 +29,10 @@ export async function initMonitoring(options: MonitoringOptions): Promise<void> 
         release: options.release,
         environment: import.meta.env.MODE,
         initialScope: { tags: { app: options.app } },
+        // 성능 추적(trace)은 끄고 오류만 모읍니다.
         tracesSampleRate: 0,
       });
+      // Sentry가 있으면 지표를 Sentry 측정값으로도 보냅니다. CLS는 단위가 없는 점수입니다.
       report = (metric) => {
         vitals.push(metric);
         Sentry.setMeasurement(
@@ -41,5 +45,6 @@ export async function initMonitoring(options: MonitoringOptions): Promise<void> 
       console.warn("[monitoring] Sentry를 불러오지 못했습니다.", error);
     }
   }
+  // 지표 다섯 가지를 모두 같은 report로 받습니다.
   for (const on of [onCLS, onINP, onLCP, onFCP, onTTFB]) on(report);
 }

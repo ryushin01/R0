@@ -26,10 +26,12 @@ export type BootResult = { backend: Backend; error: null } | { backend: null; er
 
 /** 여러 번 불러도 한 번만 준비하는 함수를 만든다(같은 Promise를 돌려준다). */
 export function createBoot(options: AppBootOptions): () => Promise<BootResult> {
+  // 첫 호출에서 만든 Promise를 기억합니다(??=: 비어 있을 때만 넣기). 이후 호출은 같은 Promise를 받으므로 React가 여러 번 그려도 준비는 한 번입니다.
   let pending: Promise<BootResult> | null = null;
   return () => {
     pending ??= start(options).then(
       (backend): BootResult => ({ backend, error: null }),
+      // 실패해도 거부(reject)하지 않고 안내 문구를 담은 결과로 바꿔, use()를 쓰는 화면이 오류 경계 없이 안내를 보일 수 있습니다.
       (error: unknown): BootResult => {
         console.error(error);
         return { backend: null, error: options.failText };
@@ -40,6 +42,7 @@ export function createBoot(options: AppBootOptions): () => Promise<BootResult> {
 }
 
 async function start(options: AppBootOptions): Promise<Backend> {
+  // 측정은 기다리지 않고 켭니다(첫 화면을 늦추지 않음).
   void initMonitoring({ dsn: options.sentryDsn, app: options.app });
   const info = await bootBackend({
     demoDbName: `r0-${options.app}-demo`,

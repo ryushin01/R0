@@ -1,3 +1,4 @@
+// [파일 설명] @r0/ui의 입구. 두 웹이 함께 쓰는 디자인 토큰(vars)·공통 화면 요소·브랜드 자산을 내보냅니다(Storybook에서 모두 볼 수 있음).
 export { BookCover, type BookCoverProps } from "./components/BookCover.tsx";
 export { crtTitle, logText, visuallyHidden } from "./components/crt.css.ts";
 export { CrtFilters } from "./components/CrtFilters.tsx";
