@@ -46,6 +46,7 @@ R0(Read Zero)는 도서관 장서 관리 서비스입니다. 자세한 내용은
 | `pnpm coverage`                        | 커버리지 측정과 표(로직 계층 80%, 그 밖은 기준선 `coverage-baseline.json`)     |
 | `pnpm visual:docker` / `visual:update` | 시각 회귀 비교 / 기준 이미지 다시 만들기(Linux Docker, 기준은 CI와 같은 환경)  |
 | `pnpm bench:api`                       | API 부하(autocannon, 로컬 PGlite만. 운영 서버·DB 금지)                         |
+| `pnpm screenshots`                     | README 스크린샷(`docs/screenshots`) 다시 찍기                                  |
 
 - 커밋 전: husky가 `lint-staged`(`lint-staged.config.mjs`)로 바뀐 파일에 Prettier·ESLint(--fix)를 돌립니다(`pnpm install`의 `prepare`가 설치, `--no-verify` 금지)
 - 앱 E2E(`mobile` 프로젝트)는 `apps/mobile/build/web`이 있으면 바깥 네트워크를 막고 휴대폰 크기로 검사합니다(`flutter build web --base-href /R0/ --dart-define=R0_DEMO=true --no-web-resources-cdn`)

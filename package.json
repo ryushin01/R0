@@ -18,6 +18,7 @@
     "test": "turbo run test",
     "test:stories": "turbo run test:stories",
     "e2e": "pnpm --filter @r0/e2e e2e",
+    "screenshots": "pnpm --filter @r0/e2e screenshots",
     "size": "turbo run size",
     "lhci": "turbo run lhci --concurrency=1",
     "snapshot:books": "pnpm --filter @r0/domain snapshot:books",

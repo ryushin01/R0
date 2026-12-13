@@ -101,6 +101,7 @@ pnpm check                   # CI와 같은 검사 전부(단계별: pnpm check 
 pnpm coverage                # 커버리지 표(로직 계층 80%·기준선)
 pnpm visual:docker           # 시각 회귀(Linux Docker, 기준 다시 만들기는 visual:update)
 pnpm bench:api               # API 부하(로컬 PGlite만)
+pnpm screenshots             # README 스크린샷 다시 찍기(docs/screenshots, 앱은 Flutter 웹 빌드가 있을 때)
 pnpm lint && pnpm format:check && pnpm typecheck && pnpm test
 pnpm test:stories            # 스토리 axe
 VITE_DEMO_MODE=1 pnpm build && pnpm size && pnpm lhci
