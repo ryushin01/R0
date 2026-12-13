@@ -1,6 +1,23 @@
+/*
+ * 가운뎃점(U+00B7)만 Pretendard로 그리는 글꼴. Overpass의 가운뎃점은 폭이 0인 글리프라 "대출·반납"이
+ * "대출반납"처럼 보였고, 한글 글꼴 Stylish에는 이 글자가 없다. unicode-range로 이 글자만 맡기고
+ * 나머지는 아래 목록 그대로 쓴다. 파일은 Pretendard 동적 조각 가운데 U+00B7이 든 것(subset.91)이다.
+ */
+@font-face {
+  font-family: "R0 Admin Middle Dot";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 45 920;
+  src: url("../../node_modules/pretendard/dist/web/variable/woff2-dynamic-subset/PretendardVariable.subset.91.woff2")
+    format("woff2-variations");
+  unicode-range: U+00B7;
+}
+
 :root {
   --r0-font-body:
-    "Overpass Variable", "Stylish", "Pretendard Variable", Pretendard, system-ui, sans-serif;
+    "R0 Admin Middle Dot", "Overpass Variable", "Stylish", "Pretendard Variable", Pretendard,
+    system-ui, sans-serif;
   --r0-font-display:
-    "Overpass Variable", "Stylish", "Pretendard Variable", Pretendard, system-ui, sans-serif;
+    "R0 Admin Middle Dot", "Overpass Variable", "Stylish", "Pretendard Variable", Pretendard,
+    system-ui, sans-serif;
 }
