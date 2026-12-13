@@ -90,3 +90,12 @@ R0(Read Zero)는 도서관 장서 관리 서비스입니다. 자세한 내용은
 - Actions가 막히면 이 Mac에서 `VITE_DEMO_MODE=1 pnpm --filter @r0/search build` 뒤 `npx wrangler pages deploy apps/search/dist --project-name r0-search-ryushin01 --branch main`(어드민도 같은 방식)으로 올립니다
 - 공개 데모에 실제 DB 접속 정보·유료 키·`.env` 값을 넣지 않고, 데모 모드가 꺼지면 원래 동작이 그대로여야 합니다
 - CI·배포·릴리스 상태는 명령 결과로 확인한 것만 말합니다. 다른 세션 공지는 ryushin01 그룹에만 보냅니다
+
+## 10. 결정·WBS
+
+- 질문·답·결정 전문은 [`docs/DECISIONS.md`](docs/DECISIONS.md)에 남기고, 핵심 결정만 아래에 한 줄로 더합니다.
+- 작업 분해는 파트별 [`docs/wbs/`](docs/wbs/README.md)에 씁니다.
+
+### 결정
+
+- 아직 없음
