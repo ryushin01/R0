@@ -14,8 +14,8 @@
 - [기술 스택](#기술-스택)
 - [실행](#실행)
 - [오프라인 동작](#오프라인-동작)
-- [서드파티 고지](#서드파티-고지)
 - [문서](#문서)
+- [서드파티 고지](#서드파티-고지)
 
 ## 공개 데모
 
@@ -111,6 +111,10 @@ cd apps/mobile && flutter analyze && flutter test
 
 외부 API·서버·DB가 끊겨도 화면이 비지 않습니다. API 서버는 2.5초, PostgreSQL은 3초, YES24는 4초 안에 답하지 않으면 각각 브라우저·앱 안 데이터, PGlite, 저장해 둔 스냅숏으로 대신하고 `role="status"` 안내(앱은 같은 뜻의 안내 띠)를 띄웁니다. 글꼴·로고·데이터는 모두 저장소에 들어 있습니다. 자세한 표는 `docs/offline.md`.
 
+## 문서
+
+`AGENTS.md`(작업 규칙) · `CHANGELOG.md` · `docs/design.md` · `docs/offline.md`
+
 ## 서드파티 고지
 
 - **로고**: "Branding identity corporate vector logo R design" — Designed by Freepik, [Magnific(옛 Freepik) 무료 벡터](https://www.magnific.com/free-vector/branding-identity-corporate-vector-logo-r-design_23214892.htm). 무료 라이선스 조건에 따라 출처를 표기합니다(검색 웹 바닥글, 어드민 메뉴·로그인 화면, 앱 첫 화면·정보 화면). 원본 `packages/ui/brand/logo-original.jpg`
@@ -119,7 +123,3 @@ cd apps/mobile && flutter analyze && flutter test
 - **글꼴**: Signika(SIL OFL 1.1), 카카오 작은글씨(Kakao Corp, SIL OFL 1.1, 눈누), Overpass(SIL OFL 1.1), Stylish(SIL OFL 1.1), Varela Round(SIL OFL 1.1), Pretendard(길형진, SIL OFL 1.1). 웹은 npm 패키지(@fontsource, pretendard)와 `packages/ui/src/fonts/files`(카카오 작은글씨), 앱은 `apps/mobile/assets/fonts`(OFL 파일 포함). OG 이미지 생성에만 Exo 2·Cabin(OFL)을 씁니다
 - **디자인 레퍼런스**: [stanza27.com](https://stanza27.com/)(Luca Mattiuzzo) — 사용 허락을 받아 연출을 따랐고, 사이트의 코드·이미지·글꼴 파일·문구는 쓰지 않았습니다
 - 이용자 이름·이메일·대출 기록은 모두 가상 데이터입니다
-
-## 문서
-
-`AGENTS.md`(작업 규칙) · `CHANGELOG.md` · `docs/design.md` · `docs/offline.md`
