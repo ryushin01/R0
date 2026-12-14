@@ -1,8 +1,9 @@
 import { expect, test } from "@playwright/test";
 
+import { SEARCH_URL } from "../ports.ts";
 import { expectNoA11yViolations, freshStart, waitForBoot } from "./helpers.ts";
 
-const BASE = "http://localhost:4173";
+const BASE = SEARCH_URL;
 
 test.describe("도서관 내부 검색 웹(데모)", () => {
   test("첫 화면: 제목·검색칸·서가 장면과 데모 안내", async ({ page }) => {
@@ -57,6 +58,39 @@ test.describe("도서관 내부 검색 웹(데모)", () => {
   test("초성으로 찾는다", async ({ page }) => {
     await freshStart(page, `${BASE}/search?q=${encodeURIComponent("ㅊㅅㅈㅇㅈ")}`);
     await expect(page.getByRole("link", { name: "채식주의자" })).toBeVisible();
+  });
+
+  test("없는 쪽 번호로 들어오면 마지막 쪽으로 가는 링크를 준다", async ({ page }) => {
+    await freshStart(page, `${BASE}/search?page=999`);
+    await expect(page.getByText(/999쪽은 없습니다/)).toBeVisible();
+    await expect(page.getByText(/조건에 맞는 책이 없습니다/)).toHaveCount(0);
+    await page.getByRole("link", { name: "마지막 쪽으로 가기" }).click();
+    await expect(
+      page.getByRole("heading", { name: /검색 결과 \d+권 · (\d+)\/\1쪽/ }),
+    ).toBeVisible();
+  });
+
+  test("서가에 있는 책은 청구기호 쪽지만 인쇄된다", async ({ page }) => {
+    await freshStart(page, `${BASE}/search?available=1`);
+    await page.locator("section[aria-labelledby=result-title]").getByRole("link").first().click();
+    const button = page.getByRole("button", { name: "청구기호 쪽지 인쇄" });
+    await expect(button).toBeVisible();
+    const slip = page.getByRole("group", { name: "청구기호 쪽지" });
+    // 화면에서는 쪽지가 보이지 않는다.
+    await expect(slip).toBeHidden();
+    // 인쇄 창 대신 표시만 남게 해 두고(인쇄 창이 뜨면 테스트가 멈춤) 인쇄 매체로 바꿔 본다.
+    await page.evaluate(() => {
+      window.print = () => undefined;
+    });
+    await button.click();
+    await page.emulateMedia({ media: "print" });
+    await expect(slip).toBeVisible();
+    await expect(slip).toContainText("청구기호");
+    await expect(page.getByRole("heading", { level: 1 })).toBeHidden();
+    // 인쇄가 끝나면 표시가 지워져 평소의 페이지 인쇄로 돌아간다.
+    await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
+    await expect(slip).toBeHidden();
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   });
 
   test("RSS: /feed.xml이 앱 화면이 아니라 실제 RSS 2.0 문서이고 페이지가 자동으로 알린다", async ({

@@ -14,6 +14,7 @@ import { formatDate, useDocumentTitle } from "@/shared/lib";
 
 import * as s from "./book.css.ts";
 import { ReserveButton } from "./ReserveButton.tsx";
+import { ShelfSlip } from "./ShelfSlip.tsx";
 
 // Record<키, 값>: 상태마다 화면 문구를 하나씩 짝지은 표. 상태가 늘면 타입 검사가 빠진 문구를 알려 줍니다.
 const STATUS: Record<CopyStatus, string> = {
@@ -153,6 +154,8 @@ export function BookPage() {
               <strong>{onShelf.callNumber}</strong>를 찾아 대출 데스크로 가져오세요.
             </p>
           ) : null}
+          {/* 서가에 있을 때만: 찾아갈 청구기호·위치를 쪽지로 인쇄 */}
+          {onShelf ? <ShelfSlip book={b} copy={onShelf} /> : null}
           {/* 모두 대출 중일 때만 보이는 예약 버튼 */}
           <ReserveButton book={b} />
         </aside>
