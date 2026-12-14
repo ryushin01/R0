@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 
+import { ADMIN_URL, SEARCH_URL } from "../ports.ts";
 import {
   expectNoA11yViolations,
   expectNoHorizontalOverflow,
@@ -9,10 +10,10 @@ import {
 
 // 주소마다 새 브라우저 문맥에서 연다(데모 백엔드가 뜬 뒤 화면 전체를 잰다).
 for (const url of [
-  "http://localhost:4173/",
-  "http://localhost:4173/search?q=%ED%95%9C",
-  "http://localhost:4173/books/9788936433598",
-  "http://localhost:4174/login",
+  `${SEARCH_URL}/`,
+  `${SEARCH_URL}/search?q=%ED%95%9C`,
+  `${SEARCH_URL}/books/9788936433598`,
+  `${ADMIN_URL}/login`,
 ]) {
   test(`좁은 화면에서 옆으로 넘치지 않고 axe 위반이 없다: ${url}`, async ({ page }) => {
     await freshStart(page, url);
@@ -23,7 +24,7 @@ for (const url of [
 }
 
 // 어드민 로그인 뒤 화면: 좁은 화면에서 머리글(HUD 머리글·제목)이 화면 안에 다 보이고 다른 요소에 가리지 않는다.
-const ADMIN = "http://localhost:4174";
+const ADMIN = ADMIN_URL;
 for (const path of [
   "/",
   "/circulation",

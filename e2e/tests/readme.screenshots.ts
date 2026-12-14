@@ -1,14 +1,15 @@
 import { expect, type Page, test } from "@playwright/test";
 
+import { ADMIN_URL, APP_URL, SEARCH_URL } from "../ports.ts";
 import { freshStart, waitForBoot } from "./helpers.ts";
 
 // README 스크린샷(docs/screenshots)을 로컬 데모 빌드로 다시 찍는다: pnpm screenshots
 // 웹(검색·어드민) 8장은 1440×900 배율 1, 앱 4장은 390×844 배율 2(780×1688)다.
 // 앱은 Flutter 웹 빌드(apps/mobile/build/web)가 있을 때만 찍는다(없으면 건너뜀).
 // 표지 그림은 YES24에서 받으므로 네트워크가 없으면 생성 표지로 찍힌다.
-const SEARCH = "http://localhost:4173";
-const ADMIN = "http://localhost:4174";
-const APP = "http://localhost:4175";
+const SEARCH = SEARCH_URL;
+const ADMIN = ADMIN_URL;
+const APP = APP_URL;
 const OUT = new URL("../../docs/screenshots/", import.meta.url).pathname;
 
 // 화면 여러 개를 차례로 찍으므로 부하가 큰 기기에서도 넉넉하게 둔다.
