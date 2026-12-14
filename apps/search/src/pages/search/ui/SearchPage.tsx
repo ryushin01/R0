@@ -52,6 +52,17 @@ export function SearchPage() {
   const pages = query.data ? Math.max(1, Math.ceil(query.data.total / PAGE_SIZE)) : 1;
   // 쪽 이동 링크 주소: 다른 조건은 그대로 두고 쪽 번호만 바꿉니다.
   const pageHref = (page: number) => `?${writeState({ ...state, page }).toString()}`;
+  // 주소의 쪽 번호가 마지막 쪽을 넘은 경우(옛 링크, 손으로 고친 주소). 책이 없는 것이 아니므로 안내를 따로 합니다.
+  const beyondLast = Boolean(query.data && query.data.total > 0 && state.page > pages);
+  // 검색어 말고 걸린 조건이 있는지. 있으면 빈 결과에서 필터만 지우는 링크를 보입니다.
+  const filtered = Boolean(
+    state.kind ||
+    state.kdc.length ||
+    state.category ||
+    state.yearFrom ||
+    state.yearTo ||
+    state.available,
+  );
 
   return (
     <div className={s.page}>
@@ -80,7 +91,7 @@ export function SearchPage() {
               {query.isPending
                 ? "찾는 중…"
                 : query.data
-                  ? `${state.q ? `“${state.q}” ` : ""}검색 결과 ${query.data.total}권${pages > 1 ? ` · ${state.page}/${pages}쪽` : ""}`
+                  ? `${state.q ? `“${state.q}” ` : ""}검색 결과 ${query.data.total}권${pages > 1 && !beyondLast ? ` · ${state.page}/${pages}쪽` : ""}`
                   : "검색 결과"}
             </h2>
           </div>
@@ -90,10 +101,30 @@ export function SearchPage() {
               {errorMessage(query.error, "검색하지 못했습니다.")}
             </p>
           ) : null}
-          {query.data && query.data.items.length === 0 ? (
+          {beyondLast ? (
+            <div className={s.empty}>
+              <p>
+                {state.page}쪽은 없습니다. 결과는 {pages}쪽까지 있습니다.
+              </p>
+              <p>
+                <Link to={pageHref(pages)}>마지막 쪽으로 가기</Link>
+              </p>
+            </div>
+          ) : null}
+          {query.data && query.data.total === 0 ? (
             <div className={s.empty}>
               <p>조건에 맞는 책이 없습니다. 검색어를 줄이거나 필터를 지워 보세요.</p>
               <p>초성(예: ㅊㅅㅈㅇㅈ)이나 띄어쓰기 없이도 찾을 수 있습니다.</p>
+              {/* 필터가 걸려 있을 때만: 검색어는 그대로 두고 필터만 지운 주소로 갑니다. */}
+              {filtered ? (
+                <p>
+                  <Link
+                    to={state.q ? `?${new URLSearchParams({ q: state.q }).toString()}` : "/search"}
+                  >
+                    필터 지우고 다시 찾기
+                  </Link>
+                </p>
+              ) : null}
             </div>
           ) : null}
           <ul className={s.list}>
