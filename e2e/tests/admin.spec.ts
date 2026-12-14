@@ -78,6 +78,29 @@ test.describe("도서관 어드민 웹(데모)", () => {
     await expectNoA11yViolations(page);
   });
 
+  test("제목의 가운뎃점(·)이 폭을 가진 글자로 보인다", async ({ page }) => {
+    await enter(page);
+    await page.goto(`${BASE}/circulation`);
+    const heading = page.getByRole("heading", { level: 1, name: "대출·반납 데스크" });
+    await expect(heading).toBeVisible();
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
+    // Overpass의 가운뎃점은 폭이 0인 글리프라 "대출반납"으로 보였다. 글자 상자의 폭을 잰다.
+    const width = await heading.evaluate((element) => {
+      const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+      while (walker.nextNode()) {
+        const node = walker.currentNode;
+        const index = node.textContent?.indexOf("·") ?? -1;
+        if (index < 0) continue;
+        const range = document.createRange();
+        range.setStart(node, index);
+        range.setEnd(node, index + 1);
+        return range.getBoundingClientRect().width;
+      }
+      return -1;
+    });
+    expect(width).toBeGreaterThan(2);
+  });
+
   test("잘못된 등록번호는 칸 오류로 알린다", async ({ page }) => {
     await enter(page);
     await page.goto(`${BASE}/circulation`);

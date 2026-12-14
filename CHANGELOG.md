@@ -4,9 +4,18 @@
 
 ## [Unreleased]
 
+## [1.3.16] - 2026-12-14
+
 ### 수정
 
+- 어드민: 가운뎃점(·)이 보이지 않아 "대출·반납 데스크"가 "대출반납 데스크"로 보이던 것. Overpass의 가운뎃점은 폭이 0인 글리프이고 Stylish에는 이 글자가 없어, 이 글자만 Pretendard로 그리는 글꼴(`unicode-range: U+00B7`)을 목록 맨 앞에 둠. 글자 폭을 재는 E2E를 더하고 README 어드민 스크린샷 4장을 다시 찍음
+- 앱 정보 화면의 버전이 `pubspec.yaml`(1.3.15)과 달리 1.3.3으로 남아 `pnpm test`가 실패하던 것
+- CI: 문서·앱만 바뀐 PR에서 필수 검사 `check`가 통째로 건너뛰어 Prettier 형식과 버전 동기화 어긋남을 놓치던 것. 늘 돌리고, 웹이 바뀌지 않았으면 `pnpm check light`(형식·버전 동기화)만 봄. `--affected`로 돌 때도 버전 동기화 테스트는 따로 돌림
 - 앱 정보 화면의 버전이 `pubspec.yaml`(1.3.3)과 달리 1.3.2로 보이던 것. 둘이 어긋나면 버전 동기화 테스트가 실패하게 함
+
+### 추가
+
+- README 스크린샷 촬영 스크립트 `pnpm screenshots`(`e2e/tests/readme.screenshots.ts`): 로컬 데모 빌드로 웹 8장(1440×900)과 앱 4장(390×844 배율 2)을 `docs/screenshots`에 다시 찍음. `pnpm e2e`에는 끼지 않음
 
 ### 바뀜
 

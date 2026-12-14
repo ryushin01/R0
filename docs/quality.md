@@ -5,6 +5,7 @@ CI와 같은 검사를 `pnpm check`(`scripts/check.mjs`) 하나로 돌립니다.
 | 단계                    | 내용                                                                        | CI 작업             |
 | ----------------------- | --------------------------------------------------------------------------- | ------------------- |
 | `pnpm check static`     | 보안 감사·ESLint·Steiger·Prettier·tsc·Vitest 커버리지(기준선)와 커버리지 표 | `check`             |
+| `pnpm check light`      | Prettier·버전 동기화 테스트(웹 코드가 바뀌지 않은 PR)                       | `check`             |
 | `pnpm check build`      | 스토리 axe(오류면 실패)·빌드(`VITE_DEMO_MODE=1`)·번들 크기 예산             | `build`(컨테이너)   |
 | `pnpm check e2e`        | Playwright `web`·`web-mobile`·`offline`·`visual`·`visual-mobile`            | `e2e (1/3)`~`(3/3)` |
 | `pnpm check lighthouse` | Lighthouse CI(결과는 `.lighthouseci`에 파일로만)                            | `lighthouse`        |

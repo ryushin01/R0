@@ -1,5 +1,6 @@
 # 푸시·PR마다 검사한다. 각 작업은 로컬과 같은 `pnpm check <단계>`(scripts/check.mjs)를 부른다.
 # - 바뀐 경로로 작업을 고른다: 앱(apps/mobile)만 바뀌면 웹 작업을, 웹만 바뀌면 Flutter를 건너뛰고, Markdown만 바뀌면 모두 건너뛴다.
+#   단, 필수 검사 check는 늘 돌아 성공으로 끝나야 하므로, 웹이 바뀌지 않았으면 형식·버전 동기화(`pnpm check light`)만 본다.
 # - 캐시: pnpm 저장소·.turbo(로컬 캐시, 토큰이 필요한 원격 캐시는 쓰지 않음)·Vite·Storybook·Flutter pub.
 #   브라우저는 Playwright 공식 이미지(컨테이너)에 들어 있어 내려받지 않는다(시각 회귀 기준 이미지도 같은 환경).
 # - build 작업의 데모 빌드(dist)를 E2E·Lighthouse가 다시 쓴다. E2E는 세 조각으로 나눠 동시에 돈다.
@@ -45,7 +46,6 @@ jobs:
 
   check:
     needs: changes
-    if: needs.changes.outputs.web == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -64,9 +64,13 @@ jobs:
           restore-keys: turbo-check-
       - run: pnpm install --frozen-lockfile
       # PR에서는 바뀐 패키지와 그에 기대는 패키지만(turbo --affected)
-      - run: pnpm check static
+      - if: needs.changes.outputs.web == 'true'
+        run: pnpm check static
         env:
           CHECK_AFFECTED: ${{ github.event_name == 'pull_request' && '1' || '0' }}
+      # 문서·앱만 바뀌어도 Prettier 형식과 버전 동기화(앱 정보 화면·README 배지)는 본다.
+      - if: needs.changes.outputs.web != 'true'
+        run: pnpm check light
 
   build:
     needs: changes

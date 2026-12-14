@@ -45,6 +45,16 @@ export default defineConfig({
     { name: "mobile", testMatch: /mobile\.spec\.ts$/, use: { ...devices["Pixel 7"] } },
     { name: "visual", testMatch: /visual\.spec\.ts$/, use: { ...devices["Desktop Chrome"] } },
     { name: "visual-mobile", testMatch: /visual\.spec\.ts$/, use: { ...devices["Pixel 7"] } },
+    // README 스크린샷 촬영(pnpm screenshots). docs/screenshots를 덮어쓰므로 `pnpm e2e`에는 끼지 않게 따로 켠다.
+    ...(process.env.README_SCREENSHOTS
+      ? [
+          {
+            name: "screenshots",
+            testMatch: /readme\.screenshots\.ts$/,
+            use: { ...devices["Desktop Chrome"] },
+          },
+        ]
+      : []),
   ],
   webServer: [
     {
