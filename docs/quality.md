@@ -40,3 +40,4 @@ CI와 같은 검사를 `pnpm check`(`scripts/check.mjs`) 하나로 돌립니다.
 - 캐시: pnpm 저장소(setup-node), `.turbo`(로컬 캐시, 원격 캐시 토큰 없음), Vite·Storybook 캐시, Flutter SDK·pub. 브라우저는 Playwright 공식 이미지에 들어 있어 내려받지 않습니다
 - `concurrency`로 같은 브랜치의 이전 실행을 취소하고, 바뀐 경로로 작업을 고릅니다(앱만 바뀌면 웹 작업 생략, 웹만 바뀌면 Flutter 생략, Markdown만 바뀌면 모두 생략)
 - PR의 정적 검사는 `turbo --affected`, build 작업의 데모 빌드(`dist`)를 E2E(`E2E_PREBUILT=1`)·Lighthouse가 다시 쓰고, E2E는 세 조각(`--shard`, CI 작업자 3)으로 동시에 돕니다
+- E2E가 띄우는 로컬 서버 포트(검색 4173·어드민 4174·앱 4175·대체 빌드 4183·보안 헤더 4190·Storybook 4192)는 `e2e/ports.ts` 한곳에 있고, 다른 작업과 겹치면 `E2E_PORT_BASE`로 통째로 옮깁니다(예: `E2E_PORT_BASE=4120 pnpm e2e` → 4120·4121·4122·4130·4137·4139). Lighthouse(`lighthouserc.json`)는 4173·4174 그대로입니다
