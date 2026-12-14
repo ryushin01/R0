@@ -1,10 +1,12 @@
 import { expect, test } from "@playwright/test";
 
+import { APP_URL } from "../ports.ts";
+
 // Flutter 웹 빌드(apps/mobile/build/web, 데모)를 휴대폰 크기로 연다. 빌드가 없으면 건너뛴다.
-const BASE = "http://localhost:4175/R0/";
+const BASE = `${APP_URL}/R0/`;
 
 test.beforeEach(async ({ request, context }) => {
-  const health = await request.get("http://localhost:4175/health");
+  const health = await request.get(`${APP_URL}/health`);
   test.skip(
     (await health.text()) !== "ok",
     "Flutter 웹 빌드가 없습니다(flutter build web --base-href /R0/ --dart-define=R0_DEMO=true).",

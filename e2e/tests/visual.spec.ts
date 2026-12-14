@@ -1,6 +1,7 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import * as z from "zod/mini";
 
+import { ADMIN_URL, SEARCH_URL, STORYBOOK_URL } from "../ports.ts";
 import { freshStart, waitForBoot } from "./helpers.ts";
 
 // 시각 회귀: 검색 웹·어드민 주요 화면(데스크톱·모바일)과 Storybook 스토리를 기준 이미지와 비교한다.
@@ -8,9 +9,9 @@ import { freshStart, waitForBoot } from "./helpers.ts";
 // 글꼴 렌더링이 OS마다 달라 macOS·Windows에서는 건너뛴다(pnpm visual:docker로 같은 환경에서 돌림).
 test.skip(process.platform !== "linux", "기준 이미지는 Linux에서 만듭니다(pnpm visual:docker).");
 
-const SEARCH = "http://localhost:4173";
-const ADMIN = "http://localhost:4174";
-const STORYBOOK = "http://localhost:4192";
+const SEARCH = SEARCH_URL;
+const ADMIN = ADMIN_URL;
+const STORYBOOK = STORYBOOK_URL;
 
 test.use({ reducedMotion: "reduce", colorScheme: "dark" });
 

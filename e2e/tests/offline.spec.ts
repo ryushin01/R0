@@ -1,11 +1,12 @@
 import { expect, type Page, test } from "@playwright/test";
 
+import { ADMIN_URL, FALLBACK_URL, HEADERS_URL, SEARCH_URL } from "../ports.ts";
 import { expectNoA11yViolations, freshStart, waitForBoot } from "./helpers.ts";
 
 // 바깥 네트워크를 모두 막는다(localhost만 허용). 글꼴·데이터·표지가 모두 저장소 안에서 와야 한다.
 // 표지 그림(YES24 이미지)은 요청은 나가지만 막히므로, 책마다 다른 생성 표지로 대신해야 한다.
-const SEARCH = "http://localhost:4173";
-const ADMIN = "http://localhost:4174";
+const SEARCH = SEARCH_URL;
+const ADMIN = ADMIN_URL;
 
 let external: string[] = [];
 
@@ -51,7 +52,7 @@ async function expectGeneratedCovers(page: Page, min: number) {
 
 test.describe("검색 웹(오프라인)", () => {
   test("서버에 닿지 않으면 브라우저 안 데이터로 대신하고 안내한다", async ({ page }) => {
-    await freshStart(page, "http://localhost:4183/search?q=%ED%95%9C%EA%B0%95");
+    await freshStart(page, `${FALLBACK_URL}/search?q=%ED%95%9C%EA%B0%95`);
     await expect(
       page.getByRole("status").filter({ hasText: "오프라인 데이터로 표시 중" }),
     ).toBeVisible({ timeout: 20_000 });
@@ -144,7 +145,7 @@ test.describe("검색 웹(오프라인)", () => {
   });
 
   test("배포와 같은 보안 헤더(CSP)로 띄운 빌드도 바깥 없이 생성 표지로 뜬다", async ({ page }) => {
-    await freshStart(page, "http://localhost:4190/search?q=%ED%95%9C%EA%B0%95");
+    await freshStart(page, `${HEADERS_URL}/search?q=%ED%95%9C%EA%B0%95`);
     await expectFilled(page);
     await expect(page.getByRole("heading", { name: /검색 결과 \d+권/ })).toBeVisible();
     await expectGeneratedCovers(page, 1);

@@ -1,7 +1,17 @@
 import { defineConfig, devices } from "@playwright/test";
 
+import {
+  ADMIN_URL,
+  APP_URL,
+  FALLBACK_URL,
+  HEADERS_URL,
+  PORTS,
+  SEARCH_URL,
+  STORYBOOK_URL,
+} from "./ports.ts";
+
 // 데모 빌드(검색 4173·어드민 4174), 서버에 닿지 않는 대체 빌드(검색 4183), Flutter 웹(4175, 있으면),
-// Storybook 정적 빌드(4192, 있으면)를 띄운다.
+// Storybook 정적 빌드(4192, 있으면)를 띄운다. 포트는 E2E_PORT_BASE로 옮길 수 있다(ports.ts).
 // E2E_PREBUILT=1이면 데모 빌드를 새로 만들지 않고 `pnpm build`(VITE_DEMO_MODE=1)의 dist를 그대로 쓴다(CI의 build 작업 결과).
 const root = new URL("..", import.meta.url).pathname;
 const flutterWeb = `${root}apps/mobile/build/web`;
@@ -58,16 +68,16 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: demoServer("search", 4173),
-      url: "http://localhost:4173",
+      command: demoServer("search", PORTS.search),
+      url: SEARCH_URL,
       env: { VITE_DEMO_MODE: "1" },
       reuseExistingServer: !process.env.CI,
       timeout: 180_000,
       cwd: root,
     },
     {
-      command: demoServer("admin", 4174),
-      url: "http://localhost:4174",
+      command: demoServer("admin", PORTS.admin),
+      url: ADMIN_URL,
       env: { VITE_DEMO_MODE: "1" },
       reuseExistingServer: !process.env.CI,
       timeout: 180_000,
@@ -75,9 +85,8 @@ export default defineConfig({
     },
     {
       // 서버 주소가 있지만 닿지 않는 빌드: 짧은 시간 뒤 브라우저 안 데이터로 대신해야 한다.
-      command:
-        "pnpm --filter @r0/search exec vite build --outDir dist-fallback && pnpm --filter @r0/search exec vite preview --outDir dist-fallback --port 4183 --strictPort",
-      url: "http://localhost:4183",
+      command: `pnpm --filter @r0/search exec vite build --outDir dist-fallback && pnpm --filter @r0/search exec vite preview --outDir dist-fallback --port ${String(PORTS.fallback)} --strictPort`,
+      url: FALLBACK_URL,
       env: { VITE_DEMO_MODE: "", VITE_API_URL: "http://127.0.0.1:9" },
       reuseExistingServer: !process.env.CI,
       timeout: 180_000,
@@ -85,22 +94,22 @@ export default defineConfig({
     },
     {
       // 검색 웹 데모 빌드를 public/_headers의 보안 헤더(CSP)와 함께 띄운다.
-      command: `node ${root}e2e/serve-static.mjs ${root}apps/search/${demoOut} 4190 ${root}apps/search/public/_headers`,
-      url: "http://localhost:4190/health",
+      command: `node ${root}e2e/serve-static.mjs ${root}apps/search/${demoOut} ${String(PORTS.headers)} ${root}apps/search/public/_headers`,
+      url: `${HEADERS_URL}/health`,
       reuseExistingServer: !process.env.CI,
       timeout: 200_000,
     },
     {
       // Flutter 웹 빌드(apps/mobile/build/web)를 정적으로 띄운다. 없으면 mobile 테스트가 건너뛴다.
-      command: `node ${root}e2e/serve-static.mjs ${flutterWeb} 4175`,
-      url: "http://localhost:4175/health",
+      command: `node ${root}e2e/serve-static.mjs ${flutterWeb} ${String(PORTS.app)}`,
+      url: `${APP_URL}/health`,
       reuseExistingServer: !process.env.CI,
       timeout: 30_000,
     },
     {
       // Storybook 정적 빌드(시각 회귀). 없으면 스토리 비교를 건너뛴다.
-      command: `node ${root}e2e/serve-static.mjs ${storybook} 4192`,
-      url: "http://localhost:4192/health",
+      command: `node ${root}e2e/serve-static.mjs ${storybook} ${String(PORTS.storybook)}`,
+      url: `${STORYBOOK_URL}/health`,
       reuseExistingServer: !process.env.CI,
       timeout: 30_000,
     },

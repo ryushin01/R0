@@ -1,8 +1,9 @@
 import { expect, type Page, test } from "@playwright/test";
 
+import { ADMIN_URL } from "../ports.ts";
 import { expectNoA11yViolations, freshStart, waitForBoot } from "./helpers.ts";
 
-const BASE = "http://localhost:4174";
+const BASE = ADMIN_URL;
 
 async function enter(page: Page) {
   await freshStart(page, `${BASE}/login`);

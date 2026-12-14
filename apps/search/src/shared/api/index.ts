@@ -1,9 +1,6 @@
 // [파일 설명] shared/api 공개 창구. API·세션 훅은 @r0/web-kit에서 가져오고, 이 앱이 쓰는 데이터 캐시 키(쿼리 키)를 한곳에 모읍니다.
 // 화면 코드가 @r0/web-kit을 직접 알지 않고 "@/shared/api"만 쓰게 하는 창구 역할입니다.
 export {
-  ApiError,
-  type Backend,
-  BackendProvider,
   BackendStatus,
   errorMessage,
   useApi,
