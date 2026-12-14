@@ -1,6 +1,6 @@
 // [파일 설명] 백엔드(API·세션·연결 정보)를 React 화면에 나눠 주는 Context와 훅, 데모·오프라인 안내 띠
 import { HudButton, StatusBanner } from "@r0/ui";
-import { createContext, type ReactNode, useContext, useState } from "react";
+import { createContext, type ReactNode, use, useState } from "react";
 
 import type { Api } from "./api.ts";
 import type { BackendInfo } from "./backend.ts";
@@ -20,7 +20,7 @@ export function BackendProvider({ value, children }: { value: Backend; children:
 }
 
 export function useBackend(): Backend {
-  const value = useContext(BackendContext);
+  const value = use(BackendContext);
   // Provider 밖에서 부르는 실수를 바로 알 수 있게 오류를 던집니다.
   if (!value) throw new Error("BackendProvider 안에서만 쓸 수 있습니다.");
   return value;

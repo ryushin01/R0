@@ -3,7 +3,7 @@
 import { useDocumentTitle as useTitle } from "@r0/web-kit";
 
 // 가져와서 바로 다시 내보내기(re-export). 화면 코드는 "@/shared/lib"만 알면 됩니다.
-export { dueLabel, formatDate, formatShortDate, pad } from "@r0/web-kit";
+export { dueLabel, formatDate, pad } from "@r0/web-kit";
 
 // 훅(use로 시작하는 함수)은 다른 훅을 부를 수 있습니다. 여기서는 사이트 이름만 정해 넘깁니다.
 export function useDocumentTitle(title: string) {

@@ -6,7 +6,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import {
   createContext,
   type ReactNode,
-  useContext,
+  use,
   useEffect,
   useEffectEvent,
   useMemo,
@@ -84,7 +84,7 @@ export function RealtimeProvider({
 
 // 실시간 연결을 꺼내 쓰는 훅. Provider 밖에서 부르면 실수를 바로 알 수 있게 오류를 던집니다.
 export function useRealtime(): Realtime {
-  const value = useContext(RealtimeContext);
+  const value = use(RealtimeContext);
   if (!value) throw new Error("RealtimeProvider 안에서만 쓸 수 있습니다.");
   return value;
 }
