@@ -13,3 +13,5 @@ overrides:
   "cross-spawn@>=7 <7.1.0": ^7.1.0
   "glob@>=13.0.5 <14.0.6": ^14.0.6
   "minimatch@>=7 <11.0.10": ^11.0.10
+  # css-what 8.1.0 미만: 선택자 파서 보안 경고(6.x 패치판 없음). @vanilla-extract/css가 빌드 때 parse()만 씀
+  "css-what@<8.1.0": ^8.1.0

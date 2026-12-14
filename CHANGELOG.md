@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-14
+
+### 수정
+
+- 보안: 간접 의존성 `css-what`을 6.2.2에서 8.1.0으로 올림(Dependabot 경고 3건, 선택자 파서). 6.x에는 패치판이 없어 `pnpm-workspace.yaml`의 `overrides`로 고정함. `@vanilla-extract/css`가 빌드할 때 선택자를 확인하는 `parse()`에만 쓰여 앱 묶음에는 들어가지 않음
+
 ## [1.4.0] - 2026-12-14
 
 ### 추가
