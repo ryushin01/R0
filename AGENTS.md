@@ -65,7 +65,7 @@ R0(Read Zero)는 도서관 장서 관리 서비스입니다. 자세한 내용은
 ## 6. Git·PR
 
 - GitHub Flow. `main`에 직접 커밋·푸시하지 않고 `feat/…` 등 브랜치 → PR → 검사 통과 → squash 병합
-- 커밋: Conventional Commits `<타입>: <한국어 요약>`. 작성자 `ryushin0 <141554987+ryushin01@users.noreply.github.com>`, 백엔드가 있는 저장소라 본문 끝에 `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` 한 줄만 넣습니다. GitHub Actions가 커밋하면 작성자를 ryushin01로, Dependabot PR은 같은 변경을 ryushin01 커밋으로 다시 만듭니다
+- 커밋: Conventional Commits `<타입>: <한국어 요약>`. 작성자 `ryushin0 <141554987+ryushin01@users.noreply.github.com>`, 백엔드가 있는 저장소라 본문 끝에 `Co-Authored-By: <실제로 작업한 모델> <noreply@anthropic.com>`(모델 이름은 고정하지 않고 그 커밋을 만든 모델로 적음, 예: `Claude Fable 5.2`) 한 줄만 넣습니다. GitHub Actions가 커밋하면 작성자를 ryushin01로, Dependabot PR은 같은 변경을 ryushin01 커밋으로 다시 만듭니다
 - 버전: SemVer. 변경은 `CHANGELOG.md`의 `[Unreleased]`(추가·바뀜·수정·제거)에 모았다가 릴리스 PR에서 버전을 붙입니다. 버전을 올린 PR 제목만 `(x.y.z)`를 붙입니다
 
 ## 7. 배포·릴리스
