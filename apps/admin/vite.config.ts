@@ -11,7 +11,14 @@ export default defineConfig({
   // PGlite는 wasm·데이터 파일을 직접 불러오므로 미리 묶지 않는다.
   optimizeDeps: { exclude: ["@electric-sql/pglite"] },
   worker: { format: "es" },
-  build: { target: "es2023", sourcemap: false, chunkSizeWarningLimit: 1200 },
+  build: {
+    target: "es2023",
+    sourcemap: false,
+    chunkSizeWarningLimit: 1200,
+    // Rolldown 1.4(Vite 8.4)의 중복 동적 로드 피하기가 지연 로딩하던 antd 공용 조각을 첫 화면 index에 합쳐
+    // 첫 화면 JS가 40 kB → 225 kB(brotli)로 커지므로 끈다. 공용 조각 합치기(mergeCommonChunks)는 그대로 둔다.
+    rolldownOptions: { experimental: { chunkOptimization: { avoidRedundantChunkLoads: false } } },
+  },
   server: { port: 5174 },
   preview: { port: 5174 },
   test: {
