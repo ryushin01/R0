@@ -21,9 +21,12 @@ const storybook = prebuilt
   ? `${root}apps/search/dist/storybook`
   : `${root}packages/ui/storybook-static`;
 
+// Vite 8.4부터 한 앱의 preview 서버를 하나만 띄우게 막으므로(command-lock), 검색 웹을 데모·대체 빌드 두 벌로 띄우려고 끈다.
+const previewFlags = "--strictPort --bypass-lock";
+
 /** 데모 빌드를 만들고(미리 만든 것이 없으면) 미리보기 서버로 띄우는 명령 */
 function demoServer(app: "search" | "admin", port: number) {
-  const preview = `pnpm --filter @r0/${app} exec vite preview --outDir ${demoOut} --port ${port} --strictPort`;
+  const preview = `pnpm --filter @r0/${app} exec vite preview --outDir ${demoOut} --port ${port} ${previewFlags}`;
   return prebuilt
     ? preview
     : `pnpm --filter @r0/${app} exec vite build --outDir ${demoOut} && ${preview}`;
@@ -85,7 +88,7 @@ export default defineConfig({
     },
     {
       // 서버 주소가 있지만 닿지 않는 빌드: 짧은 시간 뒤 브라우저 안 데이터로 대신해야 한다.
-      command: `pnpm --filter @r0/search exec vite build --outDir dist-fallback && pnpm --filter @r0/search exec vite preview --outDir dist-fallback --port ${String(PORTS.fallback)} --strictPort`,
+      command: `pnpm --filter @r0/search exec vite build --outDir dist-fallback && pnpm --filter @r0/search exec vite preview --outDir dist-fallback --port ${String(PORTS.fallback)} ${previewFlags}`,
       url: FALLBACK_URL,
       env: { VITE_DEMO_MODE: "", VITE_API_URL: "http://127.0.0.1:9" },
       reuseExistingServer: !process.env.CI,
