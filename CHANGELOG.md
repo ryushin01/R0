@@ -4,6 +4,19 @@
 
 ## [Unreleased]
 
+## [1.4.2] - 2026-12-15
+
+### 바뀜
+
+- 의존성: Dependabot 마이너·패치 묶음 42건(#48)을 ryushin01 커밋으로 다시 만들어 넣음. vite 8.4.2, vitest·@vitest/* 5.1.2, storybook·@storybook/* 10.6.10, @playwright/test·playwright 1.66.0, @electric-sql/pglite 0.6.3, @sentry/react 11.26.0, typescript-eslint 8.75.0, antd 6.7.3, react-router 8.5.4 등
+- CI: Playwright 공식 이미지를 1.66.0으로 맞춤(#48은 1.65.1 이미지 안에서 1.66.0 브라우저를 찾지 못해 실패)
+
+### 수정
+
+- 어드민 첫 화면: Vite 8.4(Rolldown 1.4)의 중복 동적 로드 피하기가 지연 로딩하던 antd 공용 조각을 첫 화면에 합쳐 첫 화면 JS가 40 kB → 225 kB(brotli)로 커지던 것을 그 최적화만 꺼서 31.8 kB로 되돌림(`apps/admin/vite.config.ts`)
+- E2E: Vite 8.4의 preview 잠금(한 앱에 preview 하나) 때문에 검색 웹 데모·대체 빌드 서버가 함께 뜨지 않던 것을 `--bypass-lock`으로 고침
+- 단위 테스트: jsdom 31.3.0에서 Vitest 5.1.2가 Blob을 읽지 못해 업로드 요청 테스트가 실패하므로 잠금 파일의 jsdom을 #48과 같은 31.2.0으로 맞춤
+
 ## [1.4.1] - 2026-12-14
 
 ### 수정
