@@ -259,7 +259,7 @@ importers:
         version: 9.39.5(supports-color@7.2.0)
       jsdom:
         specifier: ^31.2.0
-        version: 31.3.0
+        version: 31.2.0
       size-limit:
         specifier: ^14.3.0
         version: 14.3.0
@@ -274,7 +274,7 @@ importers:
         version: 8.4.2(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1)
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.3.0)(msw@3.0.10(@types/node@24.19.2)(supports-color@7.2.0)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1)))(vite@8.4.2(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1))
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.2.0)(msw@3.0.10(@types/node@24.19.2)(supports-color@7.2.0)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1)))(vite@8.4.2(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1))
 
   apps/api:
     dependencies:
@@ -362,7 +362,7 @@ importers:
         version: 6.0.3
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.3.0)(msw@3.0.10(@types/node@24.19.2)(supports-color@7.2.0)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1)))(vite@8.4.2(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1))
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.2.0)(msw@3.0.10(@types/node@24.19.2)(supports-color@7.2.0)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1)))(vite@8.4.2(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1))
 
   apps/search:
     dependencies:
@@ -435,7 +435,7 @@ importers:
         version: 9.39.5(supports-color@7.2.0)
       jsdom:
         specifier: ^31.2.0
-        version: 31.3.0
+        version: 31.2.0
       size-limit:
         specifier: ^14.3.0
         version: 14.3.0
@@ -450,7 +450,7 @@ importers:
         version: 8.4.2(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1)
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.3.0)(msw@3.0.10(@types/node@24.19.2)(supports-color@7.2.0)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1)))(vite@8.4.2(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1))
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.2.0)(msw@3.0.10(@types/node@24.19.2)(supports-color@7.2.0)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1)))(vite@8.4.2(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1))
 
   e2e:
     devDependencies:
@@ -536,7 +536,7 @@ importers:
         version: 6.0.3
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.3.0)(msw@3.0.10(@types/node@24.19.2)(supports-color@7.2.0)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1)))(vite@8.4.2(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1))
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.2.0)(msw@3.0.10(@types/node@24.19.2)(supports-color@7.2.0)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1)))(vite@8.4.2(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1))
 
   packages/demo:
     dependencies:
@@ -589,7 +589,7 @@ importers:
         version: 6.0.3
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.3.0)(msw@3.0.10(@types/node@24.19.2)(supports-color@7.2.0)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1)))(vite@8.4.2(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1))
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.2.0)(msw@3.0.10(@types/node@24.19.2)(supports-color@7.2.0)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1)))(vite@8.4.2(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1))
 
   packages/ui:
     dependencies:
@@ -674,7 +674,7 @@ importers:
         version: 9.39.5(supports-color@7.2.0)
       jsdom:
         specifier: ^31.2.0
-        version: 31.3.0
+        version: 31.2.0
       playwright:
         specifier: ^1.66.0
         version: 1.66.0
@@ -698,7 +698,7 @@ importers:
         version: 8.4.2(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1)
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.3.0)(msw@3.0.10(@types/node@24.19.2)(supports-color@7.2.0)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1)))(vite@8.4.2(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1))
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.2.0)(msw@3.0.10(@types/node@24.19.2)(supports-color@7.2.0)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1)))(vite@8.4.2(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1))
 
   packages/web-kit:
     dependencies:
@@ -741,7 +741,7 @@ importers:
         version: 9.39.5(supports-color@7.2.0)
       jsdom:
         specifier: ^31.2.0
-        version: 31.3.0
+        version: 31.2.0
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -756,7 +756,7 @@ importers:
         version: 8.4.2(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1)
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.3.0)(msw@3.0.10(@types/node@24.19.2)(supports-color@7.2.0)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1)))(vite@8.4.2(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1))
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.2.0)(msw@3.0.10(@types/node@24.19.2)(supports-color@7.2.0)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1)))(vite@8.4.2(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1))
 
 packages:
 
@@ -3013,9 +3013,6 @@ packages:
   char-spinner@1.0.1:
     resolution: {integrity: sha512-acv43vqJ0+N0rD+Uw3pDHSxP30FHrywu2NO6/wBaHChJIizpDeBUd6NjqhNhy9LGaEAhZAXn46QzmlAvIWd16g==}
 
-  character-entities@2.0.2:
-    resolution: {integrity: sha512-shx7oQ0Awen/BRIdkjkvz54PnEEI/EjwXDSIZp86/KKdbafHh1Df/RYGBhn4hbe2+uKC9FnT5UCEdyPz3ai9hQ==}
-
   chardet@2.2.0:
     resolution: {integrity: sha512-rddelWYNPRrXq6PtNEN2S3f6t9ILzvqaN5pVgi4kqt9jHQaXIial9PznB5iSPVlQSLNaaH22ItWz3EJtQ10+OA==}
 
@@ -4052,8 +4049,8 @@ packages:
     resolution: {integrity: sha512-paNr4LFIFPjeeSmwNYdrb8FafLLG/Cr2Af3GjbsHJ5CxIjH4r0c2emlmRdAtpPAieP1gRVzk6buBbVP5gBMGAg==}
     hasBin: true
 
-  jsdom@31.3.0:
-    resolution: {integrity: sha512-hyf2HAV7ephSEDFJmJDEgNqPb303dTULcAgSJWnbNMzSd1Rcaj/CNZ6NUKnA3b59WvlMnq4jufTJ1x9TNY1fmQ==}
+  jsdom@31.2.0:
+    resolution: {integrity: sha512-caXr7Roz//+6iDEMOs+qZr0Fs9CPMx2AErFoDQmmGA14mM4iefbbcikeY5odc8OtlqLaObaB/5P1nlgNzkh9RA==}
     engines: {node: ^22.22.2 || ^24.15.0 || >=26.0.0}
     peerDependencies:
       '@napi-rs/canvas': ^1.0.13
@@ -5233,9 +5230,6 @@ packages:
   tinyspy@4.0.6:
     resolution: {integrity: sha512-u8KszXvGfU68hVcZpRHKG28T0krMuv2G5nDhiHaMLen/gIuFEgIJhaJuO69qjnXg5paSrbPMFfx3brNuN8eVSg==}
     engines: {node: '>=14.0.0'}
-
-  tldts-core@7.5.5:
-    resolution: {integrity: sha512-rEJz/8cJFY/bdF354gl14yxavbrIbvM+FcbkYVQ6CSCMQTJdUFUIm39TTWSiGPvcpQh7/F6qHrD3SkwwdgtDCw==}
 
   tldts-core@7.6.8:
     resolution: {integrity: sha512-CChhaCa8RBvOIB7nSEntIWHyh9OBUr0ZrrBEDRhBf8BqCeXqzZcDQMEArtwdMRPrgWNXNMburI7RbkPnrcaKQg==}
@@ -7271,7 +7265,7 @@ snapshots:
     optionalDependencies:
       '@vitest/browser': 5.1.2(msw@3.0.10(@types/node@24.19.2)(supports-color@7.2.0)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1)))(vite@8.4.2(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1))(vitest@5.1.2)
       '@vitest/browser-playwright': 5.1.2(msw@3.0.10(@types/node@24.19.2)(supports-color@7.2.0)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1)))(playwright@1.66.0)(vite@8.4.2(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1))(vitest@5.1.2)
-      vitest: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.3.0)(msw@3.0.10(@types/node@24.19.2)(supports-color@7.2.0)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1)))(vite@8.4.2(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1))
+      vitest: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.2.0)(msw@3.0.10(@types/node@24.19.2)(supports-color@7.2.0)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1)))(vite@8.4.2(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1))
     transitivePeerDependencies:
       - react
 
@@ -7374,7 +7368,7 @@ snapshots:
       picocolors: 1.1.1
       redent: 3.0.0
     optionalDependencies:
-      vitest: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.3.0)(msw@3.0.10(@types/node@24.19.2)(supports-color@7.2.0)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1)))(vite@8.4.2(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1))
+      vitest: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.2.0)(msw@3.0.10(@types/node@24.19.2)(supports-color@7.2.0)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1)))(vite@8.4.2(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1))
 
   '@testing-library/react@16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
@@ -7686,7 +7680,7 @@ snapshots:
       '@vitest/mocker': 5.1.2(msw@3.0.10(@types/node@24.19.2)(supports-color@7.2.0)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1)))(vite@8.4.2(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1))
       playwright: 1.66.0
       tinyrainbow: 3.2.0
-      vitest: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.3.0)(msw@3.0.10(@types/node@24.19.2)(supports-color@7.2.0)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1)))(vite@8.4.2(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1))
+      vitest: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.2.0)(msw@3.0.10(@types/node@24.19.2)(supports-color@7.2.0)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1)))(vite@8.4.2(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1))
     transitivePeerDependencies:
       - bufferutil
       - msw
@@ -7703,7 +7697,7 @@ snapshots:
       pngjs: 7.0.0
       sirv: 3.0.2
       tinyrainbow: 3.2.0
-      vitest: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.3.0)(msw@3.0.10(@types/node@24.19.2)(supports-color@7.2.0)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1)))(vite@8.4.2(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1))
+      vitest: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.2.0)(msw@3.0.10(@types/node@24.19.2)(supports-color@7.2.0)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1)))(vite@8.4.2(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1))
       ws: 8.23.0
     transitivePeerDependencies:
       - bufferutil
@@ -7721,7 +7715,7 @@ snapshots:
       obug: 3.0.0
       std-env: 4.3.0
       tinyrainbow: 3.2.0
-      vitest: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.3.0)(msw@3.0.10(@types/node@24.19.2)(supports-color@7.2.0)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1)))(vite@8.4.2(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1))
+      vitest: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.2.0)(msw@3.0.10(@types/node@24.19.2)(supports-color@7.2.0)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1)))(vite@8.4.2(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1))
     optionalDependencies:
       '@vitest/browser': 5.1.2(msw@3.0.10(@types/node@24.19.2)(supports-color@7.2.0)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1)))(vite@8.4.2(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1))(vitest@5.1.2)
 
@@ -7771,7 +7765,7 @@ snapshots:
       pathe: 2.0.3
       sirv: 3.0.2
       tinyrainbow: 3.2.0
-      vitest: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.3.0)(msw@3.0.10(@types/node@24.19.2)(supports-color@7.2.0)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1)))(vite@8.4.2(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1))
+      vitest: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.2.0)(msw@3.0.10(@types/node@24.19.2)(supports-color@7.2.0)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1)))(vite@8.4.2(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1))
 
   '@vitest/utils@3.2.4':
     dependencies:
@@ -8136,8 +8130,6 @@ snapshots:
       supports-color: 7.2.0
 
   char-spinner@1.0.1: {}
-
-  character-entities@2.0.2: {}
 
   chardet@2.2.0: {}
 
@@ -9301,12 +9293,11 @@ snapshots:
     dependencies:
       argparse: 3.0.4
 
-  jsdom@31.3.0:
+  jsdom@31.2.0:
     dependencies:
       '@exodus/bytes': 1.16.0
       bcp-47: 3.0.1
       bcp-47-match: 3.0.0
-      character-entities: 2.0.2
       data-urls: 8.0.0
       decimal.js: 10.6.0
       html-encoding-sniffer: 7.0.0
@@ -10576,8 +10567,6 @@ snapshots:
 
   tinyspy@4.0.6: {}
 
-  tldts-core@7.5.5: {}
-
   tldts-core@7.6.8: {}
 
   tldts-icann@7.6.8:
@@ -10586,7 +10575,7 @@ snapshots:
 
   tldts@7.5.5:
     dependencies:
-      tldts-core: 7.5.5
+      tldts-core: 7.6.8
 
   to-regex-range@5.0.1:
     dependencies:
@@ -10785,7 +10774,7 @@ snapshots:
       napi-windows-process-start-time: 0.1.0
       yaml: 2.9.1
 
-  vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.3.0)(msw@3.0.10(@types/node@24.19.2)(supports-color@7.2.0)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1)))(vite@8.4.2(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1)):
+  vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.2.0)(msw@3.0.10(@types/node@24.19.2)(supports-color@7.2.0)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1)))(vite@8.4.2(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1)):
     dependencies:
       '@types/chai': 5.2.3
       '@vitest/mocker': 5.1.2(msw@3.0.10(@types/node@24.19.2)(supports-color@7.2.0)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1)))(vite@8.4.2(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1))
@@ -10807,7 +10796,7 @@ snapshots:
       '@vitest/browser-playwright': 5.1.2(msw@3.0.10(@types/node@24.19.2)(supports-color@7.2.0)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1)))(playwright@1.66.0)(vite@8.4.2(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1))(vitest@5.1.2)
       '@vitest/coverage-v8': 5.1.2(@vitest/browser@5.1.2)(vitest@5.1.2)
       '@vitest/ui': 5.1.2(vitest@5.1.2)
-      jsdom: 31.3.0
+      jsdom: 31.2.0
     transitivePeerDependencies:
       - msw
 
