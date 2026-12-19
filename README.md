@@ -136,7 +136,7 @@ docs/          문서와 스크린샷
 
 ## 문서
 
-`AGENTS.md`(작업 규칙) · `CHANGELOG.md` · `docs/design.md` · `docs/offline.md`
+`docs/design.md` · `docs/offline.md` · `CHANGELOG.md` · `AGENTS.md`(작업 규칙)
 
 ## 웹 폰트
 
