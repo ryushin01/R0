@@ -6,6 +6,7 @@ import '../../app/theme.dart';
 import '../../controllers/feed_controller.dart';
 import '../format.dart';
 import '../widgets/hud.dart';
+import '../widgets/refreshable.dart';
 import '../widgets/starfield.dart';
 import 'book_page.dart';
 
@@ -18,17 +19,30 @@ class FeedPage extends StatelessWidget {
     final c = Get.find<FeedController>();
     return Starfield(
       // 아래로 당기면 새로 불러옵니다.
-      child: RefreshIndicator(
+      child: Refreshable(
         onRefresh: c.load,
-        child: Obx(() {
+        error: () => c.error.value,
+        builder: (context, refresh) => Obx(() {
           if (c.loading.value && c.items.isEmpty) {
             // 불러오는 중 안내를 스크린리더가 읽게 합니다.
             return Center(child: Semantics(liveRegion: true, child: const Text('소식을 불러오는 중')));
           }
           return ListView(
+            // 소식이 적어 화면을 채우지 못해도 당길 수 있게 합니다.
+            physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(20, 28, 20, 40),
             children: [
-              const WideTitle('Feed', size: 22),
+              // 제목은 가운데 그대로 두고, 오른쪽 끝에 당김과 같은 일을 하는 버튼을 겹쳐 둡니다.
+              Stack(
+                alignment: Alignment.center,
+                children: [
+                  const WideTitle('Feed', size: 22),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: RefreshButton(onPressed: refresh),
+                  ),
+                ],
+              ),
               const SizedBox(height: 8),
               const Text(
                 '도서관 소식',

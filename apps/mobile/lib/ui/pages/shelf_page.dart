@@ -6,6 +6,7 @@ import '../../app/theme.dart';
 import '../../controllers/shelf_controller.dart';
 import '../format.dart';
 import '../widgets/hud.dart';
+import '../widgets/refreshable.dart';
 import '../widgets/starfield.dart';
 import 'book_page.dart';
 
@@ -18,16 +19,28 @@ class ShelfPage extends StatelessWidget {
     final c = Get.find<ShelfController>();
     return Starfield(
       horizon: false,
-      child: RefreshIndicator(
+      child: Refreshable(
         onRefresh: c.load,
-        child: Obx(() {
+        builder: (context, refresh) => Obx(() {
           // 반납 전 대출과 지난 대출로 나눕니다.
           final active = c.loans.where((l) => l.active).toList();
           final history = c.loans.where((l) => !l.active).toList();
           return ListView(
+            // 목록이 짧아도 당길 수 있게 합니다.
+            physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(20, 28, 20, 40),
             children: [
-              const WideTitle('My Shelf', size: 22),
+              // 제목은 가운데 그대로 두고, 오른쪽 끝에 당김과 같은 일을 하는 버튼을 겹쳐 둡니다.
+              Stack(
+                alignment: Alignment.center,
+                children: [
+                  const WideTitle('My Shelf', size: 22),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: RefreshButton(onPressed: refresh),
+                  ),
+                ],
+              ),
               const SizedBox(height: 8),
               if (c.patron.value != null)
                 Text(
