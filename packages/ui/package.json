@@ -1,6 +1,6 @@
 {
   "name": "@r0/ui",
-  "version": "1.5.1",
+  "version": "1.5.2",
   "private": true,
   "type": "module",
   "description": "R0 공통 화면 요소(vanilla-extract): 색·글꼴 토큰, HUD 버튼, 로그 패널, 별 배경, CRT 효과",
@@ -47,7 +47,7 @@
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.15",
-    "@types/react": "^19.3.3",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vanilla-extract/vite-plugin": "^5.2.6",
     "@vitejs/plugin-react": "^6.3.1",
@@ -56,13 +56,13 @@
     "@vitest/coverage-v8": "5.1.2",
     "eslint": "^9",
     "jsdom": "^31.2.0",
-    "playwright": "^1.66.0",
+    "playwright": "^1.66.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "sharp": "^0.35.6",
     "storybook": "^10.6.10",
     "typescript": "~6.0.3",
-    "vite": "^8.4.2",
+    "vite": "^8.4.4",
     "vitest": "^5.1.2"
   }
 }
