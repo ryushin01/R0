@@ -1,6 +1,6 @@
 # R0 — 에이전트 작업 안내
 
-R0(Read Zero)는 도서관 장서 관리 서비스입니다. 자세한 내용은 `README.md`, `CHANGELOG.md`, `docs/`(설계·오프라인·디자인·품질·아키텍처·API·연동·개발·런북·ADR), `DEPLOYMENT.md`, `SECURITY.md`, `ROADMAP.md`에 있습니다.
+R0(Read Zero)는 도서관 장서 관리 서비스입니다. 자세한 내용은 `README.md`, `CHANGELOG.md`, `docs/`(설계·오프라인·디자인·품질·아키텍처·시퀀스 다이어그램·API·연동·개발·런북·ADR), `DEPLOYMENT.md`, `SECURITY.md`, `ROADMAP.md`에 있습니다.
 
 ## 1. 프로젝트 개요
 

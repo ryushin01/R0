@@ -16,6 +16,25 @@ R0의 세 화면 축은 [stanza27.com](https://stanza27.com/)(Luca Mattiuzzo)의
 | 작은 대문자 바닥글(왼쪽 저작 표기, 오른쪽 링크)       | 검색 웹 바닥글(서지 출처, 다른 화면 축, 로고 출처)                                                |
 | 로딩 문구 "the landscape is loading"                  | 오프닝 "서가를 불러오는 중"(데모 백엔드 준비 동안)                                                |
 
+## 디자인 토큰
+
+웹 공통 토큰은 `packages/ui/src/theme.css.ts`(vanilla-extract `createGlobalTheme`, `vars.*`)에 있고, 어드민의 antd 테마(`apps/admin/src/app/shell/theme.ts`, 다크·반경 0·대표색 `#7fdcf0`)와 앱(`apps/mobile/lib/app/theme.dart`)이 같은 색을 씁니다.
+
+| 토큰                                | 값                                                        | 쓰임                                |
+| ----------------------------------- | --------------------------------------------------------- | ----------------------------------- |
+| `color.bg` · `bgRaised`             | `#05080b` · `#0b0f14`                                     | 바탕, 떠 있는 면                    |
+| `color.text` · `textBright`         | `#c6f5ff` · `#effdff`                                     | 얼음빛 글자, 강조 글자              |
+| `color.textDim`                     | `rgba(235, 215, 210, 0.78)`                               | 보조 글자(바탕 대비 7:1 이상)       |
+| `color.panel` · `panelStrong`       | `rgba(174, 244, 251, 0.06)` · `0.12`                      | 패널 바탕                           |
+| `color.line` · `lineStrong`         | `rgba(233, 230, 226, 0.22)` · `rgba(198, 245, 255, 0.55)` | 구분선, 강한 테두리                 |
+| `color.accent` · `glow`             | `#f0b49a` · `#2ea0d2`                                     | 강조, 푸른 번짐                     |
+| `color.ok` · `warn` · `danger`      | `#9ff0c4` · `#ffd88a` · `#ffb4a8`                         | 대출 가능·주의·오류(글자와 함께 씀) |
+| `shadow.log` · `soft` · `insetGlow` | 위아래 잔상 + 푸른 번짐                                   | LOG 글자, 부드러운 빛, 안쪽 빛      |
+| `ease.out`                          | `cubic-bezier(0.2, 0.7, 0.3, 1)`                          | 꺾쇠 버튼 등 움직임                 |
+| `size.tap` · `content`              | `44px` · `1120px`                                         | 조작 크기(WCAG 권장), 본문 최대 폭  |
+
+글꼴은 화면마다 `@r0/ui/fonts/*`가 `--r0-font-body`·`--r0-font-display`를 정합니다: 검색 웹 Signika + 카카오 작은글씨(+Pretendard), 어드민 Overpass + Stylish(+Pretendard), 앱 Varela Round + Pretendard(`apps/mobile/assets/fonts`). 고정폭은 운영체제 글꼴(`ui-monospace`)입니다.
+
 ## 화면 축별 적용
 
 - 검색 웹: 레퍼런스의 장면 흐름을 그대로 — 오프닝 제목과 검색칸, 아래로 분류(KDC)별 서가 장면, 신착, 소식.

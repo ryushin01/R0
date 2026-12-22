@@ -137,7 +137,19 @@ docs/          문서와 스크린샷
 
 ## 문서
 
-`docs/design.md` · `docs/offline.md` · `CHANGELOG.md` · `AGENTS.md`(작업 규칙)
+| 문서                                                 | 내용                                                                |
+| ---------------------------------------------------- | ------------------------------------------------------------------- |
+| [아키텍처](docs/ARCHITECTURE.md)                     | 구성 요소, 요청 흐름(서버·브라우저 데모), 웹 코드 구조, 결정 기록   |
+| [시퀀스 다이어그램](docs/sequence-diagrams.md)       | 웹 시작과 데모 대체, 앱 로그인(PKCE), 반납과 예약 보관, 실시간 대화 |
+| [API](docs/API.md)                                   | 인증, 오류, 공개·이용자·사서 경로, 업로드, 실시간                   |
+| [개발 가이드](docs/DEVELOPMENT.md)                   | 브랜치·커밋·PR, 커밋 전 검사, 문제 해결                             |
+| [품질 검사](docs/quality.md)                         | `pnpm check` 단계, 커버리지, 시각 회귀, 성능, 접근성, CI            |
+| [디자인](docs/design.md)                             | 레퍼런스와 구현, 디자인 토큰, 화면 축별 적용, 접근성 보정           |
+| [오프라인 동작](docs/offline.md)                     | 외부 의존이 끊겼을 때의 대체 방식, 생성 표지, 데모 백엔드           |
+| [외부 연동](docs/INTEGRATION.md)                     | YES24·PostgreSQL·S3·SMTP·FCM·Sentry 설정과 없을 때                  |
+| [배포](DEPLOYMENT.md) · [운영 런북](docs/RUNBOOK.md) | 환경·환경 변수·릴리스·롤백, 확인할 곳과 자주 겪는 상황              |
+| [보안 정책](SECURITY.md) · [로드맵](ROADMAP.md)      | 제보 방법·비밀값·입력 검증, 버전별 흐름과 다음 후보                 |
+| [변경 기록](CHANGELOG.md) · [작업 규칙](AGENTS.md)   | 버전별 변경 내용, 에이전트·기여 규칙                                |
 
 ## 웹 폰트
 
