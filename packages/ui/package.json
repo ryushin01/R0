@@ -41,7 +41,7 @@
     "@fontsource/exo-2": "^5.3.1",
     "@r0/config": "workspace:*",
     "@storybook/addon-a11y": "^10.6.10",
-    "@storybook/addon-docs": "^10.6.10",
+    "@storybook/addon-docs": "^11.0.3",
     "@storybook/addon-vitest": "^10.6.10",
     "@storybook/react-vite": "^10.6.10",
     "@testing-library/jest-dom": "^8.0.0",
