@@ -1,6 +1,6 @@
 {
   "name": "@r0/admin",
-  "version": "1.5.4",
+  "version": "1.5.5",
   "private": true,
   "type": "module",
   "description": "R0 도서관 어드민 웹(사서용)",
@@ -28,7 +28,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@feature-sliced/steiger-plugin": "^0.8.2",
+    "@feature-sliced/steiger-plugin": "^0.9.0",
     "@lhci/cli": "^0.18.0",
     "@r0/config": "workspace:*",
     "@size-limit/file": "^14.3.0",
@@ -43,7 +43,7 @@
     "eslint": "^9",
     "jsdom": "^31.2.0",
     "size-limit": "^14.3.0",
-    "steiger": "^0.10.0",
+    "steiger": "^0.11.0",
     "typescript": "~6.0.3",
     "vite": "^8.4.4",
     "vitest": "^5.1.2"

@@ -1,6 +1,6 @@
 {
   "name": "@r0/domain",
-  "version": "1.5.4",
+  "version": "1.5.5",
   "private": true,
   "type": "module",
   "exports": {
@@ -22,7 +22,7 @@
   },
   "devDependencies": {
     "@r0/config": "workspace:*",
-    "@types/node": "^24.19.2",
+    "@types/node": "^24.19.5",
     "@vitest/coverage-v8": "5.1.2",
     "eslint": "^9",
     "typescript": "~6.0.3",

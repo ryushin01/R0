@@ -30,6 +30,9 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "@eslint/js"
         update-types: ["version-update:semver-major"]
+      # jsdom 31.3.0에서는 Vitest 5.1이 Blob을 읽지 못해 업로드 요청 테스트가 실패합니다(1.4.2·1.5.2). 다음 수정판을 기다립니다.
+      - dependency-name: "jsdom"
+        versions: ["31.3.0"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
