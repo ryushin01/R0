@@ -17,7 +17,7 @@
 ## 표지
 
 - 표지 그림 파일은 저장소에 넣지 않습니다. 라이선스를 확인한 결과(2026-11-27) Open Library는 서지 데이터만 CC0이고 표지 그림에는 재배포 허락이 없으며("The covers API is intended for displaying covers on public facing websites and not for bulk download"), Cover Art Archive(MusicBrainz)는 "All images are copyrighted by their respective copyright owners"라 저장소에 넣을 수 있는 표지가 없습니다. YES24 표지도 링크만 합니다.
-- 대신 **생성 표지**를 그립니다. `coverDesign`(`packages/domain/src/cover.ts`)이 분류(KDC) 색에 분야(장르)마다 정해진 만큼 색을 옮긴 바탕과, ISBN 해시(FNV-1a의 위쪽 비트)로 고른 무늬(줄·고리·격자·물결·띠·점 6가지 × 자리 4 × 기울기 8)와 무늬 색을 정합니다. 장서 481종 중 같은 분야 안에서도 모양이 겹치는 경우는 1% 미만이고, 제목·저자 글자가 함께 들어가 오프라인에서도 책이 구별됩니다.
+- 대신 **생성 표지**를 그립니다. `coverDesign`(`packages/domain/src/cover.ts`)이 분류(KDC) 색에 분야(장르)마다 정해진 만큼 색을 옮긴 바탕과, ISBN 해시(FNV-1a의 위쪽 비트)로 고른 무늬(줄·고리·격자·물결·띠·점 6가지 × 자리 4 × 기울기 8)와 무늬 색을 정합니다. 서지 스냅숏 481종(장서 467종 + 도서 들이기 후보 14종) 중 같은 분야 안에서도 모양이 겹치는 경우는 1% 미만이고, 제목·저자 글자가 함께 들어가 오프라인에서도 책이 구별됩니다.
 - 웹은 `BookCover`(`@r0/ui`)가 SVG로, 앱은 `BookCover`(`apps/mobile/lib/ui/widgets/book_cover.dart`)가 `CustomPainter`로 같은 계산(`cover_design.dart`, 두 테스트가 같은 기준 값을 확인)을 그립니다. 글자 아래는 어둡게 눌러 대비를 지킵니다.
 
 ## 데모 백엔드(웹)

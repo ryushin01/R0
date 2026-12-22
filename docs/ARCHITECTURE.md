@@ -25,7 +25,7 @@ pnpm workspaces + Turborepo 모노레포입니다(Node.js 24 이상, TypeScript 
   └─(없거나 닿지 않음)──▶ packages/demo(MSW가 가로챔) ──▶ packages/core ──▶ 브라우저 PGlite(IndexedDB)
 ```
 
-앱은 서버가 없으면 앱에 든 `assets/demo/seed.json`으로 `DemoLibraryApi`가 동작합니다.
+앱은 서버가 없으면 앱에 든 `assets/demo/seed.json`으로 `DemoLibraryApi`가 동작합니다. 주요 흐름(웹 시작과 데모 대체, 앱 로그인 PKCE, 반납과 예약 보관, 실시간 대화)의 순서는 [시퀀스 다이어그램](sequence-diagrams.md)에 있습니다.
 
 ## 웹 코드 구조
 
