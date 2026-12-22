@@ -63,3 +63,51 @@ test("이용자 앱: 데모 안내 → 이용자로 둘러보기 → 피드·내
   await expect(page.getByRole("textbox", { name: "보낼 메시지" })).toBeVisible();
   expect(external).toEqual([]);
 });
+
+test("이용자 앱: 당겨서 새로 고침(터치)과 새로 고침 버튼이 소식을 다시 불러오고 끝을 알린다", async ({
+  page,
+}) => {
+  await page.goto(BASE);
+  await expect(page.getByText(/공개 데모입니다/).first()).toBeVisible({ timeout: 30_000 });
+  await page.getByRole("button", { name: "이용자로 둘러보기" }).click();
+  await expect(page.getByText(/12월 정기 휴관 안내/)).toBeVisible();
+
+  // Flutter 웹은 스크린리더 알림을 aria-live 요소(flt-announcement-polite)에 잠깐 적었다가 지운다.
+  // 놓치지 않게 적힌 글을 모두 모아 두고, 지금까지 "새로 고쳤습니다"가 몇 번 나왔는지 센다.
+  await expect(page.locator("flt-announcement-polite")).toBeAttached();
+  const log = await page.evaluateHandle(() => {
+    const seen: string[] = [];
+    const region = document.querySelector("flt-announcement-polite");
+    if (region)
+      new MutationObserver(() => {
+        const text = region.textContent.trim();
+        if (text) seen.push(text);
+      }).observe(region, { childList: true, characterData: true, subtree: true });
+    return seen;
+  });
+  const done = () => log.evaluate((seen) => seen.filter((t) => t === "새로 고쳤습니다").length);
+
+  // 버튼 대안: 당김 제스처를 쓸 수 없어도 같은 새로 고침을 부른다.
+  await page.getByRole("button", { name: "새로 고침" }).first().click();
+  await expect.poll(done).toBe(1);
+  expect(await log.evaluate((seen) => seen)).toContain("새로 고치는 중");
+  await expect(page.getByText(/12월 정기 휴관 안내/)).toBeVisible();
+
+  // 손가락으로 맨 위에서 아래로 당긴다(CDP 터치 입력).
+  const cdp = await page.context().newCDPSession(page);
+  const touch = (type: "touchStart" | "touchMove" | "touchEnd", y?: number) =>
+    cdp.send("Input.dispatchTouchEvent", {
+      type,
+      touchPoints: y === undefined ? [] : [{ x: 200, y }],
+    });
+  // macOS에서는 Flutter가 고무줄(bounce) 스크롤을 써 당긴 거리의 일부만 움직이므로 화면 높이만큼 길게 당긴다.
+  await touch("touchStart", 130);
+  for (let y = 150; y <= 830; y += 20) {
+    await touch("touchMove", y);
+    // 프레임마다 한 번씩 움직여야 Flutter가 끌기로 알아본다.
+    await page.waitForTimeout(16);
+  }
+  await touch("touchEnd");
+  await expect.poll(done).toBe(2);
+  await expect(page.getByText(/12월 정기 휴관 안내/)).toBeVisible();
+});

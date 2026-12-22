@@ -7,6 +7,7 @@ import '../../controllers/search_controller.dart';
 import '../../data/models.dart';
 import '../widgets/book_cover.dart';
 import '../widgets/hud.dart';
+import '../widgets/refreshable.dart';
 import 'book_page.dart';
 
 // 정렬 값과 화면 문구(웹과 같은 값)
@@ -57,16 +58,32 @@ class _SearchPageState extends State<SearchPage> {
   @override
   Widget build(BuildContext context) {
     final c = Get.find<BookSearchController>();
+    // 아래로 당기면(또는 "새로 고침" 버튼) 지금 조건 그대로 첫 쪽부터 다시 찾습니다.
+    return Refreshable(
+      onRefresh: () => c.run(c.query.value.copyWith(page: 1)),
+      error: () => c.error.value,
+      builder: (context, refresh) => _content(c, refresh),
+    );
+  }
+
+  Widget _content(BookSearchController c, VoidCallback refresh) {
     return Obx(() {
       final q = c.query.value;
       // CustomScrollView + Sliver: 조건 영역과 결과 목록을 하나의 스크롤로 잇고, 결과는 보이는 만큼만 그립니다.
       return CustomScrollView(
+        // 결과가 적어도 당길 수 있게 합니다.
+        physics: const AlwaysScrollableScrollPhysics(),
         slivers: [
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(20, 24, 20, 8),
             sliver: SliverList.list(
               children: [
-                const LogHeader('Archive · Search'),
+                Row(
+                  children: [
+                    const Expanded(child: LogHeader('Archive · Search')),
+                    RefreshButton(onPressed: refresh),
+                  ],
+                ),
                 const SizedBox(height: 14),
                 TextField(
                   controller: _q,

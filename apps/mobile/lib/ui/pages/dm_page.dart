@@ -10,6 +10,7 @@ import '../../controllers/dm_controller.dart';
 import '../../data/models.dart';
 import '../format.dart';
 import '../widgets/hud.dart';
+import '../widgets/refreshable.dart';
 
 /// 사서와의 대화(DM). 사진은 image_picker로 고른다.
 class DmPage extends StatefulWidget {
@@ -23,6 +24,8 @@ class _DmPageState extends State<DmPage> {
   // 입력칸 글자와 스크롤 위치를 다루는 컨트롤러(화면이 사라질 때 dispose로 정리)
   final _text = TextEditingController();
   final _scroll = ScrollController();
+  // 머리글의 "새로 고침" 버튼이 목록 쪽 새로 고침을 부르려고 들고 있습니다.
+  final _refresh = GlobalKey<RefreshableState>();
 
   @override
   void dispose() {
@@ -48,26 +51,42 @@ class _DmPageState extends State<DmPage> {
     final c = Get.find<DmController>();
     return Column(
       children: [
-        const Padding(padding: EdgeInsets.fromLTRB(20, 20, 20, 8), child: LogHeader('Channel · 사서와 대화')),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 12, 8, 0),
+          child: Row(
+            children: [
+              const Expanded(child: LogHeader('Channel · 사서와 대화')),
+              RefreshButton(onPressed: () => _refresh.currentState?.refresh()),
+            ],
+          ),
+        ),
         Expanded(
-          child: Obx(() {
-            // 그린 직후(다음 프레임)에 맨 아래로 스크롤해 새 메시지가 보이게 합니다.
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (_scroll.hasClients) _scroll.jumpTo(_scroll.position.maxScrollExtent);
-            });
-            return Semantics(
-              // liveRegion: 새 메시지가 붙으면 스크린리더가 읽어 줍니다.
-              liveRegion: true,
-              label: '대화 내용',
-              // ListView.builder: 화면에 보이는 말풍선만 만들어 긴 대화도 가볍습니다.
-              child: ListView.builder(
-                controller: _scroll,
-                padding: const EdgeInsets.all(16),
-                itemCount: c.messages.length,
-                itemBuilder: (context, i) => _Bubble(message: c.messages[i]),
-              ),
-            );
-          }),
+          // 입력칸(여러 줄)의 스크롤이 새로 고침을 일으키지 않게 대화 목록만 감쌉니다.
+          child: Refreshable(
+            key: _refresh,
+            onRefresh: c.load,
+            error: () => c.error.value,
+            builder: (context, _) => Obx(() {
+              // 그린 직후(다음 프레임)에 맨 아래로 스크롤해 새 메시지가 보이게 합니다.
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (_scroll.hasClients) _scroll.jumpTo(_scroll.position.maxScrollExtent);
+              });
+              return Semantics(
+                // liveRegion: 새 메시지가 붙으면 스크린리더가 읽어 줍니다.
+                liveRegion: true,
+                label: '대화 내용',
+                // ListView.builder: 화면에 보이는 말풍선만 만들어 긴 대화도 가볍습니다.
+                child: ListView.builder(
+                  controller: _scroll,
+                  // 대화가 짧아도 당길 수 있게 합니다(controller를 주면 기본값이 "넘칠 때만 스크롤"이라 직접 지정).
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.all(16),
+                  itemCount: c.messages.length,
+                  itemBuilder: (context, i) => _Bubble(message: c.messages[i]),
+                ),
+              );
+            }),
+          ),
         ),
         Obx(
           () => c.error.value == null
