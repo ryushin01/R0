@@ -1,6 +1,6 @@
 {
   "name": "@r0/demo",
-  "version": "1.5.1",
+  "version": "1.5.2",
   "private": true,
   "type": "module",
   "description": "브라우저 데모 백엔드: PGlite(IndexedDB) + @r0/core 라우터를 MSW로 이어 붙인다",
@@ -15,12 +15,12 @@
     "@electric-sql/pglite": "^0.6.3",
     "@r0/core": "workspace:*",
     "@r0/domain": "workspace:*",
-    "msw": "^3.0.10"
+    "msw": "^3.0.12"
   },
   "devDependencies": {
     "@r0/config": "workspace:*",
     "eslint": "^9",
     "typescript": "~6.0.3",
-    "vite": "^8.4.2"
+    "vite": "^8.4.4"
   }
 }

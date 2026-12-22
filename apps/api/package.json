@@ -1,6 +1,6 @@
 {
   "name": "@r0/api",
-  "version": "1.5.1",
+  "version": "1.5.2",
   "private": true,
   "type": "module",
   "description": "R0 API 서버(Fastify 5). PostgreSQL이 없거나 닿지 않으면 PGlite로 대신한다.",
@@ -14,23 +14,23 @@
     "bench": "node scripts/bench.mjs"
   },
   "dependencies": {
-    "@aws-sdk/client-s3": "^3.1189.0",
+    "@aws-sdk/client-s3": "^3.1194.0",
     "@electric-sql/pglite": "^0.6.3",
     "@fastify/cors": "^11.4.3",
     "@fastify/formbody": "^9.0.2",
     "@fastify/helmet": "^13.2.1",
-    "@fastify/multipart": "^10.1.9",
+    "@fastify/multipart": "^10.1.10",
     "@fastify/rate-limit": "^11.3.0",
-    "@fastify/static": "^10.1.12",
+    "@fastify/static": "^11.0.0",
     "@fastify/websocket": "^11.3.8",
     "@r0/core": "workspace:*",
     "@r0/domain": "workspace:*",
-    "fastify": "^5.12.8",
+    "fastify": "^5.12.10",
     "ky": "^2.3.0",
     "nodemailer": "^10.6.6",
     "pg": "^8.23.1",
     "sharp": "^0.35.6",
-    "ws": "^8.23.2",
+    "ws": "^8.23.4",
     "zod": "^4.6.7"
   },
   "devDependencies": {

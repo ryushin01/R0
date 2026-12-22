@@ -4,6 +4,17 @@
 
 ## [Unreleased]
 
+## [1.5.2] - 2026-12-23
+
+### 바뀜
+
+- 의존성: Dependabot 마이너·패치 묶음 18건(#56)을 ryushin01 커밋으로 다시 만들어 넣음. vite 8.4.5, fastify 5.12.10, @fastify/multipart 10.1.10, ws 8.23.4, @aws-sdk/client-s3 3.1194.0, antd 6.7.4, react-router 8.5.5, @tanstack/react-query 5.108.9, @sentry/react 11.29.0, msw 3.0.13, typescript-eslint 8.76.0, @lhci/cli 0.18.0, @playwright/test·playwright 1.66.1, prettier 3.10.3, turbo 2.11.17, @types/react 19.3.4(설치할 때 범위 안의 최신 수 버전으로 풀린 것은 그 버전으로 적음)
+- 의존성: jsdom은 31.2.0에 그대로 둠. #56의 31.3.0에서는 Vitest 5.1.2가 Blob을 읽지 못해 업로드 요청 테스트가 실패함(1.4.2와 같은 원인)
+- 의존성: API의 `@fastify/static`을 11.0.0으로 올림(#62). 11은 점(.)으로 시작하는 파일을 기본으로 내려주지 않음(`dotfiles: 'ignore'`). R0은 로컬 업로드 폴더(`/uploads/`)에만 쓰고 저장 이름에 점 파일이 없어 동작은 같음
+- CI: Playwright 공식 이미지를 1.66.1로 맞춤
+- Dependabot: `@types/node`는 런타임(Node.js 24, `.node-version`)과 맞춰 두므로 메이저 갱신을 제안받지 않게 함(#64는 닫음)
+- 앱 버전을 1.5.1에서 1.5.2로 올림(`pubspec.yaml`, 정보 화면). 앱 동작은 그대로
+
 ## [1.5.1] - 2026-12-22
 
 ### 수정
