@@ -22,9 +22,11 @@ export default {
       const dir = packageOf(file);
       if (dir) groups.set(dir, [...(groups.get(dir) ?? []), file]);
     }
+    // --no-warn-ignored: ESLint가 무시하는 파일(예: MSW가 만드는 public/mockServiceWorker.js)이 바뀌어도
+    // "ignored" 경고 하나로 --max-warnings 0에 걸려 커밋이 막히지 않게 한다.
     return [...groups].map(
       ([dir, list]) =>
-        `pnpm --dir ${quote(dir)} exec eslint --fix --max-warnings 0 ${list.map(quote).join(" ")}`,
+        `pnpm --dir ${quote(dir)} exec eslint --fix --no-warn-ignored --max-warnings 0 ${list.map(quote).join(" ")}`,
     );
   },
 };

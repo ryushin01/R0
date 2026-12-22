@@ -23,4 +23,5 @@
 - **`pnpm install` 뒤 훅이 안 걸림**: `git config core.hooksPath`가 `.husky`인지 확인하고, 아니면 `pnpm run prepare`
 - **시각 회귀가 macOS에서 건너뛰어짐**: 기준 이미지가 Linux 기준이라서입니다. `pnpm visual:docker`(Docker·colima, 저장소가 Docker 공유 경로 아래여야 함)
 - **웹을 띄웠는데 서버가 없음**: `pnpm dev:search`는 서버 없이 브라우저 안 데모 백엔드로 동작합니다. 서버와 붙이려면 `VITE_API_URL=http://127.0.0.1:4000`
+- **MSW를 올린 뒤 워커 파일 검사 실패**: `pnpm --filter @r0/demo msw:init`으로 두 웹의 `public/mockServiceWorker.js`를 다시 만듭니다(`msw-worker-sync.test.ts`)
 - **앱 시드가 오래됨**: `pnpm --filter @r0/core export:mobile-seed`로 `assets/demo/seed.json`을 다시 만듭니다
