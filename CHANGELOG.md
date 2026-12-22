@@ -4,6 +4,15 @@
 
 ## [Unreleased]
 
+## [1.5.3] - 2026-12-23
+
+### 바뀜
+
+- Storybook: Dependabot #57·#58·#59·#61·#63(`storybook`·`@storybook/react-vite`·`addon-docs`·`addon-a11y`·`addon-vitest` 10.6.10 → 11)을 한 번에 ryushin01 커밋으로 다시 만들어 넣음(설치된 버전 11.0.7). 하나씩 올리면 애드온과 본체 버전이 어긋나 빌드가 실패함. 설정·스토리는 그대로이고 11에서 없어진 API(`useThemeParameters`, `setProjectAnnotations`, `storySort` 등)는 쓰지 않음. Docs의 Code 패널이 기본으로 보이게 됨(11의 기본값)
+- Dependabot: ESLint·`@eslint/js` 메이저 갱신을 제안받지 않게 함. ESLint 10은 `eslint-plugin-jsx-a11y`(6.10.2, 피어 `^9`까지)가 아직 지원하지 않아 9에 둠(#60은 닫음)
+- README 기술 표·ARCHITECTURE의 Storybook 버전을 11로 고침
+- 앱 버전을 1.5.2에서 1.5.3으로 올림(`pubspec.yaml`, 정보 화면). 앱 동작은 그대로
+
 ## [1.5.2] - 2026-12-23
 
 ### 바뀜

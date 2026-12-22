@@ -25,6 +25,11 @@ updates:
       # @types/node는 런타임(.node-version의 Node.js 24)과 같은 메이저로 둡니다. Node를 올릴 때 함께 올립니다.
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
+      # ESLint 10은 eslint-plugin-jsx-a11y(6.10.2, 피어 ^9까지)가 아직 지원하지 않아 9에 둡니다. 플러그인이 지원하면 함께 올립니다.
+      - dependency-name: "eslint"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@eslint/js"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:

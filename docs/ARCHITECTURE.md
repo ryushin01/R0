@@ -14,7 +14,7 @@ pnpm workspaces + Turborepo 모노레포입니다(Node.js 24 이상, TypeScript 
 | `packages/core`    | PostgreSQL·PGlite 공통 SQL 업무 로직과 경로 표. Node 전용 API 금지(브라우저에서도 돎)                    |
 | `packages/demo`    | 브라우저 데모 백엔드(PGlite Web Worker + MSW)                                                            |
 | `packages/web-kit` | API 클라이언트(ky)·서버 확인과 데모 대체·세션·실시간·Sentry·web-vitals                                   |
-| `packages/ui`      | vanilla-extract 토큰·공통 컴포넌트·브랜드 자산·Storybook 10                                              |
+| `packages/ui`      | vanilla-extract 토큰·공통 컴포넌트·브랜드 자산·Storybook 11                                              |
 | `e2e`              | Playwright(웹·좁은 화면·오프라인·시각 회귀·CSP·앱)                                                       |
 
 ## 요청 흐름

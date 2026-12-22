@@ -1,7 +1,7 @@
 # R0 (Read Zero)
 
 [![CI](https://github.com/ryushin01/R0/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ryushin01/R0/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.5.2-c6f5ff?labelColor=05080b)
+![version](https://img.shields.io/badge/version-1.5.3-c6f5ff?labelColor=05080b)
 
 도서관 장서 관리 서비스입니다. 이용자는 **앱**으로 소식을 보고 책을 찾고 빌린 책·예약을 챙기며 사서에게 묻고, 도서관 안에서는 **검색 웹**으로 장서를 찾고, 사서는 **어드민 웹**에서 대출·반납·예약·장서·이용자·대화를 관리합니다. 실제 서지 정보(도서 Open Library·음반 MusicBrainz, 모두 CC0 스냅숏과 YES24 큐레이션)로 **장서 467종(도서 393권·음반 74장)**을 갖췄습니다. 추리·판타지·SF·라이트노벨부터 한국·일본·영미·유럽 문학, 무협·호러·만화·인문·과학·컴퓨터, 가요·록·팝·재즈·클래식 음반까지 분야(장르)로 찾을 수 있습니다. YES24 Open API 키가 있으면 장서 들이기에서 YES24를 검색합니다(알라딘 Open API는 2026-10-30 종료). 이용자 정보는 모두 가상입니다.
 
@@ -69,7 +69,7 @@
 | 웹   | React 19, Vite 8, antd 6(어드민), vanilla-extract, TanStack Query, React Router, zod/mini, Sentry(DSN이 있을 때만), web-vitals                                                |
 | 서버 | Node.js 24, Fastify 5, ws, PostgreSQL(`pg`), PGlite(로컬·테스트·대체), jose, sharp, nodemailer, S3 호환 저장소(@aws-sdk/client-s3)                                            |
 | 데모 | MSW(HTTP·WebSocket) + PGlite(Web Worker, IndexedDB) — 서버와 같은 업무 코드(`packages/core`)를 브라우저에서 돌림                                                              |
-| 품질 | TypeScript strict, ESLint(FSD 계층 규칙)·Steiger, Prettier, Vitest·Testing Library, Storybook 10(axe), Playwright(E2E·axe), size-limit, Lighthouse CI, flutter test           |
+| 품질 | TypeScript strict, ESLint(FSD 계층 규칙)·Steiger, Prettier, Vitest·Testing Library, Storybook 11(axe), Playwright(E2E·axe), size-limit, Lighthouse CI, flutter test           |
 
 디자인은 [stanza27.com](https://stanza27.com/)의 구도·연출·색감·타이포를 사용 허락을 받아 따랐습니다(`docs/design.md`).
 
