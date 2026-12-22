@@ -2,8 +2,9 @@
 import { keyframes, style } from "@vanilla-extract/css";
 
 import { vars } from "../theme.css.ts";
+import { PULSE_MIN_OPACITY, STATUS_ALPHA, STATUS_RGB } from "./opening-pulse.ts";
 
-const pulse = keyframes({ "0%, 100%": { opacity: 0.35 }, "50%": { opacity: 1 } });
+const pulse = keyframes({ "0%, 100%": { opacity: PULSE_MIN_OPACITY }, "50%": { opacity: 1 } });
 
 export const opening = style({
   position: "relative",
@@ -36,7 +37,7 @@ export const status = style({
   letterSpacing: "0.4em",
   textIndent: "0.4em",
   textTransform: "uppercase",
-  color: "rgba(198,245,255,0.75)",
+  color: `rgba(${STATUS_RGB.join(",")},${String(STATUS_ALPHA)})`,
   // 준비 중임을 알리는 느린 깜빡임("동작 줄이기"면 전역 규칙이 멈춤)
   animation: `${pulse} 1.8s ease-in-out infinite`,
 });

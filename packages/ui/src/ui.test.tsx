@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import { BookCover } from "./components/BookCover.tsx";
 import { TextField } from "./components/Field.tsx";
 import { Opening } from "./components/Opening.tsx";
+import { PULSE_MIN_OPACITY, STATUS_ALPHA, STATUS_RGB } from "./components/opening-pulse.ts";
 import { ResizeHandle } from "./components/ResizeHandle.tsx";
 
 function Resizable({ onChange }: { onChange?: (w: number) => void }) {
@@ -253,5 +254,58 @@ describe("오프닝 화면", () => {
     expect(screen.getByRole("status")).toHaveTextContent("서가를 불러오는 중");
     rerender(<Opening status="서가를 불러오는 중" error="준비하지 못했습니다." />);
     expect(screen.getByRole("alert")).toHaveTextContent("준비하지 못했습니다.");
+  });
+});
+
+type Rgb = readonly [number, number, number];
+
+/** WCAG 상대 휘도(sRGB 채널을 선형 값으로 바꿔 가중합) */
+function luminance([r, g, b]: Rgb) {
+  const linear = (c: number) => {
+    const v = c / 255;
+    return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
+}
+
+/** 반투명한 앞 색을 배경 위에 겹친 실제 색 */
+function blend(front: Rgb, back: Rgb, alpha: number): Rgb {
+  return [
+    front[0] * alpha + back[0] * (1 - alpha),
+    front[1] * alpha + back[1] * (1 - alpha),
+    front[2] * alpha + back[2] * (1 - alpha),
+  ];
+}
+
+function contrast(a: Rgb, b: Rgb) {
+  const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return ((light ?? 0) + 0.05) / ((dark ?? 0) + 0.05);
+}
+
+describe("오프닝 준비 문구 대비", () => {
+  // 문구 뒤에 올 수 있는 배경 전부(theme.css.ts·starfield.css.ts의 색)
+  const gradientPeak: Rgb = [16, 22, 29];
+  const backgrounds: [string, Rgb][] = [
+    ["바탕(#05080b)", [5, 8, 11]],
+    ["행성 안쪽(#020304)", [2, 3, 4]],
+    ["그라데이션 가장 밝은 곳(#10161d)", gradientPeak],
+    // 주사선은 흰색 2.5%를 screen으로 겹치며, screen에서 흰색은 그만큼 흰색을 섞는 것과 같습니다.
+    ["그라데이션 가장 밝은 곳 + 주사선", blend([255, 255, 255], gradientPeak, 0.025)],
+  ];
+
+  it.each(backgrounds)("깜빡임이 가장 흐린 순간에도 %s 위에서 4.5:1을 넘는다", (_name, bg) => {
+    // 글자 투명도와 깜빡임 불투명도는 곱해져 적용됩니다.
+    const text = blend(STATUS_RGB, bg, STATUS_ALPHA * PULSE_MIN_OPACITY);
+    expect(contrast(text, bg)).toBeGreaterThan(4.5);
+  });
+
+  it("가장 흐린 불투명도는 4.5:1을 넘는 가장 작은 값(0.01 단위)이다", () => {
+    const worst = (opacity: number) =>
+      Math.min(
+        ...backgrounds.map(([, bg]) => contrast(blend(STATUS_RGB, bg, STATUS_ALPHA * opacity), bg)),
+      );
+    // 깜빡임이 사라지지 않게, 한 단계만 더 흐리면 기준에 못 미치는 값이어야 합니다.
+    expect(worst(PULSE_MIN_OPACITY - 0.01)).toBeLessThan(4.5);
+    expect(PULSE_MIN_OPACITY).toBeLessThan(1);
   });
 });
