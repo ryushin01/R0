@@ -110,8 +110,9 @@ export default defineConfig({
       timeout: 30_000,
     },
     {
-      // Storybook 정적 빌드(시각 회귀). 없으면 스토리 비교를 건너뛴다.
-      command: `node ${root}e2e/serve-static.mjs ${storybook} ${String(PORTS.storybook)}`,
+      // Storybook 정적 빌드(시각 회귀·보안 헤더). 없으면 스토리 검사를 건너뛴다.
+      // 운영에서는 검색 웹의 /storybook/ 아래에 놓이므로 검색 웹 _headers를 그 경로 기준으로 붙인다.
+      command: `node ${root}e2e/serve-static.mjs ${storybook} ${String(PORTS.storybook)} ${root}apps/search/public/_headers /storybook`,
       url: `${STORYBOOK_URL}/health`,
       reuseExistingServer: !process.env.CI,
       timeout: 30_000,
