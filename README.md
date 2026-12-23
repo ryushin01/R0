@@ -1,7 +1,7 @@
 # R0 (Read Zero)
 
 [![CI](https://github.com/ryushin01/R0/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ryushin01/R0/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.5.5-c6f5ff?labelColor=05080b)
+![version](https://img.shields.io/badge/version-1.6.0-c6f5ff?labelColor=05080b)
 
 도서관 장서 관리 서비스입니다. 이용자는 **앱**으로 소식을 보고 책을 찾고 빌린 책·예약을 챙기며 사서에게 묻고, 도서관 안에서는 **검색 웹**으로 장서를 찾고, 사서는 **어드민 웹**에서 대출·반납·예약·장서·이용자·대화를 관리합니다. 실제 서지 정보(도서 Open Library·음반 MusicBrainz, 모두 CC0 스냅숏과 YES24 큐레이션)로 **장서 467종(도서 393권·음반 74장)**을 갖췄습니다. 추리·판타지·SF·라이트노벨부터 한국·일본·영미·유럽 문학, 무협·호러·만화·인문·과학·컴퓨터, 가요·록·팝·재즈·클래식 음반까지 분야(장르)로 찾을 수 있습니다. YES24 Open API 키가 있으면 장서 들이기에서 YES24를 검색합니다(알라딘 Open API는 2026-10-30 종료). 이용자 정보는 모두 가상입니다.
 
@@ -54,22 +54,24 @@
 - 어드민 웹: 왼쪽 메뉴 폭 조절(경계 손잡이를 끌거나 ←/→·Home/End, 더블클릭은 기본 폭, 폭은 브라우저에 저장), 대시보드(합계·14일 대출·분류별 대출·연체·인기), 대출·반납 데스크(연체 정지, 예약자 보관 안내), 대출 현황·예약·장서(복본 추가·상태·표지 올리기)·도서 들이기·이용자(정지 해제)·실시간 대화(사진, 데모는 이용자가 자동으로 답하고 답이 조금씩 나타남)·소식(앱 피드로)
 - 앱: 피드·검색(분야(장르)·분류·연도 필터)·내 서재·대화(사진)·정보(하단 메뉴), 검색 웹을 앱 안 웹뷰로 열기(모바일)
 - 앱 당겨서 새로 고침: 피드·검색·내 서재·대화·책 상세에서 맨 위에서 아래로 당기거나 **새로 고침** 버튼을 누르면 다시 불러옵니다(시작·끝을 스크린리더에 알림, 데모·오프라인에서도 동작)
+- 예약 도착 알림: 메일(`SMTP_URL`)과 앱 푸시(Firebase Cloud Messaging, 서버의 `FCM_*`와 앱의 `R0_FIREBASE_*`가 있을 때)를 함께 보냅니다. 설정이 없으면 로그에만 남습니다
+- 앱 오류 수집: `R0_FIREBASE_*`를 넣은 안드로이드·iOS 배포 빌드에서 Firebase Crashlytics로 보냅니다(웹·데모·디버그에서는 끔)
 - 네트워크가 끊겨도: 세 화면 축 모두 바깥 요청 없이 뜨고, 서버에 닿지 않으면 브라우저·앱 안 데이터로 대신하며 안내합니다(`docs/offline.md`)
 
 ### 안 되는 것(데모)
 
-- 실제 메일·푸시 발송(설정이 없어 꺼져 있음), YES24 검색(키가 없어 스냅숏 사용), 서버 저장(데모 데이터는 이 브라우저·앱에만 남음)
+- 실제 메일·푸시 발송과 앱 오류 수집(설정이 없어 꺼져 있음. 푸시·오류 수집은 실제 Firebase 키로 확인하기 전), YES24 검색(키가 없어 스냅숏 사용), 서버 저장(데모 데이터는 이 브라우저·앱에만 남음)
 - 앱의 도서관 계정 로그인(OAuth+PKCE)은 API 서버를 띄웠을 때만 됩니다. 데모는 **이용자로 둘러보기**로 들어갑니다
 
 ## 기술 스택
 
-| 영역 | 사용                                                                                                                                                                          |
-| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 앱   | Flutter 3.47(피드·대화·하단 메뉴), GetX, dio, web_socket_channel, flutter_secure_storage, image_picker, url_launcher, webview_flutter, flutter_web_auth_2, firebase_messaging |
-| 웹   | React 19, Vite 8, antd 6(어드민), vanilla-extract, TanStack Query, React Router, zod/mini, Sentry(DSN이 있을 때만), web-vitals                                                |
-| 서버 | Node.js 24, Fastify 5, ws, PostgreSQL(`pg`), PGlite(로컬·테스트·대체), jose, sharp, nodemailer, S3 호환 저장소(@aws-sdk/client-s3)                                            |
-| 데모 | MSW(HTTP·WebSocket) + PGlite(Web Worker, IndexedDB) — 서버와 같은 업무 코드(`packages/core`)를 브라우저에서 돌림                                                              |
-| 품질 | TypeScript strict, ESLint(FSD 계층 규칙)·Steiger, Prettier, Vitest·Testing Library, Storybook 11(axe), Playwright(E2E·axe), size-limit, Lighthouse CI, flutter test           |
+| 영역 | 사용                                                                                                                                                                                                             |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 앱   | Flutter 3.47(피드·대화·하단 메뉴), GetX, dio, web_socket_channel, flutter_secure_storage, image_picker, url_launcher, webview_flutter, flutter_web_auth_2, firebase_core·firebase_messaging·firebase_crashlytics |
+| 웹   | React 19, Vite 8, antd 6(어드민), vanilla-extract, TanStack Query, React Router, zod/mini, Sentry(DSN이 있을 때만), web-vitals                                                                                   |
+| 서버 | Node.js 24, Fastify 5, ws, PostgreSQL(`pg`), PGlite(로컬·테스트·대체), jose, sharp, nodemailer, FCM HTTP v1(ky), S3 호환 저장소(@aws-sdk/client-s3)                                                              |
+| 데모 | MSW(HTTP·WebSocket) + PGlite(Web Worker, IndexedDB) — 서버와 같은 업무 코드(`packages/core`)를 브라우저에서 돌림                                                                                                 |
+| 품질 | TypeScript strict, ESLint(FSD 계층 규칙)·Steiger, Prettier, Vitest·Testing Library, Storybook 11(axe), Playwright(E2E·axe), size-limit, Lighthouse CI, flutter test                                              |
 
 디자인은 [stanza27.com](https://stanza27.com/)의 구도·연출·색감·타이포를 사용 허락을 받아 따랐습니다(`docs/design.md`).
 
@@ -83,7 +85,7 @@ pnpm dev            # API http://127.0.0.1:4000 · 검색 http://localhost:5173 
 pnpm dev:search     # 검색 웹만(서버 없이 브라우저 안 데모 백엔드)
 ```
 
-- 웹을 API 서버와 붙이려면 `apps/search/.env.local`·`apps/admin/.env.local`에 `VITE_API_URL=http://127.0.0.1:4000`. 서버 환경 변수는 `apps/api/.env.example`(PostgreSQL·YES24 API 키·S3·SMTP·JWT 비밀값 — 모두 선택)
+- 웹을 API 서버와 붙이려면 `apps/search/.env.local`·`apps/admin/.env.local`에 `VITE_API_URL=http://127.0.0.1:4000`. 서버 환경 변수는 `apps/api/.env.example`(PostgreSQL·YES24 API 키·S3·SMTP·FCM 서비스 계정 `FCM_PROJECT_ID`·`FCM_CLIENT_EMAIL`·`FCM_PRIVATE_KEY`·JWT 비밀값 — 모두 선택)
 - 앱(Flutter 3.47):
 
 ```bash
@@ -93,7 +95,7 @@ flutter run -d chrome --dart-define=R0_DEMO=true                       # 앱 안
 flutter run --dart-define=R0_API_URL=http://10.0.2.2:4000              # 안드로이드 에뮬레이터 + 로컬 API
 ```
 
-- 푸시는 `--dart-define=R0_FIREBASE_API_KEY=… R0_FIREBASE_APP_ID=… R0_FIREBASE_SENDER_ID=… R0_FIREBASE_PROJECT_ID=…`(웹은 `R0_FIREBASE_VAPID_KEY`)를 모두 줄 때만 켜집니다.
+- 푸시와 오류 수집은 `--dart-define=R0_FIREBASE_API_KEY=… R0_FIREBASE_APP_ID=… R0_FIREBASE_SENDER_ID=… R0_FIREBASE_PROJECT_ID=…`(웹은 `R0_FIREBASE_VAPID_KEY`)를 모두 줄 때만 켜집니다. Firebase 콘솔 준비 순서는 [외부 연동](docs/INTEGRATION.md#firebase)에 있습니다.
 
 ### 검사
 
@@ -137,19 +139,19 @@ docs/          문서와 스크린샷
 
 ## 문서
 
-| 문서                                                 | 내용                                                                |
-| ---------------------------------------------------- | ------------------------------------------------------------------- |
-| [아키텍처](docs/ARCHITECTURE.md)                     | 구성 요소, 요청 흐름(서버·브라우저 데모), 웹 코드 구조, 결정 기록   |
-| [시퀀스 다이어그램](docs/sequence-diagrams.md)       | 웹 시작과 데모 대체, 앱 로그인(PKCE), 반납과 예약 보관, 실시간 대화 |
-| [API](docs/API.md)                                   | 인증, 오류, 공개·이용자·사서 경로, 업로드, 실시간                   |
-| [개발 가이드](docs/DEVELOPMENT.md)                   | 브랜치·커밋·PR, 커밋 전 검사, 문제 해결                             |
-| [품질 검사](docs/quality.md)                         | `pnpm check` 단계, 커버리지, 시각 회귀, 성능, 접근성, CI            |
-| [디자인](docs/design.md)                             | 레퍼런스와 구현, 디자인 토큰, 화면 축별 적용, 접근성 보정           |
-| [오프라인 동작](docs/offline.md)                     | 외부 의존이 끊겼을 때의 대체 방식, 생성 표지, 데모 백엔드           |
-| [외부 연동](docs/INTEGRATION.md)                     | YES24·PostgreSQL·S3·SMTP·FCM·Sentry 설정과 없을 때                  |
-| [배포](DEPLOYMENT.md) · [운영 런북](docs/RUNBOOK.md) | 환경·환경 변수·릴리스·롤백, 확인할 곳과 자주 겪는 상황              |
-| [보안 정책](SECURITY.md) · [로드맵](ROADMAP.md)      | 제보 방법·비밀값·입력 검증, 버전별 흐름과 다음 후보                 |
-| [변경 기록](CHANGELOG.md) · [작업 규칙](AGENTS.md)   | 버전별 변경 내용, 에이전트·기여 규칙                                |
+| 문서                                                 | 내용                                                                     |
+| ---------------------------------------------------- | ------------------------------------------------------------------------ |
+| [아키텍처](docs/ARCHITECTURE.md)                     | 구성 요소, 요청 흐름(서버·브라우저 데모), 웹 코드 구조, 결정 기록        |
+| [시퀀스 다이어그램](docs/sequence-diagrams.md)       | 웹 시작과 데모 대체, 앱 로그인(PKCE), 반납과 예약 보관·알림, 실시간 대화 |
+| [API](docs/API.md)                                   | 인증, 오류, 공개·이용자·사서 경로, 업로드, 실시간                        |
+| [개발 가이드](docs/DEVELOPMENT.md)                   | 브랜치·커밋·PR, 커밋 전 검사, 문제 해결                                  |
+| [품질 검사](docs/quality.md)                         | `pnpm check` 단계, 커버리지, 시각 회귀, 성능, 접근성, CI                 |
+| [디자인](docs/design.md)                             | 레퍼런스와 구현, 디자인 토큰, 화면 축별 적용, 접근성 보정                |
+| [오프라인 동작](docs/offline.md)                     | 외부 의존이 끊겼을 때의 대체 방식, 생성 표지, 데모 백엔드                |
+| [외부 연동](docs/INTEGRATION.md)                     | YES24·PostgreSQL·S3·SMTP·FCM·Crashlytics·Sentry 설정과 없을 때           |
+| [배포](DEPLOYMENT.md) · [운영 런북](docs/RUNBOOK.md) | 환경·환경 변수·릴리스·롤백, 확인할 곳과 자주 겪는 상황                   |
+| [보안 정책](SECURITY.md) · [로드맵](ROADMAP.md)      | 제보 방법·비밀값·입력 검증, 버전별 흐름과 다음 후보                      |
+| [변경 기록](CHANGELOG.md) · [작업 규칙](AGENTS.md)   | 버전별 변경 내용, 에이전트·기여 규칙                                     |
 
 ## 웹 폰트
 

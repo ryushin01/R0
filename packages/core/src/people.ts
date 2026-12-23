@@ -246,6 +246,21 @@ export function createPeople(ctx: Ctx) {
     return { ok: true };
   }
 
+  // 알림을 보낼 이용자의 기기. 경로 표에는 올리지 않고 서버 안에서만 씁니다.
+  async function listDevices(patronId: string): Promise<{ token: string }[]> {
+    return many(
+      db,
+      z.object({ token: z.string() }),
+      "select token from devices where patron_id = $1 order by created_at",
+      [patronId],
+    );
+  }
+
+  // 푸시 서비스가 더는 없다고 알려 준 기기를 지웁니다.
+  async function removeDevice(token: string): Promise<void> {
+    await db.query("delete from devices where token = $1", [token]);
+  }
+
   return {
     loginPatron,
     loginLibrarian,
@@ -257,5 +272,7 @@ export function createPeople(ctx: Ctx) {
     getPatron,
     liftSuspension,
     registerDevice,
+    listDevices,
+    removeDevice,
   };
 }

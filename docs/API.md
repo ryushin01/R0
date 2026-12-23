@@ -28,6 +28,11 @@
 
 `GET /api/me`, `GET /api/me/loans`, `POST /api/me/loans/:id/renew`, `GET /api/me/reservations`, `POST /api/reservations`, `DELETE /api/reservations/:id`, `GET·POST /api/me/messages`, `POST /api/me/messages/read`, `POST /api/me/devices`(푸시 기기 등록)
 
+### 기기 등록과 삭제
+
+- `POST /api/me/devices` 본문 `{ token, platform }`: `token`은 10~4096자(앱은 Firebase 설치 ID를 넣음), `platform`은 `android`·`ios`·`web`. 같은 `token`이 다시 오면 주인과 플랫폼만 바꿉니다
+- 삭제 경로는 없습니다. 푸시를 보낼 때 FCM이 404 `UNREGISTERED`라고 답한 기기만 서버가 지우고, 권한·한도·일시 오류로는 지우지 않습니다. 로그아웃은 등록을 지우지 않습니다
+
 ## 사서(`librarian`) 경로(`/api/admin/*`)
 
 `stats` · `checkout`·`checkin` · `loans`(+`/:id/renew`) · `reservations`(+`DELETE /:id`) · `patrons`(+`/:id`, `/:id/lift`) · `catalog` · `books`(+`/:id/copies`, `PUT /:id/cover`) · `PATCH copies/:id` · `threads`(+`/:patronId/messages`, `/read`) · `feed`(`POST`, `DELETE /:id`)

@@ -56,6 +56,10 @@ describe("이용자·사서 계정", () => {
     await expect(
       lib.people.registerDevice(actor, { token: "short", platform: "web" }),
     ).rejects.toMatchObject({ code: "bad_request" });
+    // 알림을 보낼 때 쓰는 기기 조회·삭제
+    await expect(lib.people.listDevices(actor.id)).resolves.toEqual([{ token: "push-token-123" }]);
+    await lib.people.removeDevice("push-token-123");
+    await expect(lib.people.listDevices(actor.id)).resolves.toEqual([]);
   });
 });
 

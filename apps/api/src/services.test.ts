@@ -9,6 +9,7 @@ import { createMailer } from "./mail.ts";
 import { createStorage } from "./storage.ts";
 
 const notice = {
+  patronId: "patron-01",
   patronName: "이하늘",
   email: "reader01@r0.example",
   title: "채식주의자",

@@ -122,8 +122,14 @@ export function createCirculation(ctx: Ctx) {
     // 가장 먼저 건 대기 예약 하나
     const next = await one(
       tx,
-      z.object({ id: z.string(), patronName: z.string(), email: z.string(), title: z.string() }),
-      `select r.id, p.name as "patronName", p.email, b.title from reservations r
+      z.object({
+        id: z.string(),
+        patronId: z.string(),
+        patronName: z.string(),
+        email: z.string(),
+        title: z.string(),
+      }),
+      `select r.id, r.patron_id as "patronId", p.name as "patronName", p.email, b.title from reservations r
        join patrons p on p.id = r.patron_id join books b on b.id = r.book_id
        where r.book_id = $1 and r.status = 'waiting' order by r.created_at limit 1`,
       [bookId],
@@ -140,6 +146,7 @@ export function createCirculation(ctx: Ctx) {
     await tx.query("update copies set status = 'held' where id = $1", [copyId]);
     // 알림(메일 등)은 기다리지 않습니다(void). 알림이 늦거나 실패해도 반납 처리는 끝납니다.
     void ctx.hooks.onReservationReady?.({
+      patronId: next.patronId,
       patronName: next.patronName,
       email: next.email,
       title: next.title,

@@ -314,6 +314,9 @@ importers:
       fastify:
         specifier: ^5.12.10
         version: 5.12.10
+      jose:
+        specifier: ^6.3.1
+        version: 6.3.1
       ky:
         specifier: ^2.3.0
         version: 2.3.0

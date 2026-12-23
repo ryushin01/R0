@@ -17,6 +17,12 @@
 
 `pnpm check`(CI와 같은 검사, 단계별 `static`·`build`·`e2e`·`lighthouse`·`flutter`)를 통과시킵니다. 번들·Lighthouse·커버리지 기준은 낮추지 않습니다.
 
+## Firebase를 로컬에서 켜고 시험하기
+
+- 키 없이 되는 것: `pnpm --filter @r0/api test`(가짜 `fetch`와 시험용 RSA 키로 발송·기기 삭제), `flutter test`(켜짐/꺼짐 조건). 실제 네트워크를 부르지 않습니다
+- 실제로 켜기: `apps/api/.env`에 `FCM_PROJECT_ID`·`FCM_CLIENT_EMAIL`·`FCM_PRIVATE_KEY`를 넣고 `pnpm dev:api`. 앱은 `flutter run --release --dart-define=R0_API_URL=… --dart-define=R0_FIREBASE_API_KEY=… --dart-define=R0_FIREBASE_APP_ID=… --dart-define=R0_FIREBASE_SENDER_ID=… --dart-define=R0_FIREBASE_PROJECT_ID=…`. 디버그 빌드는 푸시만 되고 오류 수집은 꺼집니다
+- 안드로이드 빌드는 JDK 17 이상이 필요합니다(`JAVA_HOME`)
+
 ## 문제 해결
 
 - **Node 버전**: `.node-version`(24)을 씁니다. 맞지 않으면 설치·실행이 실패합니다

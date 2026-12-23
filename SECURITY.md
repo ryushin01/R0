@@ -10,10 +10,20 @@
 
 ## 비밀값과 환경 변수
 
-- 비밀값(`JWT_SECRET`, `YES24_API_KEY`, `S3_SECRET_ACCESS_KEY`, `SMTP_URL`, `DATABASE_URL`)은 API 서버(`apps/api`)에만 둡니다. 이름과 설명은 `apps/api/.env.example`에 있고 값은 `.env`에 적고 커밋하지 않습니다
+- 비밀값(`JWT_SECRET`, `YES24_API_KEY`, `S3_SECRET_ACCESS_KEY`, `SMTP_URL`, `DATABASE_URL`, `FCM_PRIVATE_KEY`)은 API 서버(`apps/api`)에만 둡니다. 이름과 설명은 `apps/api/.env.example`에 있고 값은 `.env`에 적고 커밋하지 않습니다
 - 웹은 `VITE_*` 변수만 읽으며 비밀값을 넣지 않습니다(번들에 그대로 들어감). `VITE_SENTRY_DSN`은 오류 수집 주소라 공개되어도 되는 값입니다
 - `R0_DEMO`는 공개 비밀번호의 데모 계정으로 로그인하게 하므로 운영 서버에 켜지 않습니다. 데모 토큰 비밀값(`packages/demo`)은 브라우저 안에서만 쓰는 공개 값입니다
 - 공개 데모에는 실제 DB 접속 정보·유료 키·`.env` 값을 넣지 않습니다
+
+## Firebase(푸시·오류 수집)
+
+- 서비스 계정 키는 API 서버의 `FCM_PROJECT_ID`·`FCM_CLIENT_EMAIL`·`FCM_PRIVATE_KEY`에만 둡니다. 내려받은 키 JSON은 저장소 밖에 두고 앱·웹에 넣지 않습니다. 새면 콘솔에서 그 키를 지우고 새로 만듭니다
+- `R0_FIREBASE_*`는 앱에 들어가는 공개 식별 값이며 서버 비밀값이 아닙니다(콘솔의 API 키 제한을 권장)
+- 서버 로그에 기기 ID·서비스 계정 키·접근 토큰을 남기지 않습니다
+- 푸시 본문에는 책 제목과 보관 기한만 넣고 이용자 이름·이메일은 넣지 않습니다
+- 오류 수집에 **보내는 것**: 오류 종류와 문구, 호출 경로, Crashlytics SDK가 자동으로 붙이는 기기·운영체제·앱 버전 정보와 설치 식별자
+- **보내지 않는 것**: 이용자 ID·이름·이메일·이용증(`setUserIdentifier`·사용자 정의 키·로그를 쓰지 않음). 오류 문구의 주소 쿼리(WebSocket 접속 토큰 포함)·`Bearer` 값·이메일은 지우고 보냅니다. 문구에 섞인 그 밖의 글(책 제목 등)까지 걸러 내지는 못합니다
+- 로그아웃해도 기기 등록은 남아, 다른 이용자가 그 기기에서 로그인하기 전까지 앞 이용자의 예약 알림이 갈 수 있습니다(`ROADMAP.md`)
 
 ## 인증과 입력 검증
 

@@ -16,6 +16,7 @@ import {
   createTokenIssuer,
   DomainError,
   errorResponse,
+  type Library,
 } from "@r0/core";
 import Fastify from "fastify";
 
@@ -24,6 +25,7 @@ import type { Env } from "./env.ts";
 import { toWebp } from "./images.ts";
 import { createMailer } from "./mail.ts";
 import { registerOAuth } from "./oauth.ts";
+import { createPush } from "./push.ts";
 import { createHub } from "./realtime.ts";
 import { createStorage, type Storage } from "./storage.ts";
 import { yes24Catalog } from "./yes24.ts";
@@ -51,13 +53,23 @@ export async function buildApp(options: AppOptions) {
   const storage = options.storage ?? createStorage(env, log);
   const mailer = createMailer(env, log);
   const hub = createHub();
+  // 푸시는 기기 목록이 필요해 업무 로직(lib)을 나중에 부르는 함수로 넘깁니다.
+  const push = createPush({
+    env,
+    log,
+    devices: {
+      list: (patronId) => lib.people.listDevices(patronId),
+      remove: (token) => lib.people.removeDevice(token),
+    },
+    ...(options.fetcher ? { fetcher: options.fetcher } : {}),
+  });
   // 토큰 서명 비밀값. 없으면 켤 때마다 새로 만들어(그래서 다시 켜면 로그인이 풀림) 공개된 기본값으로 서명하지 않게 합니다.
   const secret = env.JWT_SECRET ?? randomBytes(32).toString("hex");
   if (!env.JWT_SECRET)
     log("JWT_SECRET이 없어 임시 비밀값을 만들었습니다. 서버를 다시 켜면 로그인이 풀립니다.");
 
-  // 업무 로직(core)을 만듭니다. 실시간 알림·메일은 hooks로 연결합니다.
-  const lib = createLibrary({
+  // 업무 로직(core)을 만듭니다. 실시간 알림·메일·푸시는 hooks로 연결합니다.
+  const lib: Library = createLibrary({
     db: handle.db,
     now: options.now ?? (() => new Date()),
     tokens: createTokenIssuer(secret),
@@ -66,7 +78,10 @@ export async function buildApp(options: AppOptions) {
     hooks: {
       onMessage: (m) => hub.onMessage(m),
       onThreadRead: (patronId, by) => hub.onThreadRead(patronId, by),
-      onReservationReady: (n) => mailer.reservationReady(n),
+      // 메일과 푸시는 서로 기다리거나 실패시키지 않습니다(각자 오류를 잡음).
+      onReservationReady: async (n) => {
+        await Promise.all([mailer.reservationReady(n), push.reservationReady(n)]);
+      },
     },
     // YES24 키가 있을 때만 YES24를 서지 출처로 쓰고, 없으면 core가 스냅숏을 씁니다.
     ...(env.YES24_API_KEY
