@@ -26,12 +26,13 @@
 
 ## 이용자(`member`) 경로
 
-`GET /api/me`, `GET /api/me/loans`, `POST /api/me/loans/:id/renew`, `GET /api/me/reservations`, `POST /api/reservations`, `DELETE /api/reservations/:id`, `GET·POST /api/me/messages`, `POST /api/me/messages/read`, `POST /api/me/devices`(푸시 기기 등록)
+`GET /api/me`, `GET /api/me/loans`, `POST /api/me/loans/:id/renew`, `GET /api/me/reservations`, `POST /api/reservations`, `DELETE /api/reservations/:id`, `GET·POST /api/me/messages`, `POST /api/me/messages/read`, `POST·DELETE /api/me/devices`(푸시 기기 등록·삭제)
 
 ### 기기 등록과 삭제
 
 - `POST /api/me/devices` 본문 `{ token, platform }`: `token`은 10~4096자(앱은 Firebase 설치 ID를 넣음), `platform`은 `android`·`ios`·`web`. 같은 `token`이 다시 오면 주인과 플랫폼만 바꿉니다
-- 삭제 경로는 없습니다. 푸시를 보낼 때 FCM이 404 `UNREGISTERED`라고 답한 기기만 서버가 지우고, 권한·한도·일시 오류로는 지우지 않습니다. 로그아웃은 등록을 지우지 않습니다
+- `DELETE /api/me/devices` 본문 `{ token }`: 로그아웃할 때 그 기기의 등록을 지웁니다. 본인 소유만 지워지고, 남의 토큰이나 없는 토큰은 무시한 채 같은 `{ ok: true }`를 답합니다
+- 푸시를 보낼 때 FCM이 404 `UNREGISTERED`라고 답한 기기만 서버가 지우고, 권한·한도·일시 오류로는 지우지 않습니다.
 
 ## 사서(`librarian`) 경로(`/api/admin/*`)
 

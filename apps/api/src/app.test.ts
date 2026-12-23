@@ -456,3 +456,19 @@ describe("예약 도착 알림", () => {
     expect(rows).toContainEqual({ status: "ready" });
   });
 });
+
+describe("기기 등록 삭제", () => {
+  it("로그인한 본인이 HTTP로 자기 기기를 지운다", async () => {
+    const { app, lib } = await start();
+    const token = await login(app, "patron");
+    const headers = { authorization: `Bearer ${token}` };
+    const payload = { token: "device-token-1", platform: "android" };
+    await app.inject({ method: "POST", url: "/api/me/devices", headers, payload });
+
+    const res = await app.inject({ method: "DELETE", url: "/api/me/devices", headers, payload });
+
+    expect(res.statusCode).toBe(200);
+    const me = await app.inject({ url: "/api/me", headers });
+    await expect(lib.people.listDevices(me.json<{ id: string }>().id)).resolves.toEqual([]);
+  });
+});

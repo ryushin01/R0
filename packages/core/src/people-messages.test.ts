@@ -63,6 +63,29 @@ describe("이용자·사서 계정", () => {
   });
 });
 
+describe("로그아웃할 때 기기 등록 삭제", () => {
+  it("본인 기기만 지우고, 남의 토큰을 지우는 요청은 무시한다", async () => {
+    const { lib, router } = await createTestLibrary();
+    const owner = await lib.people.loginDemo({ role: "patron" });
+    const other = await lib.people.loginDemo({ role: "librarian" });
+    const request = (method: string, token: string | null) =>
+      router.handle({
+        method,
+        path: "/api/me/devices",
+        query: new URLSearchParams(),
+        body: { token: "device-token-1", platform: "android" },
+        authorization: token && `Bearer ${token}`,
+      });
+    await request("POST", owner.token);
+
+    expect((await request("DELETE", null)).status).toBe(401);
+    expect((await request("DELETE", other.token)).status).toBe(200);
+    await expect(lib.people.listDevices(owner.user.id)).resolves.toHaveLength(1);
+    expect((await request("DELETE", owner.token)).status).toBe(200);
+    await expect(lib.people.listDevices(owner.user.id)).resolves.toEqual([]);
+  });
+});
+
 describe("사서 문의(대화)", () => {
   it("같은 시각에 잇달아 보내도 대화 목록의 마지막 글과 대화 순서가 보낸 순서를 따른다", async () => {
     // 시계를 멈춰 두면 보낸 시각이 모두 같다. 통계를 모으면 계획이 색인 탐색으로 바뀌어 동점 순서가 흔들렸다.

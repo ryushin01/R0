@@ -109,6 +109,8 @@ sequenceDiagram
 
 보관 중인 복본은 그 예약자만 빌릴 수 있고(`checkout`), 보관 기한 만료와 정지 해제는 서버가 10분마다(`circulation.maintenance`) 처리합니다.
 
+로그아웃하면 앱이 로그인 토큰이 있는 동안 `DELETE /api/me/devices`로 이 기기의 등록을 지우고(본인 것만) FCM 등록을 해제합니다. 실패해도 로그아웃은 끝납니다.
+
 ## 4. 실시간 대화
 
 이용자(앱)와 사서(어드민 웹)의 1:1 대화입니다. 서버는 `apps/api/src/realtime.ts`의 허브, 데모는 MSW가 같은 메시지를 주고받습니다.

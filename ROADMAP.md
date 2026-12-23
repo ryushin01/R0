@@ -29,7 +29,6 @@
 - [ ] 장서·음반 추가 큐레이션(`pnpm snapshot:expansion`, 목록은 `packages/domain/scripts/expansion-picks.ts`)
 - [ ] 푸시·오류 수집 운영 검증: 코드는 1.6.0에 넣었고, 실제 Firebase 프로젝트 키로 기기에서 받고 콘솔에서 보고를 확인하는 일이 남음(`docs/INTEGRATION.md`)
 - [ ] iOS 푸시: Xcode의 Push Notifications 권한(Apple 개발자 계정)과 APNs 키 등록
-- [ ] 로그아웃할 때 기기 등록 지우기(지금은 같은 기기에서 다른 이용자가 로그인하기 전까지 앞 이용자의 예약 알림이 갈 수 있음)
 - [ ] 웹 푸시: 서비스 워커(`firebase-messaging-sw.js`)가 없어 지금은 안드로이드·iOS만 대상
 - [ ] 난독화 풀기 파일 올리기(안드로이드 매핑, iOS dSYM)
 - [ ] 메일 알림(예약 도착) 운영 연결(`SMTP_URL`)
