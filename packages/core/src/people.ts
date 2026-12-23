@@ -246,6 +246,31 @@ export function createPeople(ctx: Ctx) {
     return { ok: true };
   }
 
+  // 로그아웃할 때 그 기기의 등록을 지웁니다. 남의 토큰이면 아무것도 지우지 않고 같은 답을 줘 존재 여부를 알리지 않습니다.
+  async function unregisterDevice(actor: Actor, input: unknown): Promise<{ ok: true }> {
+    const { token } = parseInput(
+      z.object({ token: z.string().check(z.minLength(10), z.maxLength(4096)) }),
+      input,
+    );
+    await db.query("delete from devices where token = $1 and patron_id = $2", [token, actor.id]);
+    return { ok: true };
+  }
+
+  // 알림을 보낼 이용자의 기기. 경로 표에는 올리지 않고 서버 안에서만 씁니다.
+  async function listDevices(patronId: string): Promise<{ token: string }[]> {
+    return many(
+      db,
+      z.object({ token: z.string() }),
+      "select token from devices where patron_id = $1 order by created_at",
+      [patronId],
+    );
+  }
+
+  // 푸시 서비스가 더는 없다고 알려 준 기기를 지웁니다.
+  async function removeDevice(token: string): Promise<void> {
+    await db.query("delete from devices where token = $1", [token]);
+  }
+
   return {
     loginPatron,
     loginLibrarian,
@@ -257,5 +282,8 @@ export function createPeople(ctx: Ctx) {
     getPatron,
     liftSuspension,
     registerDevice,
+    unregisterDevice,
+    listDevices,
+    removeDevice,
   };
 }

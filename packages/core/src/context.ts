@@ -12,6 +12,8 @@ export interface Actor {
 }
 
 export interface ReservationReadyNotice {
+  // 푸시를 보낼 기기를 찾는 데 씁니다.
+  patronId: string;
   patronName: string;
   email: string;
   title: string;

@@ -18,8 +18,8 @@
 
 - 검색 웹(`apps/search/.env.example`): `VITE_API_URL`, `VITE_DEMO_MODE`, `VITE_SENTRY_DSN`, `VITE_ADMIN_URL`, `VITE_APP_URL`
 - 어드민 웹(`apps/admin/.env.example`): `VITE_API_URL`, `VITE_DEMO_MODE`, `VITE_SENTRY_DSN`, `VITE_SEARCH_URL`, `VITE_APP_URL`
-- API 서버(`apps/api/.env.example`, 검증은 `apps/api/src/env.ts`): `PORT`, `HOST`, `R0_DEMO`(운영에서는 비움), `DATABASE_URL`, `PGLITE_DATA_DIR`, `DB_TIMEOUT_MS`(기본 3000), `JWT_SECRET`, `CORS_ORIGINS`, `YES24_API_KEY`, `YES24_TIMEOUT_MS`(기본 4000), `S3_*`, `SMTP_URL`, `MAIL_FROM`, `UPLOAD_DIR`(기본 `.data/uploads`)
-- 앱 푸시: 앱 빌드의 `--dart-define R0_FIREBASE_*`
+- API 서버(`apps/api/.env.example`, 검증은 `apps/api/src/env.ts`): `PORT`, `HOST`, `R0_DEMO`(운영에서는 비움), `DATABASE_URL`, `PGLITE_DATA_DIR`, `DB_TIMEOUT_MS`(기본 3000), `JWT_SECRET`, `CORS_ORIGINS`, `YES24_API_KEY`, `YES24_TIMEOUT_MS`(기본 4000), `S3_*`, `SMTP_URL`, `MAIL_FROM`, `FCM_PROJECT_ID`·`FCM_CLIENT_EMAIL`·`FCM_PRIVATE_KEY`(푸시, 셋 모두 있을 때만), `UPLOAD_DIR`(기본 `.data/uploads`)
+- 앱 푸시·오류 수집: 앱 빌드의 `--dart-define R0_FIREBASE_*`(`API_KEY`·`APP_ID`·`SENDER_ID`·`PROJECT_ID`). 앱 ID는 플랫폼마다 다르므로 안드로이드와 iOS를 따로 빌드합니다. 공개 데모 빌드(`pages.yml`)에는 넣지 않습니다
 
 `VITE_*`에는 비밀값을 넣지 않습니다.
 

@@ -168,6 +168,9 @@ export function createRouter(lib: Library) {
   add("POST", "/api/me/devices", "member", async ({ actor, body }) =>
     people.registerDevice(actor, body),
   );
+  add("DELETE", "/api/me/devices", "member", async ({ actor, body }) =>
+    people.unregisterDevice(actor, body),
+  );
 
   // 사서
   add("GET", "/api/admin/stats", "librarian", async () => lib.stats());

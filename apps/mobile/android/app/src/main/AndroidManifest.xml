@@ -4,6 +4,14 @@
         android:label="R0"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
+        <!-- 오류 수집은 꺼진 채로 시작하고, Dart가 조건을 확인해 켠다(lib/services/crash_service.dart) -->
+        <meta-data
+            android:name="firebase_crashlytics_collection_enabled"
+            android:value="false" />
+        <!-- 푸시 register()가 Firebase 설치 ID(FID)를 돌려주려면 필요하다 -->
+        <meta-data
+            android:name="firebase_messaging_installation_id_enabled"
+            android:value="true" />
         <activity
             android:name=".MainActivity"
             android:exported="true"

@@ -70,6 +70,9 @@ class CountingApi implements LibraryApi {
   Future<String> uploadImage(Uint8List bytes, String filename) => _inner.uploadImage(bytes, filename);
   @override
   Future<void> registerDevice(String token, String platform) => _inner.registerDevice(token, platform);
+
+  @override
+  Future<void> unregisterDevice(String token) => _inner.unregisterDevice(token);
 }
 
 /// 데모 앱을 띄우고 "이용자로 둘러보기"로 들어간다(첫 화면은 피드).

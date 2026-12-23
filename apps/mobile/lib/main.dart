@@ -14,6 +14,7 @@ import 'controllers/search_controller.dart';
 import 'controllers/shelf_controller.dart';
 import 'data/library_api.dart';
 import 'services/auth_service.dart';
+import 'services/crash_service.dart';
 import 'services/push_service.dart';
 import 'ui/pages/login_page.dart';
 import 'ui/pages/shell_page.dart';
@@ -25,6 +26,8 @@ Future<void> main() async {
   if (kIsWeb) SemanticsBinding.instance.ensureSemantics();
   // 빌드할 때 --dart-define으로 받은 설정을 읽습니다.
   final config = AppConfig.fromEnvironment();
+  // 뒤에 나는 오류를 놓치지 않게 가장 먼저 켭니다(Firebase 설정이 없으면 바로 돌아옴).
+  await startCrashReporting(config);
   final api = await createApi(config);
   await registerApp(api, config);
   runApp(const R0App());

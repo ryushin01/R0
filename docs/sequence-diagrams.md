@@ -70,6 +70,8 @@ sequenceDiagram
     participant core as 업무 로직<br/>(circulation.checkin)
     participant DB as PostgreSQL
     participant 메일 as 메일(SMTP)
+    participant 푸시 as 푸시(push.ts)
+    participant FCM as FCM HTTP v1
 
     사서->>어드민: 등록번호 입력 후 반납
     어드민->>core: POST /api/admin/checkin { copyId }
@@ -82,6 +84,7 @@ sequenceDiagram
     alt 대기 예약이 있음
         core->>DB: 예약 ready(보관 기한 RULES.holdDays), 복본 held
         core-)메일: hooks.onReservationReady (기다리지 않음)
+        core-)푸시: 같은 훅 (기다리지 않음)
     else 없음
         core->>DB: 복본 available(서가로)
     end
@@ -89,9 +92,24 @@ sequenceDiagram
     core-->>어드민: { loan, heldFor }
     어드민-->>사서: 반납 결과와 "예약자 보관" 안내
     Note over 메일: SMTP_URL이 없으면 보내지 않고 로그에만 남깁니다. 실패해도 반납은 끝난 상태입니다
+    opt FCM_* 설정과 그 이용자의 기기가 있음
+        푸시->>DB: devices에서 이용자의 기기 조회
+        푸시->>FCM: 접근 토큰(없거나 만료 직전이면 새로 받음)
+        loop 기기마다
+            푸시->>FCM: messages:send { fid, notification }
+            alt 404 UNREGISTERED
+                FCM-->>푸시: 등록 해제
+                푸시->>DB: 그 기기만 삭제
+            else 그 밖의 오류
+                FCM-->>푸시: 로그만 남기고 기기는 유지
+            end
+        end
+    end
 ```
 
 보관 중인 복본은 그 예약자만 빌릴 수 있고(`checkout`), 보관 기한 만료와 정지 해제는 서버가 10분마다(`circulation.maintenance`) 처리합니다.
+
+로그아웃하면 앱이 로그인 토큰이 있는 동안 `DELETE /api/me/devices`로 이 기기의 등록을 지우고(본인 것만) FCM 등록을 해제합니다. 실패해도 로그아웃은 끝납니다.
 
 ## 4. 실시간 대화
 

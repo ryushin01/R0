@@ -4,6 +4,25 @@
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-23
+
+### 추가
+
+- 예약한 책이 도착하면 메일과 함께 그 이용자의 모든 기기에 푸시를 보냄(Firebase Cloud Messaging HTTP v1). `firebase-admin` 없이 `jose`로 서비스 계정 JWT를 서명하고 접근 토큰은 만료 전까지 다시 씀. 서버 환경 변수 `FCM_PROJECT_ID`·`FCM_CLIENT_EMAIL`·`FCM_PRIVATE_KEY`가 모두 있을 때만 켜짐
+- 로그아웃하면 이 기기의 푸시 등록을 지움(`DELETE /api/me/devices`, 본인 것만)과 FCM 해제. 로그인이 만료된 채 켜면 FCM 등록을 해제
+- FCM이 등록 해제(404 `UNREGISTERED`)라고 답한 기기만 `devices`에서 지움. 푸시 실패는 예약 처리와 메일에 영향 없음
+- 앱 오류 수집(`firebase_crashlytics`): Flutter 프레임워크 오류와 잡히지 않은 비동기 오류. 안드로이드·iOS 배포 빌드에서 `R0_FIREBASE_*`가 있을 때만 켜지고 웹·데모·디버그에서는 끔. 오류 문구의 주소 쿼리·접속 토큰·이메일은 지우고 보냄
+- 안드로이드에 Crashlytics Gradle 플러그인(3.0.8, 매핑 파일 업로드는 끔)
+
+### 수정
+
+- 푸시 등록이 Firebase 설치 ID(FID)를 받도록 안드로이드 `firebase_messaging_installation_id_enabled`, iOS `FirebaseMessagingInstallationIdEnabled` 설정을 더함(`register()`에 필요)
+
+### 바뀜
+
+- 앱 버전 1.5.5 → 1.6.0(`pubspec.yaml` 빌드 번호 1006000, 정보 화면)
+- 실제 Firebase 프로젝트 키로 하는 발송·수신·오류 보고 확인은 아직 하지 않음
+
 ## [1.5.5] - 2026-12-23
 
 ### 바뀜

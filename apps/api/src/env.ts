@@ -34,6 +34,10 @@ const envSchema = z.object({
   S3_PUBLIC_URL: optional,
   SMTP_URL: optional,
   MAIL_FROM: z._default(z.string(), "R0 도서관 <no-reply@r0.example>"),
+  // 푸시(FCM HTTP v1) 서비스 계정. 셋이 모두 있을 때만 보냅니다.
+  FCM_PROJECT_ID: optional,
+  FCM_CLIENT_EMAIL: optional,
+  FCM_PRIVATE_KEY: optional,
   UPLOAD_DIR: z._default(z.string(), ".data/uploads"),
 });
 

@@ -19,6 +19,8 @@ CI와 같은 검사를 `pnpm check`(`scripts/check.mjs`) 하나로 돌립니다.
 - 로직 계층(`packages/domain`·`packages/core`·`packages/web-kit`·`apps/api`)은 줄·문장 80% 이상, 모든 패키지는 지금 값(정수로 내림) 아래로 내려가지 않습니다. 웹·서버 전체 줄과 앱(`flutter test --coverage`) 줄은 `coverage-baseline.json`
 - `pnpm coverage`: 측정과 표. CI는 표를 작업 요약(`$GITHUB_STEP_SUMMARY`)에 씁니다. 값을 올렸으면 기준도 올립니다
 
+외부 서비스(YES24·FCM) 시험은 가짜 `fetch`를 쓰며 실제 네트워크를 부르지 않습니다. Firebase 플러그인을 실제로 부르는 부분은 단위 시험 밖이라 안드로이드·iOS 빌드와 실제 기기에서 확인해야 합니다(`flutter build apk`는 `pnpm check`에 없음).
+
 ## 시각 회귀
 
 - `e2e/tests/visual.spec.ts`: 검색 웹(첫 화면·검색 결과·상세·로그인·내 서재·404)·어드민(로그인·대시보드·장서·대출·장서 상세)을 데스크톱·모바일로, Storybook의 모든 스토리를 데스크톱으로 `toHaveScreenshot` 비교합니다. 바깥 요청(표지)은 막아 생성 표지로 고정하고, 날짜·시각 글자는 가리며, 동작 줄이기로 별 배경을 멈춥니다

@@ -200,4 +200,7 @@ class HttpLibraryApi implements LibraryApi {
   @override
   Future<void> registerDevice(String token, String platform) async =>
       _call('POST', '/me/devices', data: {'token': token, 'platform': platform});
+
+  @override
+  Future<void> unregisterDevice(String token) async => _call('DELETE', '/me/devices', data: {'token': token});
 }

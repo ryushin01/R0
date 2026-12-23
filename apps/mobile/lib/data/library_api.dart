@@ -54,4 +54,7 @@ abstract interface class LibraryApi {
   Stream<ChatMessage> get incoming;
 
   Future<void> registerDevice(String token, String platform);
+
+  /// 로그아웃할 때 이 기기의 푸시 등록을 지운다(본인 것만 지워짐).
+  Future<void> unregisterDevice(String token);
 }

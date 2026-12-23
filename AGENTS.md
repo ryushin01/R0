@@ -13,12 +13,12 @@ R0(Read Zero)는 도서관 장서 관리 서비스입니다. 자세한 내용은
 - pnpm workspaces + Turborepo, Node.js 24 이상(`.node-version`), TypeScript 6.0 strict(typescript-eslint 지원 범위라 7로 올리지 않음), ESLint 9
 - `packages/domain`: zod/mini 계약(API·토큰·실시간 메시지), KDC·청구기호, 이용 규칙(`RULES`), 서지 스냅숏(`pnpm snapshot:books`, 장서 확대 `snapshot:expansion`: 도서 Open Library→YES24, 음반 MusicBrainz CC0). 검색 조건에 분야(장르) `category`와 패싯 `facets.categories`
 - `packages/core`: PostgreSQL·PGlite 공통 SQL 업무 로직과 경로 표(`createRouter`). 서버와 브라우저 데모가 같은 코드를 쓰므로 Node 전용 API 금지(Web Crypto, jose)
-- `apps/api`: Fastify 5(core 라우터 + 업로드 sharp·S3 호환/로컬, WebSocket `ws`, 앱 로그인 `/oauth/authorize` PKCE, nodemailer, YES24 호출 ky). `node src/server.ts`로 빌드 없이 실행
+- `apps/api`: Fastify 5(core 라우터 + 업로드 sharp·S3 호환/로컬, WebSocket `ws`, 앱 로그인 `/oauth/authorize` PKCE, nodemailer, YES24 호출 ky, 예약 도착 푸시는 `src/push.ts`가 FCM HTTP v1을 jose 서명으로 직접 부름 — `firebase-admin`을 쓰지 않음). `node src/server.ts`로 빌드 없이 실행
 - RSS: 검색 웹 `/feed.xml`은 빌드할 때 `apps/search/feed-plugin.ts`가 만드는 정적 파일입니다(서버 없음). 소식 원본 `demoNotices`와 `buildRss`·`libraryFeedItems`는 `packages/domain/src/feed.ts`에 있고 시드와 공유합니다. `apps/search/public/_headers`의 `/feed.xml` `application/rss+xml` 헤더와 SPA 경로(Pages 기본 동작, `public/404.html`·`_redirects`를 두지 않음)를 바꾸면 `apps/search/feed-plugin.test.ts`가 알려 줍니다
 - 스트리밍: 어드민 대화의 데모 이용자 답은 `streamText`(`packages/web-kit/src/stream-text.ts`, `async function*`)로 조금씩 나타납니다. `useStreamedText`는 "동작 줄이기"면 전체를 바로 보이고, 스크린리더에는 전체 글을 한 번만 읽히게(`aria-hidden` + 화면 밖 글) 합니다
 - `packages/demo`: 브라우저 데모 백엔드(PGlite를 Web Worker에서, MSW가 HTTP·WebSocket을 가로챔). `packages/web-kit`: API 클라이언트(ky)·서버 확인과 데모 대체·세션·실시간·Sentry/web-vitals. `packages/ui`: vanilla-extract 토큰·공통 컴포넌트·브랜드 자산·Storybook
 - 웹 앱은 React 19 + Vite 8 + TanStack Query + React Router, FSD(`app → pages → widgets → features → entities → shared`). 한 페이지에서만 쓰는 UI는 그 페이지 슬라이스에 둡니다. 경계는 `packages/config/eslint-fsd.mjs`와 Steiger가 `pnpm lint`에서 검사
-- `apps/mobile`: Flutter 3.47(pnpm 워크스페이스 밖). GetX(상태·이동), dio·web_socket_channel(서버), 앱에 든 데모 시드(`assets/demo/seed.json`, `pnpm --filter @r0/core export:mobile-seed`로 다시 만듦)로 도는 `DemoLibraryApi`, 로그인은 flutter_web_auth_2 + PKCE(서버 `/oauth/authorize`), 토큰은 flutter_secure_storage, 푸시는 `--dart-define R0_FIREBASE_*`가 모두 있을 때만. 글꼴은 `assets/fonts`, 웹 빌드는 대체 글꼴을 바깥에서 받지 않게 `web/flutter_bootstrap.js`에서 막습니다
+- `apps/mobile`: Flutter 3.47(pnpm 워크스페이스 밖). GetX(상태·이동), dio·web_socket_channel(서버), 앱에 든 데모 시드(`assets/demo/seed.json`, `pnpm --filter @r0/core export:mobile-seed`로 다시 만듦)로 도는 `DemoLibraryApi`, 로그인은 flutter_web_auth_2 + PKCE(서버 `/oauth/authorize`), 토큰은 flutter_secure_storage, 푸시(firebase_messaging, 서버에는 Firebase 설치 ID를 등록)와 오류 수집(firebase_crashlytics, 안드로이드·iOS 배포 빌드만)은 `--dart-define R0_FIREBASE_*`가 모두 있을 때만. 초기화는 `lib/services/firebase_service.dart` 한곳. `google-services.json` 없이 쓰므로 Crashlytics Gradle 플러그인(build ID)을 빼면 앱이 시작할 때 죽습니다. 글꼴은 `assets/fonts`, 웹 빌드는 대체 글꼴을 바깥에서 받지 않게 `web/flutter_bootstrap.js`에서 막습니다
 - 어드민은 antd 6(다크 테마, `app/shell/theme.ts`)과 vanilla-extract를 함께 쓰고 페이지를 경로별 지연 로딩합니다. antd `List`는 지원 종료 예정이라 `shared/ui/SimpleList`를 씁니다
 - 디자인은 stanza27.com(사용 허락 받음)의 연출을 따릅니다: 별 배경·행성 지평선, 넓은 자간 대문자 제목과 CRT 번짐(SVG 필터), LOG 머리글·빗금 막대, 모서리 꺾쇠 HUD 버튼. 글꼴은 검색 웹 Signika+카카오 작은글씨(+Pretendard), 어드민 Overpass+Stylish(+Pretendard), 앱 Varela Round+Pretendard(저장소에 포함, 오프라인 가능). 자세히는 `docs/design.md`
 - 로고는 `packages/ui/brand/logo-original.jpg`(Magnific/Freepik 무료 벡터, 저작자 표기 필요). 파생 자산은 `pnpm brand`로 다시 만듭니다
@@ -27,7 +27,7 @@ R0(Read Zero)는 도서관 장서 관리 서비스입니다. 자세한 내용은
 
 - `pnpm install` → `pnpm dev`(API 4000·검색 5173·어드민 5174). `.env` 없이 데모 데이터로 뜹니다
 - 웹만 띄우면(`pnpm dev:search`) 서버가 없으므로 브라우저 안 데모 백엔드로 동작합니다. 서버와 붙이려면 웹에 `VITE_API_URL=http://127.0.0.1:4000`
-- 환경 변수 이름: `apps/api/.env.example`, `apps/search/.env.example`, `apps/admin/.env.example`
+- 환경 변수 이름: `apps/api/.env.example`(푸시는 `FCM_PROJECT_ID`·`FCM_CLIENT_EMAIL`·`FCM_PRIVATE_KEY`), `apps/search/.env.example`, `apps/admin/.env.example`
 - 앱: `cd apps/mobile && flutter pub get && flutter run -d chrome --dart-define=R0_DEMO=true`(서버와 붙이려면 `--dart-define=R0_API_URL=…`)
 - 그 밖에: `pnpm snapshot:books`(네트워크), `pnpm brand`(로고·파비콘·OG), `pnpm --filter @r0/ui storybook`
 
@@ -77,6 +77,7 @@ R0(Read Zero)는 도서관 장서 관리 서비스입니다. 자세한 내용은
 ## 8. 보안·주의사항
 
 - 비밀값·`.env`를 커밋하지 않고 `VITE_*`에 비밀값을 넣지 않습니다. 데모 토큰 비밀값(`packages/demo`)은 브라우저 안에서만 쓰는 공개 값이라 서버에 쓰지 않습니다
+- Firebase 서비스 계정 키(`FCM_PRIVATE_KEY`)는 API 서버에만 둡니다. 키 JSON·`google-services.json`·`GoogleService-Info.plist`를 커밋하지 않고, 앱에서 이용자 식별자를 오류 수집에 보내지 않습니다(`SECURITY.md`)
 - `R0_DEMO`는 데모 계정(공개 비밀번호)으로 로그인하게 하므로 운영 서버에 켜지 않습니다. 시드는 PGlite이거나 `R0_DEMO`일 때만 넣습니다
 - 표지 그림은 저장소에 넣지 않습니다(재배포가 허락된 표지가 없음, `docs/offline.md`). YES24 표지는 출처 표기·상품 링크와 함께 링크만 하고, 없거나 받지 못하면 책마다 다른 생성 표지(`coverDesign`, 웹·앱 같은 계산)
 - 먼저 묻기: 새 런타임 의존성, 빌드·배포 설정(`public/_headers`, 워크플로), DB 스키마 마이그레이션
@@ -99,4 +100,4 @@ R0(Read Zero)는 도서관 장서 관리 서비스입니다. 자세한 내용은
 
 ### 결정
 
-- 아직 없음
+- 2026-12-23: Firebase는 FCM·Crashlytics만 씁니다(인증·DB·저장소는 그대로). 서버 발송은 `firebase-admin` 대신 `jose`와 FCM HTTP v1 (`docs/DECISIONS.md`)

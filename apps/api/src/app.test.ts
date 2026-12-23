@@ -1,3 +1,4 @@
+import { generateKeyPairSync } from "node:crypto";
 import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -400,5 +401,74 @@ describe("API 서버", () => {
       ws.on("close", (c) => resolve(c));
     });
     expect(code).toBe(4401);
+  });
+});
+
+describe("예약 도착 알림", () => {
+  it("푸시가 실패해도 메일과 예약 처리는 성공하고, 등록 해제된 기기만 지운다", async () => {
+    const { privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
+    const fetcher = vi.fn<typeof fetch>(async (input) => {
+      const url = input instanceof Request ? input.url : String(input);
+      if (url.endsWith("/token")) {
+        return Response.json({ access_token: "access", expires_in: 3600 });
+      }
+      if (!(input instanceof Request)) throw new Error("Request가 아닙니다");
+      const body = await input.text();
+      return body.includes("device-gone-1")
+        ? Response.json({ error: { details: [{ errorCode: "UNREGISTERED" }] } }, { status: 404 })
+        : Response.json({ error: { status: "UNAVAILABLE" } }, { status: 503 });
+    });
+    const { lib, handle } = await start(
+      {
+        FCM_PROJECT_ID: "r0-test",
+        FCM_CLIENT_EMAIL: "push@r0-test.iam.gserviceaccount.com",
+        FCM_PRIVATE_KEY: privateKey.export({ type: "pkcs8", format: "pem" }).toString(),
+      },
+      fetcher,
+    );
+    const reader = { id: "patron-10", role: "patron" as const, name: "임준서" };
+    await lib.people.registerDevice(reader, { token: "device-gone-1", platform: "android" });
+    await lib.people.registerDevice(reader, { token: "device-live-1", platform: "ios" });
+
+    // 모두 대출 중인 책을 예약하고 한 권을 반납합니다.
+    let bookId = "";
+    let copyId = "";
+    for (const book of (await lib.books.search({ size: 100 })).items) {
+      if (book.availableCopies > 0 || book.waitingReservations > 0) continue;
+      const { copies } = await lib.books.getBook(book.id);
+      if (copies.length === 0 || !copies.every((c) => c.status === "on_loan")) continue;
+      bookId = book.id;
+      copyId = copies[0]?.id ?? "";
+      break;
+    }
+    await lib.circulation.reserve(reader, { bookId });
+    const { heldFor } = await lib.circulation.checkin({ copyId });
+
+    expect(heldFor?.patronId).toBe("patron-10");
+    await vi.waitFor(async () => {
+      expect(await lib.people.listDevices("patron-10")).toEqual([{ token: "device-live-1" }]);
+      // 토큰 발급 1번 + 기기 2대
+      expect(fetcher).toHaveBeenCalledTimes(3);
+    });
+    const { rows } = await handle.db.query("select status from reservations where patron_id = $1", [
+      "patron-10",
+    ]);
+    expect(rows).toContainEqual({ status: "ready" });
+  });
+});
+
+describe("기기 등록 삭제", () => {
+  it("로그인한 본인이 HTTP로 자기 기기를 지운다", async () => {
+    const { app, lib } = await start();
+    const token = await login(app, "patron");
+    const headers = { authorization: `Bearer ${token}` };
+    const payload = { token: "device-token-1", platform: "android" };
+    await app.inject({ method: "POST", url: "/api/me/devices", headers, payload });
+
+    const res = await app.inject({ method: "DELETE", url: "/api/me/devices", headers, payload });
+
+    expect(res.statusCode).toBe(200);
+    const me = await app.inject({ url: "/api/me", headers });
+    await expect(lib.people.listDevices(me.json<{ id: string }>().id)).resolves.toEqual([]);
   });
 });

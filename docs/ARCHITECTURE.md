@@ -9,7 +9,7 @@ pnpm workspaces + Turborepo 모노레포입니다(Node.js 24 이상, TypeScript 
 | `apps/search`      | 도서관 내부 검색 웹(React 19·Vite 8·TanStack Query·React Router). Cloudflare Pages `r0-search-ryushin01` |
 | `apps/admin`       | 어드민 웹(antd 6 다크 테마·vanilla-extract, 경로별 지연 로딩). Cloudflare Pages `r0-admin-ryushin01`     |
 | `apps/mobile`      | 이용자 앱(Flutter 3.47·GetX, pnpm 워크스페이스 밖). 웹 빌드는 GitHub Pages                               |
-| `apps/api`         | Fastify 5 서버: core 라우터, 업로드(sharp), WebSocket(`ws`), OAuth PKCE, 메일, YES24 호출                |
+| `apps/api`         | Fastify 5 서버: core 라우터, 업로드(sharp), WebSocket(`ws`), OAuth PKCE, 메일, 푸시(FCM), YES24 호출     |
 | `packages/domain`  | zod/mini 계약(API·토큰·실시간 메시지), KDC·청구기호, 이용 규칙, 서지 스냅숏                              |
 | `packages/core`    | PostgreSQL·PGlite 공통 SQL 업무 로직과 경로 표. Node 전용 API 금지(브라우저에서도 돎)                    |
 | `packages/demo`    | 브라우저 데모 백엔드(PGlite Web Worker + MSW)                                                            |
@@ -26,6 +26,11 @@ pnpm workspaces + Turborepo 모노레포입니다(Node.js 24 이상, TypeScript 
 ```
 
 앱은 서버가 없으면 앱에 든 `assets/demo/seed.json`으로 `DemoLibraryApi`가 동작합니다. 주요 흐름(웹 시작과 데모 대체, 앱 로그인 PKCE, 반납과 예약 보관, 실시간 대화)의 순서는 [시퀀스 다이어그램](sequence-diagrams.md)에 있습니다.
+
+## 알림과 오류 수집
+
+- 예약 도착: core의 `onReservationReady` 훅을 API 서버가 받아 메일(`mail.ts`)과 푸시(`push.ts`)를 따로 보냅니다. 기기 목록 조회·삭제는 core(`people.listDevices`·`removeDevice`)에 있고 경로 표에는 올리지 않습니다. 브라우저 데모는 이 훅을 잇지 않아 바깥 요청이 없습니다
+- 앱: `firebase_service.dart`가 한 번 초기화하고 `push_service.dart`(설치 ID 등록)와 `crash_service.dart`(오류 수집)가 함께 씁니다
 
 ## 웹 코드 구조
 

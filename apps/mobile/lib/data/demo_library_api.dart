@@ -281,4 +281,7 @@ class DemoLibraryApi implements LibraryApi {
 
   @override
   Future<void> registerDevice(String token, String platform) => _later(null);
+
+  @override
+  Future<void> unregisterDevice(String token) => _later(null);
 }

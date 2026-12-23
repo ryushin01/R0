@@ -56,6 +56,33 @@ describe("이용자·사서 계정", () => {
     await expect(
       lib.people.registerDevice(actor, { token: "short", platform: "web" }),
     ).rejects.toMatchObject({ code: "bad_request" });
+    // 알림을 보낼 때 쓰는 기기 조회·삭제
+    await expect(lib.people.listDevices(actor.id)).resolves.toEqual([{ token: "push-token-123" }]);
+    await lib.people.removeDevice("push-token-123");
+    await expect(lib.people.listDevices(actor.id)).resolves.toEqual([]);
+  });
+});
+
+describe("로그아웃할 때 기기 등록 삭제", () => {
+  it("본인 기기만 지우고, 남의 토큰을 지우는 요청은 무시한다", async () => {
+    const { lib, router } = await createTestLibrary();
+    const owner = await lib.people.loginDemo({ role: "patron" });
+    const other = await lib.people.loginDemo({ role: "librarian" });
+    const request = (method: string, token: string | null) =>
+      router.handle({
+        method,
+        path: "/api/me/devices",
+        query: new URLSearchParams(),
+        body: { token: "device-token-1", platform: "android" },
+        authorization: token && `Bearer ${token}`,
+      });
+    await request("POST", owner.token);
+
+    expect((await request("DELETE", null)).status).toBe(401);
+    expect((await request("DELETE", other.token)).status).toBe(200);
+    await expect(lib.people.listDevices(owner.user.id)).resolves.toHaveLength(1);
+    expect((await request("DELETE", owner.token)).status).toBe(200);
+    await expect(lib.people.listDevices(owner.user.id)).resolves.toEqual([]);
   });
 });
 

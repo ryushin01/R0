@@ -1,4 +1,6 @@
 // [파일 설명] 앱 전체 상태(API·로그인·푸시)를 쥔 GetX 컨트롤러
+import 'dart:async';
+
 import 'package:get/get.dart';
 
 import '../app/config.dart';
@@ -32,6 +34,8 @@ class AppController extends GetxController {
   Future<void> restore() async {
     // 기기에 저장된 로그인이 있으면 되살립니다.
     session.value = await auth.restore();
+    // 만료 등으로 로그인이 없으면 남은 푸시 등록을 풉니다(앱 시작을 늦추지 않게 기다리지 않음).
+    if (session.value == null) unawaited(push.release(api, signedIn: false));
   }
 
   // 로그인 방식(데모·도서관 로그인)만 달리하고, 진행 표시·오류 처리·푸시 준비는 함께 씁니다.
@@ -56,6 +60,8 @@ class AppController extends GetxController {
   Future<void> loginWithLibrary() => _run(auth.loginWithLibrary);
 
   Future<void> logout() async {
+    // 로그인 토큰이 있는 동안 서버의 기기 등록을 지웁니다(실패해도 로그아웃은 계속).
+    await push.release(api, signedIn: true);
     await auth.logout();
     session.value = null;
   }

@@ -28,6 +28,12 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<!-- 오류 수집은 꺼진 채로 시작하고, Dart가 조건을 확인해 켠다 -->
+	<key>FirebaseCrashlyticsCollectionEnabled</key>
+	<false/>
+	<!-- 푸시 register()가 Firebase 설치 ID(FID)를 돌려주려면 필요하다 -->
+	<key>FirebaseMessagingInstallationIdEnabled</key>
+	<true/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>
