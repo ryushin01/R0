@@ -43,6 +43,9 @@ export const select = style([
   input,
   {
     appearance: "none",
+    // 직접 그리면 위아래 여백까지 적용되어 높이가 늘어나므로, 기본 모양 때와 같은 최소 높이(44px)만 씁니다.
+    paddingTop: 0,
+    paddingBottom: 0,
     paddingRight: "40px",
     // 두 개의 45도 삼각형을 붙여 아래를 향한 화살표를 만듭니다(CSP와 무관하게 그림 파일이 필요 없음).
     backgroundImage: `linear-gradient(45deg, transparent 50%, ${vars.color.text} 50%), linear-gradient(135deg, ${vars.color.text} 50%, transparent 50%)`,
