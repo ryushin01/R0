@@ -26,13 +26,17 @@ CI의 필수 검사 `check`는 위 작업을 모으는 맨 끝 작업입니다. 
 ## 시각 회귀
 
 - `e2e/tests/visual.spec.ts`: 검색 웹(첫 화면·검색 결과·상세·로그인·내 서재·404)·어드민(로그인·대시보드·장서·대출·장서 상세)을 데스크톱·모바일로, Storybook의 모든 스토리를 데스크톱으로 `toHaveScreenshot` 비교합니다. 바깥 요청(표지)은 막아 생성 표지로 고정하고, 날짜·시각 글자는 가리며, 동작 줄이기로 별 배경을 멈춥니다
-- 기준 이미지(`e2e/tests/__screenshots__`)는 CI와 같은 Linux에서 만듭니다. macOS·Windows에서는 건너뛰고, `pnpm visual:docker`(비교)·`pnpm visual:update`(기준 다시 만들기)가 Playwright 공식 Docker 이미지에서 돌립니다(colima 가능). 저장소가 Docker가 공유하는 경로(colima는 기본으로 홈 아래)에 있어야 하고, 아니면 스크립트가 멈춥니다. CI에서 기준이 없거나 다르면 실패하고 결과물(`playwright-results-*`)에 새 이미지·차이 이미지가 남습니다
+- 기준 이미지(`e2e/tests/__screenshots__`)는 CI와 같은 Linux에서 만들고, macOS·Windows에서는 건너뜁니다
+- 로컬에서는 `pnpm visual:docker`(비교)·`pnpm visual:update`(기준 다시 만들기)가 Playwright 공식 Docker 이미지에서 돌립니다(colima 가능). 저장소가 Docker가 공유하는 경로(colima는 기본으로 홈 아래)에 없으면 스크립트가 멈춥니다
+- CI에서 기준이 없거나 다르면 실패하고 결과물(`playwright-results-*`)에 새 이미지·차이 이미지가 남습니다
 
 ## 성능
 
 - 번들 크기(size-limit)와 Lighthouse 기준은 그대로입니다(`AGENTS.md` 4절)
 - API 부하는 로컬에서만 잽니다: `pnpm bench:api`(autocannon, PGlite 메모리·데모 시드, 빈 포트). 운영 서버·DB에는 돌리지 않습니다
-- 질의 성능 회귀는 단위 테스트가 막습니다: `packages/core/src/query-plan.test.ts`가 검색·책 상세·통계가 보내는 질의를 모두 `EXPLAIN ANALYZE`해 대출·복본·예약 표를 책마다 되풀이해 훑는 계획(반복 순차 탐색으로 2,000행 넘게 읽음)이 없는지, `search-equivalence.test.ts`가 정렬·필터·초성 검색·패싯·대출 수 결과가 그대로인지(스냅숏) 봅니다
+- 질의 성능 회귀는 단위 테스트가 막습니다
+  - `packages/core/src/query-plan.test.ts`: 검색·책 상세·통계 질의를 모두 `EXPLAIN ANALYZE`해 대출·복본·예약 표를 책마다 되풀이해 훑는 계획(반복 순차 탐색으로 2,000행 넘게 읽음)이 없는지
+  - `search-equivalence.test.ts`: 정렬·필터·초성 검색·패싯·대출 수 결과가 그대로인지(스냅숏)
 
 ## 접근성
 
@@ -42,6 +46,6 @@ CI의 필수 검사 `check`는 위 작업을 모으는 맨 끝 작업입니다. 
 ## CI 빌드 시간
 
 - 캐시: pnpm 저장소(setup-node), `.turbo`(로컬 캐시, 원격 캐시 토큰 없음), Vite·Storybook 캐시, Flutter SDK·pub. 브라우저는 Playwright 공식 이미지에 들어 있어 내려받지 않습니다
-- `concurrency`로 같은 브랜치의 이전 실행을 취소하고, 바뀐 경로로 작업을 고릅니다(앱만 바뀌면 웹 작업 생략, 웹만 바뀌면 Flutter 생략, Markdown만 바뀌면 모두 생략)
+- `concurrency`로 같은 브랜치의 이전 실행을 취소하고, 바뀐 경로로 작업을 고릅니다(앱만 바뀌면 웹 작업 생략, 웹만 바뀌면 Flutter 생략, Markdown만 바뀌면 `static`의 `pnpm check light`만)
 - PR의 정적 검사는 `turbo --affected`, build 작업의 데모 빌드(`dist`)를 E2E(`E2E_PREBUILT=1`)·Lighthouse가 다시 쓰고, E2E는 세 조각(`--shard`, CI 작업자 3)으로 동시에 돕니다
 - E2E가 띄우는 로컬 서버 포트(검색 4173·어드민 4174·앱 4175·대체 빌드 4183·보안 헤더 4190·Storybook 4192)는 `e2e/ports.ts` 한곳에 있고, 다른 작업과 겹치면 `E2E_PORT_BASE`로 통째로 옮깁니다(예: `E2E_PORT_BASE=4120 pnpm e2e` → 4120·4121·4122·4130·4137·4139). Lighthouse(`lighthouserc.json`)는 4173·4174 그대로입니다

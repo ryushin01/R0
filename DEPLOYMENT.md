@@ -10,7 +10,7 @@
 | Storybook      | 검색 웹 빌드에 포함                                                                 | https://r0-search-ryushin01.pages.dev/storybook/ | 검색 웹과 함께                                            |
 | API 서버       | 공개 배포 없음(`apps/api`는 `node src/server.ts`로 실행)                            | —                                                | 공개 데모는 브라우저 안 데모 백엔드를 씁니다              |
 
-2026-12-06 Vercel(Hobby) 팀이 무료 사용량 초과로 멈춰 검색·어드민 웹을 Cloudflare Pages로 옮겼습니다. `main`에 푸시하면 `.github/workflows/deploy.yml`이 `VITE_DEMO_MODE=1`로 두 앱을 빌드해 올립니다.
+2026-12-06 Vercel(Hobby) 팀이 무료 사용량 초과로 멈춰 검색·어드민 웹을 Cloudflare Pages로 옮겼습니다. `main`에 푸시하면 `.github/workflows/deploy.yml`이 `VITE_DEMO_MODE=1`로 두 앱을 빌드해 올립니다. `deploy.yml`·`pages.yml`은 손으로 실행(`workflow_dispatch`)해도 `main`에서만 배포합니다.
 
 ## 환경 변수
 
