@@ -18,6 +18,8 @@ concurrency:
 jobs:
   deploy:
     name: Cloudflare Pages
+    # 손으로 실행해도 main만 운영에 올린다(다른 브랜치 산출물이 운영에 올라가지 않게).
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment:
       name: production

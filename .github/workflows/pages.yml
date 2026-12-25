@@ -20,6 +20,8 @@ concurrency:
 
 jobs:
   build:
+    # 손으로 실행해도 main만 올린다(deploy는 build가 건너뛰면 함께 건너뜀).
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     defaults:
