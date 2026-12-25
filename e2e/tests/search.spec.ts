@@ -47,6 +47,7 @@ test.describe("도서관 내부 검색 웹(데모)", () => {
         position: style.backgroundPositionX,
         left: style.paddingLeft,
         right: style.paddingRight,
+        height: select.getBoundingClientRect().height,
       };
     });
     expect(arrow).toEqual({
@@ -54,6 +55,7 @@ test.describe("도서관 내부 검색 웹(데모)", () => {
       position: "calc(100% - 20px), calc(100% - 14px)",
       left: "14px",
       right: "40px",
+      height: 44,
     });
   });
 
