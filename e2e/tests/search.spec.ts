@@ -37,6 +37,28 @@ test.describe("도서관 내부 검색 웹(데모)", () => {
     await expect(page.getByRole("link", { name: "Red Moon: To You My Light" })).toBeVisible();
   });
 
+  test("필터 선택 상자의 화살표는 오른쪽 테두리에 붙지 않는다", async ({ page }) => {
+    await freshStart(page, `${BASE}/search`);
+    // 기본 화살표는 위치를 맞출 수 없어 직접 그립니다. 화살표 끝과 테두리 안쪽 사이는 왼쪽 안쪽 여백(14px)과 같습니다.
+    const arrow = await page.getByRole("combobox", { name: "분야(장르)" }).evaluate((select) => {
+      const style = getComputedStyle(select);
+      return {
+        appearance: style.appearance,
+        position: style.backgroundPositionX,
+        left: style.paddingLeft,
+        right: style.paddingRight,
+        height: select.getBoundingClientRect().height,
+      };
+    });
+    expect(arrow).toEqual({
+      appearance: "none",
+      position: "calc(100% - 20px), calc(100% - 14px)",
+      left: "14px",
+      right: "40px",
+      height: 44,
+    });
+  });
+
   test("검색 → 분류·대출 가능 필터 → 상세", async ({ page }) => {
     await freshStart(page, `${BASE}/`);
     await page.getByRole("searchbox", { name: "장서 검색" }).fill("한강");

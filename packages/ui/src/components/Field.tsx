@@ -77,7 +77,7 @@ export function SelectField({
       </label>
       <select
         id={selectId}
-        className={s.input}
+        className={s.select}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy(`${selectId}-hint`, `${selectId}-error`, hint, error)}
         {...rest}

@@ -1,7 +1,7 @@
 # R0 (Read Zero)
 
 [![CI](https://github.com/ryushin01/R0/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ryushin01/R0/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.6.0-c6f5ff?labelColor=05080b)
+![version](https://img.shields.io/badge/version-1.6.1-c6f5ff?labelColor=05080b)
 
 도서관 장서 관리 서비스입니다. 화면 축은 셋입니다.
 
