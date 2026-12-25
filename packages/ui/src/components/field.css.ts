@@ -38,6 +38,28 @@ export const input = style({
   },
 });
 
+// 선택 상자: 브라우저 기본 화살표는 위치를 맞출 수 없어 지우고, 오른쪽에서 14px 떨어진 화살표를 그립니다.
+export const select = style([
+  input,
+  {
+    appearance: "none",
+    paddingRight: "40px",
+    // 두 개의 45도 삼각형을 붙여 아래를 향한 화살표를 만듭니다(CSP와 무관하게 그림 파일이 필요 없음).
+    backgroundImage: `linear-gradient(45deg, transparent 50%, ${vars.color.text} 50%), linear-gradient(135deg, ${vars.color.text} 50%, transparent 50%)`,
+    backgroundRepeat: "no-repeat",
+    backgroundPosition: "calc(100% - 20px) 52%, calc(100% - 14px) 52%",
+    backgroundSize: "6px 6px",
+    // 강제 색 모드에서는 운영 체제가 그리는 기본 모양으로 되돌립니다.
+    "@media": {
+      "(forced-colors: active)": {
+        appearance: "auto",
+        backgroundImage: "none",
+        paddingRight: "14px",
+      },
+    },
+  },
+]);
+
 export const hint = style({ fontSize: "13px", color: vars.color.textDim });
 export const error = style({ fontSize: "13px", color: vars.color.danger });
 
