@@ -37,8 +37,52 @@
 3. `Deploy` 워크플로가 병합 커밋에서 성공했는지, 검색·어드민·앱·Storybook 주소가 200인지 확인
 4. `bash ~/Documents/Archive/Backup/backup.sh`로 버전 백업
 
+## 서버·DB 변경
+
+**`apps/api/`나 `packages/core/src/migrations.ts`를 바꾸는 PR은 배포 전 대표 승인 대상입니다.** PR 본문에 무엇이 바뀌는지, 지워지거나 막히는 데이터가 있는지, 되돌리는 방법을 적습니다.
+
+API 서버와 운영 DB는 아직 없습니다. 서버를 처음 띄우는 일(호스팅·DB·Firebase 서비스 계정 키)도 대표가 먼저 정합니다.
+
+### 마이그레이션은 언제 적용되나
+
+따로 돌리는 명령이 없습니다. **서버가 켜질 때(`apps/api/src/db.ts`의 `openDb`) `migrate()`가 `DATABASE_URL`의 DB에 아직 적용하지 않은 번호를 차례로 적용하고** `schema_migrations` 표에 남깁니다. 그래서 새 서버 코드를 운영에 띄우는 것이 곧 스키마 변경이고, 승인은 서버를 띄우기 전에 받아야 합니다.
+
+공개 데모는 `main`에 병합하면 배포되고, 방문자 브라우저의 PGlite(IndexedDB)에 같은 마이그레이션이 적용됩니다(`packages/demo/src/index.ts`).
+
+### 마이그레이션 만들기
+
+생성 명령은 없고 손으로 씁니다.
+
+1. `packages/core/src/migrations.ts`의 `MIGRATIONS` 끝에 다음 `id`로 하나를 더합니다. 이미 있는 항목은 고치지 않습니다(적용한 DB에서는 다시 돌지 않음).
+2. SQL은 `;`과 줄바꿈으로 나눠 한 문장씩 돌리므로, 문장 안에 `;` 뒤 줄바꿈이 들어가는 함수 본문은 쓸 수 없습니다.
+3. `pnpm --filter @r0/core test`와 `pnpm --filter @r0/api test`로 PGlite에서 처음부터 적용되는지 봅니다.
+
+### 적용 전 확인
+
+- [ ] 대표 승인을 받았습니다
+- [ ] 운영 DB를 백업했습니다. 예: `pg_dump "$DATABASE_URL" -Fc -f r0-<날짜>.dump`(DB 호스팅을 정하지 않아 실제로 해 본 적은 없음)
+- [ ] 지금 적용된 번호를 적었습니다: `select id, name, applied_at from schema_migrations order by id`
+- [ ] 큰 표를 바꾸는 문장이 10초 안에 끝납니다(서버 연결의 `query_timeout`이 10초라 넘으면 실패)
+- [ ] 직전 서버 코드가 바뀐 스키마에서도 돕니다(되돌릴 때 필요)
+
+### 운영에 적용
+
+1. 서버를 하나만 새 코드로 켭니다: `pnpm --filter @r0/api start`. 여러 대를 함께 켜면 같은 마이그레이션을 동시에 시도합니다.
+2. `GET /api/status`에서 DB 종류가 PostgreSQL이고 `dbFallback`이 `false`인지 봅니다. DB에 닿지 않으면 서버가 PGlite로 대신 켜져 운영 DB는 바뀌지 않습니다.
+3. `schema_migrations`에 새 번호가 생겼는지 확인하고 나머지 서버를 켭니다.
+
+### 되돌리는 방법
+
+되돌리기용(down) 마이그레이션은 없습니다. **앞으로 고칩니다.**
+
+1. 적용 중 실패하면 그 번호 전체가 트랜잭션으로 되돌려지고 서버가 켜지지 않습니다. 직전 서버 코드로 다시 켭니다.
+2. 적용한 뒤 문제면 먼저 직전 서버 코드로 돌아갑니다. 옛 코드는 모르는 번호를 무시하지만 스키마는 바뀐 채 남습니다.
+3. 스키마를 바로잡을 때는 다음 `id`의 새 마이그레이션을 더해 같은 절차(승인 → 적용)로 올립니다. `schema_migrations`의 줄을 손으로 지우지 않습니다.
+4. 데이터가 지워졌으면 서버를 멈추고 백업을 새 DB에 되돌린 뒤 `DATABASE_URL`을 바꿉니다: `pg_restore --no-owner -d "<새 DB 주소>" r0-<날짜>.dump`.
+
 ## 롤백
 
 - Cloudflare Pages: 대시보드(Workers & Pages → 프로젝트 → Deployments)에서 직전 정상 배포의 **Rollback**
 - 앱(GitHub Pages): 문제 커밋을 `git revert`한 PR을 병합하면 `pages.yml`이 다시 배포합니다
+- 서버·DB: 위 [되돌리는 방법](#되돌리는-방법)
 - 코드 되돌리기: `git revert <병합 커밋>`을 새 브랜치에서 PR로 병합(`main`에 직접 푸시하지 않음)

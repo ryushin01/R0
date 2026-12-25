@@ -72,6 +72,7 @@ R0(Read Zero)는 도서관 장서 관리 서비스입니다. 자세한 내용은
 
 - Cloudflare Pages 프로젝트 `r0-search-ryushin01`(`apps/search`)·`r0-admin-ryushin01`(`apps/admin`), 2026-12-06 Vercel에서 옮김. `.github/workflows/deploy.yml`이 main 푸시 때 `VITE_DEMO_MODE=1`로 두 앱을 빌드해 `wrangler pages deploy`로 올립니다(시크릿 `CLOUDFLARE_API_TOKEN`·`CLOUDFLARE_ACCOUNT_ID`). 보안 헤더는 앱마다 `public/_headers`, SPA 경로는 Pages 기본 동작입니다
 - 앱 웹 빌드는 `.github/workflows/pages.yml`이 main에서 `apps/mobile`이 바뀌면 GitHub Pages(https://ryushin01.github.io/R0/)로 올립니다(데모 모드, CanvasKit 포함)
+- **서버·DB(서버 폴더 `apps/api/`, 마이그레이션 `packages/core/src/migrations.ts`)를 바꾸는 PR은 배포 전 대표 승인 대상입니다.** 서버는 켜질 때 마이그레이션을 스스로 적용합니다. 절차와 되돌리는 방법은 [`DEPLOYMENT.md`](DEPLOYMENT.md#서버db-변경)
 - 릴리스: 병합 뒤 태그·GitHub 릴리스 `vX.Y.Z`(대상은 병합 커밋 전체 SHA, 본문은 CHANGELOG 해당 절) → `bash ~/Documents/Archive/Backup/backup.sh` → 보관함 `01_Projects/R0/R0 v1.0.0 고도화 계획.md`에 기록
 
 ## 8. 보안·주의사항
