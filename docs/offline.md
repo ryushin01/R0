@@ -18,8 +18,13 @@
 
 ## 표지
 
-- 표지 그림 파일은 저장소에 넣지 않습니다. 라이선스를 확인한 결과(2026-11-27) Open Library는 서지 데이터만 CC0이고 표지 그림에는 재배포 허락이 없으며("The covers API is intended for displaying covers on public facing websites and not for bulk download"), Cover Art Archive(MusicBrainz)는 "All images are copyrighted by their respective copyright owners"라 저장소에 넣을 수 있는 표지가 없습니다. YES24 표지도 링크만 합니다.
-- 대신 **생성 표지**를 그립니다. `coverDesign`(`packages/domain/src/cover.ts`)이 분류(KDC) 색에 분야(장르)마다 정해진 만큼 색을 옮긴 바탕과, ISBN 해시(FNV-1a의 위쪽 비트)로 고른 무늬(줄·고리·격자·물결·띠·점 6가지 × 자리 4 × 기울기 8)와 무늬 색을 정합니다. 서지 스냅숏 481종(장서 467종 + 도서 들이기 후보 14종) 중 같은 분야 안에서도 모양이 겹치는 경우는 1% 미만이고, 제목·저자 글자가 함께 들어가 오프라인에서도 책이 구별됩니다.
+- 표지 그림 파일은 저장소에 넣지 않습니다. 2026-11-27에 라이선스를 확인했고 넣을 수 있는 표지가 없습니다. YES24 표지도 링크만 합니다.
+  - Open Library: 서지 데이터만 CC0, 표지는 재배포 허락 없음("The covers API is intended for displaying covers on public facing websites and not for bulk download")
+  - Cover Art Archive(MusicBrainz): "All images are copyrighted by their respective copyright owners"
+- 대신 **생성 표지**를 그립니다(`coverDesign`, `packages/domain/src/cover.ts`).
+  - 바탕: 분류(KDC) 색을 분야(장르)마다 정해진 만큼 옮긴 색
+  - 무늬와 무늬 색: ISBN 해시(FNV-1a의 위쪽 비트)로 고름(줄·고리·격자·물결·띠·점 6가지 × 자리 4 × 기울기 8)
+  - 서지 스냅숏 481종(장서 467종 + 도서 들이기 후보 14종) 중 같은 분야 안에서 모양이 겹치는 경우는 1% 미만이고, 제목·저자 글자가 함께 들어가 오프라인에서도 책이 구별됩니다.
 - 웹은 `BookCover`(`@r0/ui`)가 SVG로, 앱은 `BookCover`(`apps/mobile/lib/ui/widgets/book_cover.dart`)가 `CustomPainter`로 같은 계산(`cover_design.dart`, 두 테스트가 같은 기준 값을 확인)을 그립니다. 글자 아래는 어둡게 눌러 대비를 지킵니다.
 
 ## 데모 백엔드(웹)
@@ -30,6 +35,10 @@
 
 ## 검사
 
-- `pnpm e2e`의 `offline` 프로젝트: localhost 밖 요청을 모두 막은 채 검색 웹(첫 화면 분류·장르 서가, 검색·분류·분야·대출 가능 필터, 음반·초성 검색, 상세, 로그인·내 서재 대출·연장, 예약, 없는 주소)과 어드민(로그인·대시보드, 대출·반납 데스크, 대출·예약·장서·이용자·소식 목록, 장서 상세, 도서 들이기, 사서 문의 대화)이 내용과 함께 뜨는지, 화면마다 axe 위반과 표지 말고 바깥 요청이 0건인지, 화면별 영문 글꼴(Signika·Overpass)이 실렸는지, 보이는 표지가 모두 생성 표지로 바뀌었는지(깨진 그림 0, 같은 분야 책끼리 무늬가 다름) 확인합니다. 서버 주소가 닿지 않는 빌드(4183)와 배포와 같은 CSP로 띄운 빌드(4190)도 봅니다.
+- `pnpm e2e`의 `offline` 프로젝트: localhost 밖 요청을 모두 막고 아래를 확인합니다. 서버 주소가 닿지 않는 빌드(4183)와 배포와 같은 CSP로 띄운 빌드(4190)도 봅니다.
+  - 검색 웹이 내용과 함께 뜨는지: 첫 화면 분류·장르 서가, 검색·분류·분야·대출 가능 필터, 음반·초성 검색, 상세, 로그인·내 서재 대출·연장, 예약, 없는 주소
+  - 어드민이 내용과 함께 뜨는지: 로그인·대시보드, 대출·반납 데스크, 대출·예약·장서·이용자·소식 목록, 장서 상세, 도서 들이기, 사서 문의 대화
+  - 화면마다 axe 위반과 표지 말고 바깥 요청이 0건인지, 화면별 영문 글꼴(Signika·Overpass)이 실렸는지
+  - 보이는 표지가 모두 생성 표지로 바뀌었는지(깨진 그림 0, 같은 분야 책끼리 무늬가 다름)
 - `mobile` 프로젝트(Flutter 웹 빌드가 있을 때): 바깥을 막은 채 데모 안내 → 피드 → 내 서재 → 검색 → 상세(생성 표지) → 대화가 뜨는지 확인합니다.
 - `apps/api` 테스트: 닿지 않는 `DATABASE_URL`과 실패하는 YES24 호출에서 PGlite·스냅숏으로 대신하는지 확인합니다.
