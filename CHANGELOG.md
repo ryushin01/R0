@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+### 추가
+
+- 비밀값 검사(gitleaks 8.30.1, 체크섬 고정)를 CI와 커밋 훅에 넣음. CI는 커밋 기록 전체를, 훅은 커밋할 변경만 봄
+
 ### 보안
 
 - 하위 의존성을 고친 판으로 올림 — `minimatch` 11.0.31(보안 경고가 11.0.25에서 모두 고쳐짐), `glob` 15.0.20, `ws` 8.23.4, `js-yaml` 4.3.3·5.6.2. 운영에서 돌아가는 화면과 기능은 그대로
@@ -11,6 +15,7 @@
 
 ### 변경
 
+- 의존성 묶음 갱신(Dependabot #88을 ryushin01 커밋으로 다시 만듦): Turborepo 2.11.18, globals 17.15.1
 - 의존성 묶음 갱신(Dependabot #86을 ryushin01 커밋으로 다시 만듦): TanStack Query 5.109.0, antd 6.7.5, Steiger 0.11.1, `@vitejs/plugin-react` 6.4.0, Vite 8.4.6, AWS SDK(S3) 3.1198.0, PGlite 0.6.4, `@fastify/rate-limit` 11.3.1, nodemailer 10.6.11, lint-staged 17.7.1, typescript-eslint 8.79.0, Storybook 11.1.2. DB 변경은 없고 화면과 기능은 그대로
 
 ## [1.6.1] - 2026-12-25
