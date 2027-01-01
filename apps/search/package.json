@@ -19,7 +19,7 @@
     "@r0/domain": "workspace:*",
     "@r0/ui": "workspace:*",
     "@r0/web-kit": "workspace:*",
-    "@tanstack/react-query": "^5.108.9",
+    "@tanstack/react-query": "^5.109.0",
     "@vanilla-extract/css": "^1.21.3",
     "@vanilla-extract/dynamic": "^2.1.5",
     "react": "^19.3.1",
@@ -27,7 +27,7 @@
     "react-router": "^8.5.5"
   },
   "devDependencies": {
-    "@feature-sliced/steiger-plugin": "^0.9.0",
+    "@feature-sliced/steiger-plugin": "^0.10.0",
     "@lhci/cli": "^0.18.0",
     "@r0/config": "workspace:*",
     "@size-limit/file": "^14.3.0",
@@ -37,14 +37,14 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vanilla-extract/vite-plugin": "^5.2.6",
-    "@vitejs/plugin-react": "^6.3.1",
+    "@vitejs/plugin-react": "^6.4.0",
     "@vitest/coverage-v8": "5.1.2",
     "eslint": "^9",
     "jsdom": "^31.2.0",
     "size-limit": "^14.3.0",
-    "steiger": "^0.11.0",
+    "steiger": "^0.11.1",
     "typescript": "~6.0.3",
-    "vite": "^8.4.4",
+    "vite": "^8.4.6",
     "vitest": "^5.1.2"
   }
 }
