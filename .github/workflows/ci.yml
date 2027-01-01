@@ -21,6 +21,24 @@ permissions:
   contents: read
 
 jobs:
+  # 커밋 기록 전체에 비밀값이 섞였는지 봅니다(무료 바이너리, 버전과 체크섬 고정). 문서만 바뀌어도 늘 돕니다.
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: 비밀값 검사(gitleaks)
+        env:
+          GITLEAKS_VERSION: 8.30.1
+          GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/gitleaks.tar.gz" "https://github.com/gitleaks/gitleaks/releases/download/v$GITLEAKS_VERSION/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "$GITLEAKS_SHA256  $RUNNER_TEMP/gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/gitleaks.tar.gz" -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" git --redact --no-banner .
+
   changes:
     runs-on: ubuntu-latest
     outputs:
@@ -194,7 +212,7 @@ jobs:
 
   # 브랜치 보호의 필수 검사 이름이 check라서 집계 작업을 이 이름으로 둔다.
   check:
-    needs: [changes, static, build, e2e, flutter, lighthouse]
+    needs: [changes, secrets, static, build, e2e, flutter, lighthouse]
     # 앞 작업이 실패해도 돌아야 실패를 필수 검사 결과로 남길 수 있다.
     if: always()
     runs-on: ubuntu-latest
